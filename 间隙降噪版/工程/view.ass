@@ -1,0 +1,292 @@
+﻿[Script Info]
+Title: 八仙庆寿 · 单弦群曲
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 960
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Solo,STXingkai,69,&H00E9FAFF,&H000000FF,&H12141110,&H83201A16,0,0,0,0,100,100,3.5,0,1,3.1,1.6,5,0,0,0,1
+Style: Reply,STXingkai,69,&H0094E2FF,&H000000FF,&H12141110,&H83201A16,0,0,0,0,100,100,3.5,0,1,3.1,1.6,5,0,0,0,1
+Style: Mark,Huiwen-mincho Revised,50,&H00BCEBFF,&H000000FF,&H12141110,&H83201A16,0,0,0,0,100,100,3,0,1,2.8,1.5,5,0,0,0,1
+Style: Tune,Huiwen-mincho Revised,44,&H00BDEAFF,&H000000FF,&H12141110,&H83201A16,0,0,0,0,100,100,2,0,1,0,0,5,0,0,0,1
+Style: Title,STXingkai,110,&H00C3EFFF,&H000000FF,&H12141110,&H83201A16,0,0,0,0,100,100,9,0,1,4,2,5,0,0,0,1
+Style: Sub,Huiwen-mincho Revised,48,&H00F0FCFF,&H000000FF,&H12141110,&H83201A16,0,0,0,0,100,100,5,0,1,2.3,1,5,0,0,0,1
+
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 2,0:00:02.23,0:00:11.07,Title,,0,0,0,,{\pos(640,748)\fad(550,370)}八仙庆寿
+Dialogue: 2,0:00:02.23,0:00:11.07,Sub,,0,0,0,,{\pos(640,845)\fad(550,370)}单弦群曲 · 腰截
+Dialogue: 2,0:00:13.62,0:00:15.87,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　王辅仁
+Dialogue: 2,0:00:16.58,0:00:18.57,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　何剑峰
+Dialogue: 2,0:00:19.20,0:00:21.26,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　程学文
+Dialogue: 2,0:00:21.87,0:00:24.31,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　章学楷
+Dialogue: 2,0:00:25.23,0:00:27.24,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　庞贵生
+Dialogue: 2,0:00:27.78,0:00:29.96,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　李仲山
+Dialogue: 2,0:00:30.37,0:00:32.10,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　高吟
+Dialogue: 2,0:00:32.66,0:00:34.52,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　高家兰
+Dialogue: 2,0:00:34.95,0:00:36.83,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　李吉安
+Dialogue: 2,0:00:37.13,0:00:38.98,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}演唱{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　胡玉民
+Dialogue: 2,0:00:40.30,0:00:42.56,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}司鼓{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　谷麟铎
+Dialogue: 2,0:00:44.56,0:00:47.11,Solo,,0,0,0,,{\an4\pos(68,842)\fad(140,170)\fnHuiwen-mincho Revised\fs40\1c&H9DE7FF&\bord2.6\shad1}三弦伴奏{\rSolo\fs61\bord3.1\1c&HE9FAFF&}　刘宝光
+Dialogue: 2,0:00:47.35,0:00:50.10,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:01:05.36,0:01:09.36,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}阖宅欢宴
+Dialogue: 2,0:01:09.44,0:01:16.16,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}庆贺延年
+Dialogue: 2,0:01:16.28,0:01:19.03,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:01:20.88,0:01:29.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}华堂上，富贵融融
+Dialogue: 2,0:01:29.16,0:01:31.91,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:01:33.88,0:01:37.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}受享千般
+Dialogue: 2,0:01:37.20,0:01:40.16,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}福禄寿三星
+Dialogue: 2,0:01:40.72,0:01:50.44,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}早来全
+Dialogue: 2,0:01:50.56,0:01:53.31,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过板〕
+Dialogue: 2,0:02:03.24,0:02:08.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}今有这积善人家，此乃是
+Dialogue: 2,0:02:08.64,0:02:11.39,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:02:11.64,0:02:16.36,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}自种福田
+Dialogue: 2,0:02:18.32,0:02:21.32,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}阴功浩大
+Dialogue: 2,0:02:21.44,0:02:24.04,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:02:24.12,0:02:29.04,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}感动昊天
+Dialogue: 2,0:02:31.04,0:02:34.64,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}玉皇敕旨
+Dialogue: 2,0:02:34.76,0:02:36.92,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:02:37.00,0:02:41.88,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}差遣天官
+Dialogue: 2,0:02:43.84,0:02:47.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}魁星临凡，钦赐了
+Dialogue: 2,0:02:47.64,0:02:50.39,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:02:51.64,0:02:55.64,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}两副对联
+Dialogue: 2,0:02:57.44,0:03:01.56,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}上一联，状元及第
+Dialogue: 2,0:03:01.68,0:03:04.28,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:03:04.36,0:03:09.24,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}连中三元
+Dialogue: 2,0:03:10.76,0:03:15.32,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}下一联，福如东海
+Dialogue: 2,0:03:15.44,0:03:17.48,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:03:17.60,0:03:22.60,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}寿比南山
+Dialogue: 2,0:03:24.76,0:03:28.68,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}八仙临凡，霎时间
+Dialogue: 2,0:03:28.80,0:03:31.20,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:03:31.28,0:03:42.04,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}紫雾迷漫
+Dialogue: 2,0:03:42.16,0:03:44.91,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:03:47.88,0:03:52.72,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}云中寿禄
+Dialogue: 2,0:03:53.88,0:03:57.92,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}长眉大仙
+Dialogue: 2,0:03:58.92,0:04:03.16,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}张葛、许叟
+Dialogue: 2,0:04:04.44,0:04:08.84,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}庄子和陈抟
+Dialogue: 2,0:04:08.92,0:04:12.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}寒山、拾得
+Dialogue: 2,0:04:12.80,0:04:14.76,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}哎把彭
+Dialogue: 2,0:04:15.16,0:04:21.72,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}哎把彭祖来唤
+Dialogue: 2,0:04:21.84,0:04:24.59,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:04:28.76,0:04:32.68,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}刘伶、杜康
+Dialogue: 2,0:04:33.64,0:04:37.36,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}李白、张仙
+Dialogue: 2,0:04:38.04,0:04:41.88,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}毛遂、孙膑
+Dialogue: 2,0:04:42.80,0:04:47.36,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}王敖与王蝉
+Dialogue: 2,0:04:47.40,0:04:50.60,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}八洞的神仙
+Dialogue: 2,0:04:50.72,0:04:54.64,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}哎呀排，哎呀排
+Dialogue: 2,0:04:54.68,0:04:57.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}排班站
+Dialogue: 2,0:04:58.08,0:05:00.83,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:05:05.60,0:05:09.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}头前一位
+Dialogue: 2,0:05:10.32,0:05:14.08,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}紫面虬髯
+Dialogue: 2,0:05:14.60,0:05:18.24,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}丫髻长须
+Dialogue: 2,0:05:19.36,0:05:22.88,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}敞露着胸前
+Dialogue: 2,0:05:23.60,0:05:27.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}钟离仙尊
+Dialogue: 2,0:05:27.16,0:05:30.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}他把天，哎把天
+Dialogue: 2,0:05:31.00,0:05:35.24,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}天书献
+Dialogue: 2,0:05:35.36,0:05:38.11,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:05:40.56,0:05:43.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}紧跟第二
+Dialogue: 2,0:05:44.96,0:05:48.68,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}佛面长髯
+Dialogue: 2,0:05:49.20,0:05:52.80,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}柳仙跟定
+Dialogue: 2,0:05:53.84,0:05:57.72,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}长眉大仙
+Dialogue: 2,0:05:58.04,0:06:01.60,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}背后背定
+Dialogue: 2,0:06:01.72,0:06:05.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}哎呀三呀，哎呀三
+Dialogue: 2,0:06:06.04,0:06:13.10,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}三皇剑
+Dialogue: 2,0:06:13.12,0:06:15.87,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:06:21.62,0:06:27.85,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}张果老他就笑掀髯
+Dialogue: 2,0:06:27.96,0:06:31.06,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:06:31.08,0:06:35.55,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}张果老他又面堆欢
+Dialogue: 2,0:06:35.60,0:06:39.64,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:06:39.72,0:06:46.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}他倒骑神驴
+Dialogue: 2,0:06:46.07,0:06:50.43,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}貌似个疯癫
+Dialogue: 2,0:06:50.66,0:06:53.41,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}手里打着
+Dialogue: 2,0:06:53.90,0:06:57.97,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}渔鼓简板哪
+Dialogue: 2,0:06:58.07,0:07:00.69,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}口中又把喜
+Dialogue: 2,0:07:00.95,0:07:03.16,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}喜寿词儿念
+Dialogue: 2,0:07:03.96,0:07:08.21,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:07:08.29,0:07:13.94,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}铁拐李跳跳钻钻
+Dialogue: 2,0:07:14.09,0:07:17.01,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:07:17.05,0:07:21.43,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}铁拐李来到堂前
+Dialogue: 2,0:07:21.47,0:07:25.34,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:07:25.43,0:07:28.28,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}身背后
+Dialogue: 2,0:07:28.46,0:07:34.95,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}葫芦冒清烟
+Dialogue: 2,0:07:35.15,0:07:37.70,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}飞出来的
+Dialogue: 2,0:07:37.86,0:07:41.84,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}五福捧寿啊
+Dialogue: 2,0:07:42.06,0:07:44.53,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}祥云袅袅团
+Dialogue: 2,0:07:44.82,0:07:47.57,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}团团转
+Dialogue: 2,0:07:47.70,0:07:51.64,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:07:52.02,0:07:54.77,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:07:58.13,0:08:01.45,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}曹国舅走向前
+Dialogue: 2,0:08:01.56,0:08:04.65,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}口尊诸位大罗仙
+Dialogue: 2,0:08:04.77,0:08:07.26,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}我今敲打
+Dialogue: 2,0:08:08.45,0:08:11.64,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}云阳板喽
+Dialogue: 2,0:08:11.68,0:08:14.21,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}一落莲花
+Dialogue: 2,0:08:14.24,0:08:17.54,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}一呀朵梅花
+Dialogue: 2,0:08:17.62,0:08:20.78,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}大家方好祝寿言哪
+Dialogue: 2,0:08:20.86,0:08:24.09,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}一麽嘿，哎嘿落莲花
+Dialogue: 2,0:08:24.11,0:08:26.58,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}一朵梅花落唉
+Dialogue: 2,0:08:26.72,0:08:28.01,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:08:28.08,0:08:30.84,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}蓝采和把短笛含
+Dialogue: 2,0:08:31.00,0:08:33.88,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}尊声国舅你听言
+Dialogue: 2,0:08:34.12,0:08:36.12,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}我吹横笛
+Dialogue: 2,0:08:37.28,0:08:40.23,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}你就配着板喽
+Dialogue: 2,0:08:40.26,0:08:42.79,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}一落莲花
+Dialogue: 2,0:08:42.81,0:08:46.08,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}一呀朵梅花
+Dialogue: 2,0:08:47.14,0:08:48.60,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}咱二人
+Dialogue: 2,0:08:48.64,0:08:51.89,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}合上一套《万年欢》哪
+Dialogue: 2,0:08:51.93,0:08:54.31,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}一麽嘿
+Dialogue: 2,0:08:54.50,0:08:57.25,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:08:57.40,0:09:04.27,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}来了一位女神仙
+Dialogue: 2,0:09:04.55,0:09:11.22,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}宫装打扮
+Dialogue: 2,0:09:11.59,0:09:16.94,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}珠翠整云鬟
+Dialogue: 2,0:09:17.21,0:09:21.59,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}何仙姑
+Dialogue: 2,0:09:21.72,0:09:24.68,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}祝寿言
+Dialogue: 2,0:09:25.04,0:09:29.08,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}肩扛着大笊篱
+Dialogue: 2,0:09:29.28,0:09:33.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}紫竹儿编
+Dialogue: 2,0:09:33.24,0:09:38.31,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}我今，我今来到此
+Dialogue: 2,0:09:38.50,0:09:42.03,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}捞去了驳杂与烦难
+Dialogue: 2,0:09:42.28,0:09:46.55,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}增福把寿添
+Dialogue: 2,0:09:46.64,0:09:49.39,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:09:51.64,0:09:55.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}来了个年幼的道童
+Dialogue: 2,0:09:56.08,0:09:58.48,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:09:58.56,0:10:03.28,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}腕挎花篮
+Dialogue: 2,0:10:05.08,0:10:08.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}奇花与异草
+Dialogue: 2,0:10:08.64,0:10:10.80,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:10:10.88,0:10:15.28,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}采在中间
+Dialogue: 2,0:10:17.32,0:10:21.32,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}真有这千年的灵芝
+Dialogue: 2,0:10:21.44,0:10:24.19,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:10:24.48,0:10:29.00,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}万载的牡丹
+Dialogue: 2,0:10:30.88,0:10:33.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}来此奉献
+Dialogue: 2,0:10:33.64,0:10:36.39,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:10:36.52,0:10:41.20,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}湘子姓韩
+Dialogue: 2,0:10:42.88,0:10:45.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}速求寿星
+Dialogue: 2,0:10:46.08,0:10:48.40,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:10:48.48,0:10:57.20,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}文簿呈献
+Dialogue: 2,0:10:57.28,0:10:59.84,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:10:59.92,0:11:06.48,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}寿星奉请
+Dialogue: 2,0:11:06.56,0:11:10.48,Solo,,0,0,0,,{\pos(640,871)\fad(48,0)}不怠慢
+Dialogue: 2,0:11:10.52,0:11:21.56,Solo,,0,0,0,,{\pos(640,871)\fad(0,48)}不怠{\fnHuiwen-mincho Revised\i0\fs60\1c&H94E2FF&}（合）{\fnSTXingkai\fs69\1c&H94E2FF&}慢
+Dialogue: 2,0:11:21.68,0:11:24.43,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:11:25.60,0:11:29.72,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}百寿全图
+Dialogue: 2,0:11:30.20,0:11:33.32,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}挂堂前
+Dialogue: 2,0:11:33.68,0:11:35.68,Solo,,0,0,0,,{\pos(640,871)\fad(48,0)}永驻
+Dialogue: 2,0:11:35.76,0:11:44.64,Solo,,0,0,0,,{\pos(640,871)\fad(0,48)}永{\fnHuiwen-mincho Revised\i0\fs60\1c&H94E2FF&}（合）{\fnSTXingkai\fs69\1c&H94E2FF&}驻
+Dialogue: 2,0:11:44.76,0:11:47.51,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:11:48.36,0:11:52.12,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}遐龄
+Dialogue: 2,0:11:52.20,0:12:00.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,0)}千千万
+Dialogue: 2,0:12:00.60,0:12:12.00,Solo,,0,0,0,,{\pos(640,871)\fad(0,48)}千千{\fnHuiwen-mincho Revised\i0\fs60\1c&H94E2FF&}（合）{\fnSTXingkai\fs69\1c&H94E2FF&}万
+Dialogue: 2,0:12:12.08,0:12:14.83,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:12:16.08,0:12:19.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}寿星退后，忽听得
+Dialogue: 2,0:12:20.08,0:12:22.68,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:12:22.76,0:12:27.52,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}又有神言
+Dialogue: 2,0:12:29.20,0:12:32.08,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}诸事你们
+Dialogue: 2,0:12:32.20,0:12:34.72,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:12:34.80,0:12:39.56,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}大家占先
+Dialogue: 2,0:12:41.20,0:12:44.16,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}我今要不到
+Dialogue: 2,0:12:44.28,0:12:46.88,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:12:46.96,0:12:51.76,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}祝寿不全
+Dialogue: 2,0:12:53.20,0:12:56.12,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}鹰愁涧下
+Dialogue: 2,0:12:56.24,0:12:58.99,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:12:59.32,0:13:04.12,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}去请白猿
+Dialogue: 2,0:13:06.12,0:13:09.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}你捧仙桃
+Dialogue: 2,0:13:09.16,0:13:11.80,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:13:11.88,0:13:16.00,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}我奉灵丹
+Dialogue: 2,0:13:17.72,0:13:21.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}这两宗贵宝
+Dialogue: 2,0:13:21.64,0:13:23.60,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:13:23.68,0:13:33.76,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}敬献堂前
+Dialogue: 2,0:13:33.84,0:13:36.59,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:13:40.12,0:13:45.76,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}提起来蟠桃
+Dialogue: 2,0:13:47.16,0:13:55.16,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}活八百
+Dialogue: 2,0:13:56.24,0:13:58.88,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}说起了灵丹
+Dialogue: 2,0:13:59.16,0:14:02.64,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}靛花儿开
+Dialogue: 2,0:14:03.12,0:14:08.00,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}益寿延年
+Dialogue: 2,0:14:08.12,0:14:14.12,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:14:14.76,0:14:19.96,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}益寿延年
+Dialogue: 2,0:14:20.08,0:14:22.83,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:14:24.72,0:14:30.20,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}我今献上
+Dialogue: 2,0:14:31.36,0:14:38.48,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}长生果
+Dialogue: 2,0:14:39.64,0:14:42.08,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}大家方好
+Dialogue: 2,0:14:42.16,0:14:45.52,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}把靛花儿开
+Dialogue: 2,0:14:46.08,0:14:50.88,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}一起祝寿言
+Dialogue: 2,0:14:51.00,0:14:57.12,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}哎呦
+Dialogue: 2,0:14:57.72,0:15:05.80,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}一起祝寿言
+Dialogue: 2,0:15:05.90,0:15:08.65,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:15:11.31,0:15:13.11,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}东方朔
+Dialogue: 2,0:15:14.36,0:15:16.36,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}话未完
+Dialogue: 2,0:15:17.42,0:15:22.12,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}忽听背后又有神言
+Dialogue: 2,0:15:23.26,0:15:29.04,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}大叫老仙，你们齐退后
+Dialogue: 2,0:15:29.08,0:15:31.72,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}太平年
+Dialogue: 2,0:15:32.12,0:15:38.50,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}诸事让我理当先
+Dialogue: 2,0:15:38.64,0:15:41.55,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}年太平
+Dialogue: 2,0:15:41.69,0:15:43.38,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}众仙回头
+Dialogue: 2,0:15:44.59,0:15:46.94,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}留神观
+Dialogue: 2,0:15:47.54,0:15:52.87,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}刘海儿抓着一个大金蟾
+Dialogue: 2,0:15:53.44,0:15:58.93,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}手捻着红绒儿他团团转
+Dialogue: 2,0:15:59.00,0:16:01.42,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}太平年
+Dialogue: 2,0:16:01.84,0:16:08.63,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}随随步履洒金钱
+Dialogue: 2,0:16:08.74,0:16:11.90,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}年太平
+Dialogue: 2,0:16:12.06,0:16:14.81,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:16:16.36,0:16:23.24,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}金钱洒在
+Dialogue: 2,0:16:23.42,0:16:26.17,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔过门〕
+Dialogue: 2,0:16:29.12,0:16:31.84,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}宝宅院
+Dialogue: 2,0:16:31.96,0:16:33.37,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}愿本府
+Dialogue: 2,0:16:33.42,0:16:40.23,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}事事如意多
+Dialogue: 2,0:16:40.28,0:16:44.71,Mark,,0,0,0,,{\pos(640,877)\fad(150,180)}〔卧牛〕
+Dialogue: 2,0:16:44.78,0:16:47.11,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}多康健
+Dialogue: 2,0:16:47.15,0:16:50.34,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}众仙举目抬头看
+Dialogue: 2,0:16:50.38,0:16:52.82,Solo,,0,0,0,,{\pos(640,871)\fad(48,48)}但则见
+Dialogue: 2,0:16:53.05,0:16:56.57,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}斗大的福寿字儿
+Dialogue: 2,0:16:56.61,0:17:01.80,Reply,,0,0,0,,{\pos(640,871)\fad(48,48)}{\fnHuiwen-mincho Revised\i0\fs60}（合）{\fnSTXingkai\fs69}挂在堂前
+Dialogue: 0,0:00:47.38,0:02:03.19,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:00:47.38,0:02:03.19,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:00:47.38,0:02:03.19,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}岔曲头
+Dialogue: 0,0:02:03.27,0:03:42.11,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 126 0 126 60 0 60
+Dialogue: 0,0:02:03.27,0:03:42.11,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:02:03.27,0:03:42.11,Tune,,0,0,0,,{\pos(104,66)\fad(170,140)}数唱
+Dialogue: 0,0:03:42.19,0:06:13.07,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:03:42.19,0:06:13.07,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:03:42.19,0:06:13.07,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}罗江怨
+Dialogue: 0,0:06:13.15,0:07:51.97,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:06:13.15,0:07:51.97,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:06:13.15,0:07:51.97,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}叠断桥
+Dialogue: 0,0:07:52.05,0:08:54.45,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 252 0 252 60 0 60
+Dialogue: 0,0:07:52.05,0:08:54.45,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:07:52.05,0:08:54.45,Tune,,0,0,0,,{\pos(167,66)\fad(170,140)}金钱莲花落
+Dialogue: 0,0:08:54.53,0:09:46.59,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:08:54.53,0:09:46.59,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:08:54.53,0:09:46.59,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}柳青娘
+Dialogue: 0,0:09:46.67,0:10:57.23,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 126 0 126 60 0 60
+Dialogue: 0,0:09:46.67,0:10:57.23,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:09:46.67,0:10:57.23,Tune,,0,0,0,,{\pos(104,66)\fad(170,140)}数唱
+Dialogue: 0,0:10:57.31,0:12:12.03,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:10:57.31,0:12:12.03,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:10:57.31,0:12:12.03,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}倒推船
+Dialogue: 0,0:12:12.11,0:13:33.79,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 126 0 126 60 0 60
+Dialogue: 0,0:12:12.11,0:13:33.79,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:12:12.11,0:13:33.79,Tune,,0,0,0,,{\pos(104,66)\fad(170,140)}数唱
+Dialogue: 0,0:13:33.87,0:15:05.85,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:13:33.87,0:15:05.85,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:13:33.87,0:15:05.85,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}靛花开
+Dialogue: 0,0:15:05.93,0:16:12.01,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:15:05.93,0:16:12.01,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:15:05.93,0:16:12.01,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}太平年
+Dialogue: 0,0:16:12.09,0:17:02.05,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H1D174C&\1a&H24&}m 0 0 l 168 0 168 60 0 60
+Dialogue: 0,0:16:12.09,0:17:02.05,Tune,,0,0,0,,{\pos(40,36)\fad(170,140)\an7\p1\1c&H88CBEF&}m 0 0 l 4 0 4 60 0 60
+Dialogue: 1,0:16:12.09,0:17:02.05,Tune,,0,0,0,,{\pos(125,66)\fad(170,140)}岔曲尾
+Dialogue: 3,0:00:51.40,0:00:54.24,Solo,王辅仁,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 王辅仁
+Dialogue: 3,0:03:45.64,0:03:48.48,Solo,章学楷,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 章学楷
+Dialogue: 3,0:05:02.44,0:05:05.28,Solo,李吉安,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 李吉安
+Dialogue: 3,0:06:16.24,0:06:19.08,Solo,何剑峰,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 何剑峰
+Dialogue: 3,0:07:08.32,0:07:11.16,Solo,程学文,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 程学文
+Dialogue: 3,0:07:55.88,0:07:58.72,Solo,庞贵生,0,0,0,,{\an4\pos(308,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 庞贵生
+Dialogue: 3,0:08:28.66,0:08:31.50,Solo,高吟,0,0,0,,{\an4\pos(308,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 高吟
+Dialogue: 3,0:08:56.75,0:08:59.59,Solo,高家兰,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 高家兰
+Dialogue: 3,0:09:50.48,0:09:53.32,Solo,王辅仁,0,0,0,,{\an4\pos(182,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 王辅仁
+Dialogue: 3,0:10:57.58,0:11:00.42,Solo,胡玉民,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 胡玉民
+Dialogue: 3,0:12:13.16,0:12:16.00,Solo,王辅仁,0,0,0,,{\an4\pos(182,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 王辅仁
+Dialogue: 3,0:13:35.56,0:13:38.40,Solo,李吉安,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 李吉安
+Dialogue: 3,0:15:07.66,0:15:10.50,Solo,李仲山,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 李仲山
+Dialogue: 3,0:16:15.02,0:16:17.86,Solo,王辅仁,0,0,0,,{\an4\pos(224,66)\fad(170,190)\fnHuiwen-mincho Revised\fs35\1c&HB9E5FF&\bord2.4\shad1}领唱{\fnSTXingkai\fs50\1c&HEAFAFF&\bord2.6} 王辅仁

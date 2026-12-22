@@ -1,0 +1,128 @@
+{
+  ".flac": {
+    "streams": [
+      {
+        "codec_name": "flac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "start_time": "0.000000",
+        "duration_ts": 45336564,
+        "duration": "1028.040000",
+        "bits_per_raw_sample": "24"
+      }
+    ],
+    "lufs": -18.9,
+    "lra": 2.7,
+    "dbtp": -10.6
+  },
+  ".wav": {
+    "streams": [
+      {
+        "codec_name": "pcm_s24le",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "duration_ts": 1146600,
+        "duration": "26.000000",
+        "bit_rate": "2116800",
+        "bits_per_raw_sample": "24"
+      }
+    ],
+    "lufs": -19.0,
+    "lra": 2.0,
+    "dbtp": -10.6
+  },
+  ".mp4": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 480,
+        "start_time": "0.000000",
+        "duration_ts": 13158912,
+        "duration": "1028.040000",
+        "bit_rate": "3096694",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "25701"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "start_time": "0.000000",
+        "duration_ts": 45336564,
+        "duration": "1028.040000",
+        "bit_rate": "241267",
+        "nb_frames": "44275"
+      }
+    ],
+    "lufs": -18.9,
+    "lra": 2.7,
+    "dbtp": -10.5
+  },
+  "video_payload": "SHA256=b2a98e29ecd0b4e237449997a0f1f37b67552d9240444007cf8ac194404021ab",
+  "align": [
+    [
+      2.3,
+      0,
+      0.9999934309855548
+    ],
+    [
+      44,
+      0,
+      0.9999927766046484
+    ],
+    [
+      428,
+      0,
+      0.9999919071007315
+    ],
+    [
+      885,
+      0,
+      0.9999948125136867
+    ],
+    [
+      1019,
+      0,
+      0.9999910273072712
+    ]
+  ],
+  "excerpt_error": 0.0,
+  "old_clip": {
+    "M_9.2_9.8": [
+      -21.3,
+      -15.9
+    ],
+    "M_median_bridge_lead": [
+      -20.8,
+      -16.2
+    ],
+    "summary": "Integrated loudness:\r\n    I:         -18.0 LUFS\r\n    Threshold: -28.0 LUFS\r\n\r\n  Loudness range:\r\n    LRA:         4.4 LU\r\n    Threshold: -38.0 LUFS\r\n    LRA low:   -20.7 LUFS\r\n    LRA high:  -16.3 LUFS\r\n\r\n  True peak:\r\n    Peak:       -7.0 dBFS"
+  },
+  "new_clip": {
+    "M_9.2_9.8": [
+      -20.2,
+      -17.7
+    ],
+    "M_median_bridge_lead": [
+      -19.9,
+      -18.7
+    ],
+    "summary": "Integrated loudness:\r\n    I:         -19.0 LUFS\r\n    Threshold: -29.0 LUFS\r\n\r\n  Loudness range:\r\n    LRA:         2.0 LU\r\n    Threshold: -39.1 LUFS\r\n    LRA low:   -20.2 LUFS\r\n    LRA high:  -18.2 LUFS\r\n\r\n  True peak:\r\n    Peak:      -10.6 dBFS"
+  },
+  "gaps_db": [
+    -5.84,
+    -5.4,
+    -6.39,
+    -7.27,
+    -7.45,
+    -5.26,
+    -5.8
+  ],
+  "impact_db": -22.47,
+  "room_repeat_corr": 0.010030151959253128
+}

@@ -1,0 +1,1155 @@
+{
+  "film": "1987 单弦群曲《八仙庆寿》 (12位曲艺名家)",
+  "age_policy": "1987 self-reference close-ups are PRIMARY (exact age/hair/skin/lighting); external 1994/historical refs are SECONDARY bone-structure guidance only.",
+  "external_notes": {
+    "王辅仁": "https://baike.baidu.com/item/王辅仁/8030797 returned HTTP 403 anti-bot wall; strictly NOT bypassed per safety policy. Grounded via 7 crisp 1987 solo/credit close-up frames (4 solo sections).",
+    "胡玉民": "Extracted from Bilibili BV14v411z7Ky (《杜十娘》) 00:00-01:00.",
+    "高家兰": "Extracted from Bilibili BV1384y157cJ (1994 北京曲艺名家名段录像) 02:15-03:10 studio close-up.",
+    "章学楷": "Extracted from Bilibili BV1384y157cJ (1994) 05:05-05:45 studio close-up.",
+    "李仲山": "Extracted from Bilibili BV1384y157cJ (1994) 46:05-46:45 studio close-up.",
+    "刘宝光": "Also appears accompanying 章学楷 in BV1384y157cJ (~05:18); crisp 1987 close-ups in seg5_closeup & 00:45 credit."
+  },
+  "performers": [
+    {
+      "slot": 1,
+      "id": "p01_he_jianfeng",
+      "name": "何剑峰",
+      "role": "演唱",
+      "credit_dir": "02_何剑峰",
+      "robe": "黑色长衫",
+      "facial_notes": "银灰发、年长清瘦、无须",
+      "ext_src": null,
+      "self_1987": {
+        "count": 2,
+        "best_face_px": 162.7,
+        "best_source": "t_0385.0s.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p01_he_jianfeng\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p01_he_jianfeng\\s1987_01_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p01_he_jianfeng\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p01_he_jianfeng\\s1987_01_512.png"
+        ]
+      },
+      "external": null
+    },
+    {
+      "slot": 2,
+      "id": "p02_cheng_xuewen",
+      "name": "程学文",
+      "role": "演唱",
+      "credit_dir": "03_程学文",
+      "robe": "浅白淡紫长衫",
+      "facial_notes": "微秃额高、面颊圆润、完全无胡须(净面)",
+      "ext_src": null,
+      "self_1987": {
+        "count": 4,
+        "best_face_px": 190.7,
+        "best_source": "t_0019.6s.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p02_cheng_xuewen\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p02_cheng_xuewen\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p02_cheng_xuewen\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p02_cheng_xuewen\\s1987_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p02_cheng_xuewen\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p02_cheng_xuewen\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p02_cheng_xuewen\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p02_cheng_xuewen\\s1987_03_512.png"
+        ]
+      },
+      "external": null
+    },
+    {
+      "slot": 3,
+      "id": "p03_zhang_xuekai",
+      "name": "章学楷",
+      "role": "演唱",
+      "credit_dir": "04_章学楷",
+      "robe": "浅棕长衫",
+      "facial_notes": "高额、浓眉有神、净面",
+      "ext_src": "BV1384y157cJ (~05:18, 1994)",
+      "self_1987": {
+        "count": 3,
+        "best_face_px": 206.5,
+        "best_source": "t_0023.1s.png",
+        "cross_era_arcface_sim": 0.5524,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p03_zhang_xuekai\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p03_zhang_xuekai\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p03_zhang_xuekai\\s1987_02_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p03_zhang_xuekai\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p03_zhang_xuekai\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p03_zhang_xuekai\\s1987_02_512.png"
+        ]
+      },
+      "external": {
+        "count": 4,
+        "best_face_px": 100.4,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p03_zhang_xuekai\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p03_zhang_xuekai\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p03_zhang_xuekai\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p03_zhang_xuekai\\ext_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p03_zhang_xuekai\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p03_zhang_xuekai\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p03_zhang_xuekai\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p03_zhang_xuekai\\ext_03_512.png"
+        ]
+      }
+    },
+    {
+      "slot": 4,
+      "id": "p04_hu_yumin",
+      "name": "胡玉民",
+      "role": "演唱",
+      "credit_dir": "10_胡玉民",
+      "robe": "深蓝白袖口长衫",
+      "facial_notes": "光头/秃顶、高颧骨、深眼窝、唇周薄须",
+      "ext_src": "BV14v411z7Ky (《杜十娘》)",
+      "self_1987": {
+        "count": 3,
+        "best_face_px": 107.1,
+        "best_source": "t_0665.0s.png",
+        "cross_era_arcface_sim": 0.4202,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p04_hu_yumin\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p04_hu_yumin\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p04_hu_yumin\\s1987_02_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p04_hu_yumin\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p04_hu_yumin\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p04_hu_yumin\\s1987_02_512.png"
+        ]
+      },
+      "external": {
+        "count": 4,
+        "best_face_px": 52.0,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p04_hu_yumin\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p04_hu_yumin\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p04_hu_yumin\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p04_hu_yumin\\ext_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p04_hu_yumin\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p04_hu_yumin\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p04_hu_yumin\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p04_hu_yumin\\ext_03_512.png"
+        ]
+      }
+    },
+    {
+      "slot": 5,
+      "id": "p05_gu_linduo",
+      "name": "谷麟铎",
+      "role": "司鼓",
+      "credit_dir": "11_谷麟铎",
+      "robe": "深灰蓝长衫",
+      "facial_notes": "顶秃两侧白发、圆脸、台桌后司鼓",
+      "ext_src": null,
+      "self_1987": {
+        "count": 3,
+        "best_face_px": 141.2,
+        "best_source": "t_0041.4s.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p05_gu_linduo\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p05_gu_linduo\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p05_gu_linduo\\s1987_02_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p05_gu_linduo\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p05_gu_linduo\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p05_gu_linduo\\s1987_02_512.png"
+        ]
+      },
+      "external": null
+    },
+    {
+      "slot": 6,
+      "id": "p06_wang_furen",
+      "name": "王辅仁",
+      "role": "领唱",
+      "credit_dir": "01_王辅仁",
+      "robe": "暖褐长衫",
+      "facial_notes": "黑发浓密、国字圆脸、净面慈祥",
+      "ext_src": "Baidu Baike 8030797 (HTTP 403 gated; 1987 self-refs used)",
+      "self_1987": {
+        "count": 4,
+        "best_face_px": 151.6,
+        "best_source": "t_0105.0s.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p06_wang_furen\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p06_wang_furen\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p06_wang_furen\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p06_wang_furen\\s1987_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p06_wang_furen\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p06_wang_furen\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p06_wang_furen\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p06_wang_furen\\s1987_03_512.png"
+        ]
+      },
+      "external": null
+    },
+    {
+      "slot": 7,
+      "id": "p07_liu_baoguang",
+      "name": "刘宝光",
+      "role": "三弦伴奏",
+      "credit_dir": "12_刘宝光",
+      "robe": "浅灰白长衫",
+      "facial_notes": "坐姿弹三弦、黑发后梳、净面",
+      "ext_src": "BV1384y157cJ (1994 伴奏章学楷)",
+      "self_1987": {
+        "count": 4,
+        "best_face_px": 203.6,
+        "best_source": "seg5_closeup_f22120.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p07_liu_baoguang\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p07_liu_baoguang\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p07_liu_baoguang\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p07_liu_baoguang\\s1987_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p07_liu_baoguang\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p07_liu_baoguang\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p07_liu_baoguang\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p07_liu_baoguang\\s1987_03_512.png"
+        ]
+      },
+      "external": null
+    },
+    {
+      "slot": 8,
+      "id": "p08_pang_guisheng",
+      "name": "庞贵生",
+      "role": "演唱",
+      "credit_dir": "05_庞贵生",
+      "robe": "浅蓝紫长衫",
+      "facial_notes": "瘦长脸、微秃、净面",
+      "ext_src": null,
+      "self_1987": {
+        "count": 3,
+        "best_face_px": 191.7,
+        "best_source": "t_0026.2s.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p08_pang_guisheng\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p08_pang_guisheng\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p08_pang_guisheng\\s1987_02_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p08_pang_guisheng\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p08_pang_guisheng\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p08_pang_guisheng\\s1987_02_512.png"
+        ]
+      },
+      "external": null
+    },
+    {
+      "slot": 9,
+      "id": "p09_li_zhongshan",
+      "name": "李仲山",
+      "role": "演唱",
+      "credit_dir": "06_李仲山",
+      "robe": "中棕长衫",
+      "facial_notes": "后梳波浪发、宽颌、1987未戴镜(1994戴镜)",
+      "ext_src": "BV1384y157cJ (~46:18, 1994)",
+      "self_1987": {
+        "count": 4,
+        "best_face_px": 207.1,
+        "best_source": "t_0935.0s.png",
+        "cross_era_arcface_sim": 0.4594,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p09_li_zhongshan\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p09_li_zhongshan\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p09_li_zhongshan\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p09_li_zhongshan\\s1987_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p09_li_zhongshan\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p09_li_zhongshan\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p09_li_zhongshan\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p09_li_zhongshan\\s1987_03_512.png"
+        ]
+      },
+      "external": {
+        "count": 4,
+        "best_face_px": 91.4,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p09_li_zhongshan\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p09_li_zhongshan\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p09_li_zhongshan\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p09_li_zhongshan\\ext_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p09_li_zhongshan\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p09_li_zhongshan\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p09_li_zhongshan\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p09_li_zhongshan\\ext_03_512.png"
+        ]
+      }
+    },
+    {
+      "slot": 10,
+      "id": "p10_gao_yin",
+      "name": "高吟",
+      "role": "演唱",
+      "credit_dir": "07_高吟",
+      "robe": "灰蓝长衫",
+      "facial_notes": "短黑发、圆脸、略矮",
+      "ext_src": null,
+      "self_1987": {
+        "count": 4,
+        "best_face_px": 204.0,
+        "best_source": "t_0031.3s.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p10_gao_yin\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p10_gao_yin\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p10_gao_yin\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p10_gao_yin\\s1987_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p10_gao_yin\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p10_gao_yin\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p10_gao_yin\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p10_gao_yin\\s1987_03_512.png"
+        ]
+      },
+      "external": null
+    },
+    {
+      "slot": 11,
+      "id": "p11_gao_jialan",
+      "name": "高家兰",
+      "role": "演唱",
+      "credit_dir": "08_高家兰",
+      "robe": "深灰褐长衫",
+      "facial_notes": "银灰发、清癯慈目、净面",
+      "ext_src": "BV1384y157cJ (~02:30-03:05, 1994)",
+      "self_1987": {
+        "count": 4,
+        "best_face_px": 224.9,
+        "best_source": "t_0033.6s.png",
+        "cross_era_arcface_sim": 0.4758,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p11_gao_jialan\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p11_gao_jialan\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p11_gao_jialan\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p11_gao_jialan\\s1987_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p11_gao_jialan\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p11_gao_jialan\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p11_gao_jialan\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p11_gao_jialan\\s1987_03_512.png"
+        ]
+      },
+      "external": {
+        "count": 4,
+        "best_face_px": 161.0,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p11_gao_jialan\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p11_gao_jialan\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p11_gao_jialan\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_faces\\p11_gao_jialan\\ext_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p11_gao_jialan\\ext_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p11_gao_jialan\\ext_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p11_gao_jialan\\ext_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\ext_hd_512\\p11_gao_jialan\\ext_03_512.png"
+        ]
+      }
+    },
+    {
+      "slot": 12,
+      "id": "p12_li_jian",
+      "name": "李吉安",
+      "role": "演唱",
+      "credit_dir": "09_李吉安",
+      "robe": "灰蓝长衫",
+      "facial_notes": "秃顶、标志性黑框眉线眼镜、净面",
+      "ext_src": null,
+      "self_1987": {
+        "count": 4,
+        "best_face_px": 305.0,
+        "best_source": "seg5_closeup_f22120.png",
+        "cross_era_arcface_sim": null,
+        "files_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p12_li_jian\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p12_li_jian\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p12_li_jian\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_faces\\p12_li_jian\\s1987_03_512.png"
+        ],
+        "files_hd_512": [
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p12_li_jian\\s1987_00_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p12_li_jian\\s1987_01_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p12_li_jian\\s1987_02_512.png",
+          "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\_performer_refs\\self_1987_hd_512\\p12_li_jian\\s1987_03_512.png"
+        ]
+      },
+      "external": null
+    }
+  ],
+  "keyframes": {
+    "seg2_wide": [
+      {
+        "slot": 1,
+        "performer_id": "p01_he_jianfeng",
+        "performer_name": "何剑峰",
+        "role": "演唱",
+        "bbox_1280x960": [
+          140.8,
+          423.6,
+          171.8,
+          466.5
+        ],
+        "kps_1280x960": [
+          [
+            157.3,
+            441.8
+          ],
+          [
+            167.1,
+            440.4
+          ],
+          [
+            166.6,
+            449.5
+          ],
+          [
+            159.1,
+            457.5
+          ],
+          [
+            165.8,
+            456.7
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 2,
+        "performer_id": "p02_cheng_xuewen",
+        "performer_name": "程学文",
+        "role": "演唱",
+        "bbox_1280x960": [
+          242.7,
+          399.1,
+          280.8,
+          449.1
+        ],
+        "kps_1280x960": [
+          [
+            264.8,
+            418.7
+          ],
+          [
+            277.1,
+            420.2
+          ],
+          [
+            276.8,
+            427.0
+          ],
+          [
+            265.7,
+            436.0
+          ],
+          [
+            275.3,
+            437.5
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 3,
+        "performer_id": "p03_zhang_xuekai",
+        "performer_name": "章学楷",
+        "role": "演唱",
+        "bbox_1280x960": [
+          335.4,
+          394.2,
+          370.1,
+          440.8
+        ],
+        "kps_1280x960": [
+          [
+            351.6,
+            413.7
+          ],
+          [
+            364.8,
+            412.4
+          ],
+          [
+            362.9,
+            421.6
+          ],
+          [
+            355.6,
+            431.1
+          ],
+          [
+            364.2,
+            430.3
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 4,
+        "performer_id": "p04_hu_yumin",
+        "performer_name": "胡玉民",
+        "role": "演唱",
+        "bbox_1280x960": [
+          493.2,
+          434.1,
+          521.4,
+          470.3
+        ],
+        "kps_1280x960": [
+          [
+            503.7,
+            446.2
+          ],
+          [
+            514.9,
+            447.4
+          ],
+          [
+            509.8,
+            454.5
+          ],
+          [
+            503.0,
+            460.7
+          ],
+          [
+            511.4,
+            461.7
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 5,
+        "performer_id": "p05_gu_linduo",
+        "performer_name": "谷麟铎",
+        "role": "司鼓",
+        "bbox_1280x960": [
+          574.6,
+          433.4,
+          601.8,
+          475.3
+        ],
+        "kps_1280x960": [
+          [
+            580.8,
+            450.3
+          ],
+          [
+            593.2,
+            450.6
+          ],
+          [
+            586.2,
+            458.4
+          ],
+          [
+            581.9,
+            465.8
+          ],
+          [
+            591.1,
+            466.0
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 6,
+        "performer_id": "p06_wang_furen",
+        "performer_name": "王辅仁",
+        "role": "领唱",
+        "bbox_1280x960": [
+          634.7,
+          393.5,
+          677.0,
+          446.8
+        ],
+        "kps_1280x960": [
+          [
+            644.8,
+            416.7
+          ],
+          [
+            664.6,
+            416.1
+          ],
+          [
+            654.9,
+            425.9
+          ],
+          [
+            648.4,
+            436.1
+          ],
+          [
+            662.3,
+            435.6
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 7,
+        "performer_id": "p07_liu_baoguang",
+        "performer_name": "刘宝光",
+        "role": "三弦伴奏",
+        "bbox_1280x960": [
+          715.0,
+          482.1,
+          754.2,
+          531.4
+        ],
+        "kps_1280x960": [
+          [
+            722.8,
+            494.8
+          ],
+          [
+            734.7,
+            496.8
+          ],
+          [
+            721.6,
+            503.8
+          ],
+          [
+            719.6,
+            514.6
+          ],
+          [
+            728.5,
+            516.0
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 8,
+        "performer_id": "p08_pang_guisheng",
+        "performer_name": "庞贵生",
+        "role": "演唱",
+        "bbox_1280x960": [
+          829.5,
+          428.0,
+          860.1,
+          471.2
+        ],
+        "kps_1280x960": [
+          [
+            834.3,
+            442.1
+          ],
+          [
+            842.1,
+            441.7
+          ],
+          [
+            833.3,
+            450.3
+          ],
+          [
+            835.3,
+            459.8
+          ],
+          [
+            841.1,
+            459.3
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 9,
+        "performer_id": "p09_li_zhongshan",
+        "performer_name": "李仲山",
+        "role": "演唱",
+        "bbox_1280x960": [
+          972.9,
+          418.7,
+          1002.6,
+          458.9
+        ],
+        "kps_1280x960": [
+          [
+            978.2,
+            435.8
+          ],
+          [
+            989.4,
+            436.0
+          ],
+          [
+            981.7,
+            444.1
+          ],
+          [
+            980.3,
+            450.6
+          ],
+          [
+            987.9,
+            450.5
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 10,
+        "performer_id": "p10_gao_yin",
+        "performer_name": "高吟",
+        "role": "演唱",
+        "bbox_1280x960": [
+          1057.2,
+          444.3,
+          1090.3,
+          484.4
+        ],
+        "kps_1280x960": [
+          [
+            1062.6,
+            457.2
+          ],
+          [
+            1073.3,
+            459.3
+          ],
+          [
+            1062.4,
+            465.2
+          ],
+          [
+            1061.9,
+            473.7
+          ],
+          [
+            1068.9,
+            475.1
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 11,
+        "performer_id": "p11_gao_jialan",
+        "performer_name": "高家兰",
+        "role": "演唱",
+        "bbox_1280x960": [
+          1158.8,
+          421.0,
+          1192.9,
+          469.1
+        ],
+        "kps_1280x960": [
+          [
+            1164.2,
+            441.0
+          ],
+          [
+            1169.6,
+            441.3
+          ],
+          [
+            1160.7,
+            450.5
+          ],
+          [
+            1167.5,
+            458.6
+          ],
+          [
+            1171.0,
+            458.5
+          ]
+        ],
+        "det_source": "detected"
+      }
+    ],
+    "seg3_white": [
+      {
+        "slot": 3,
+        "performer_id": "p03_zhang_xuekai",
+        "performer_name": "章学楷",
+        "role": "演唱",
+        "bbox_1280x960": [
+          233.9,
+          202.7,
+          331.5,
+          340.4
+        ],
+        "kps_1280x960": [
+          [
+            285.2,
+            244.4
+          ],
+          [
+            321.2,
+            260.8
+          ],
+          [
+            313.0,
+            270.3
+          ],
+          [
+            276.9,
+            291.3
+          ],
+          [
+            308.7,
+            305.7
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 4,
+        "performer_id": "p04_hu_yumin",
+        "performer_name": "胡玉民",
+        "role": "演唱",
+        "bbox_1280x960": [
+          512.9,
+          244.0,
+          601.5,
+          362.5
+        ],
+        "kps_1280x960": [
+          [
+            546.0,
+            283.2
+          ],
+          [
+            585.8,
+            284.3
+          ],
+          [
+            574.1,
+            300.5
+          ],
+          [
+            553.5,
+            329.8
+          ],
+          [
+            583.2,
+            330.7
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 2,
+        "performer_id": "p02_cheng_xuewen",
+        "performer_name": "程学文",
+        "role": "演唱",
+        "bbox_1280x960": [
+          700.3,
+          241.8,
+          809.9,
+          386.1
+        ],
+        "kps_1280x960": [
+          [
+            745.3,
+            305.6
+          ],
+          [
+            790.6,
+            305.5
+          ],
+          [
+            774.6,
+            336.9
+          ],
+          [
+            745.4,
+            353.2
+          ],
+          [
+            782.6,
+            353.4
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 5,
+        "performer_id": "p05_gu_linduo",
+        "performer_name": "谷麟铎",
+        "role": "司鼓",
+        "bbox_1280x960": [
+          836.9,
+          309.1,
+          921.4,
+          428.3
+        ],
+        "kps_1280x960": [
+          [
+            856.7,
+            366.9
+          ],
+          [
+            896.3,
+            366.9
+          ],
+          [
+            874.3,
+            388.4
+          ],
+          [
+            862.9,
+            405.5
+          ],
+          [
+            888.2,
+            405.4
+          ]
+        ],
+        "det_source": "detected"
+      }
+    ],
+    "seg4_sleeve": [
+      {
+        "slot": 4,
+        "performer_id": "p04_hu_yumin",
+        "performer_name": "胡玉民",
+        "role": "演唱",
+        "bbox_1280x960": [
+          307.4,
+          221.0,
+          413.2,
+          377.2
+        ],
+        "kps_1280x960": [
+          [
+            323.4,
+            289.6
+          ],
+          [
+            371.0,
+            291.1
+          ],
+          [
+            338.9,
+            324.2
+          ],
+          [
+            331.0,
+            346.1
+          ],
+          [
+            367.1,
+            347.3
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 5,
+        "performer_id": "p05_gu_linduo",
+        "performer_name": "谷麟铎",
+        "role": "司鼓",
+        "bbox_1280x960": [
+          535.1,
+          318.2,
+          618.2,
+          432.5
+        ],
+        "kps_1280x960": [
+          [
+            553.7,
+            369.7
+          ],
+          [
+            590.4,
+            373.1
+          ],
+          [
+            568.5,
+            392.9
+          ],
+          [
+            554.8,
+            408.2
+          ],
+          [
+            580.5,
+            411.2
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 7,
+        "performer_id": "p07_liu_baoguang",
+        "performer_name": "刘宝光",
+        "role": "三弦伴奏",
+        "bbox_1280x960": [
+          1015.0,
+          436.6,
+          1102.5,
+          560.5
+        ],
+        "kps_1280x960": [
+          [
+            1024.4,
+            484.7
+          ],
+          [
+            1058.9,
+            481.3
+          ],
+          [
+            1030.8,
+            505.8
+          ],
+          [
+            1031.7,
+            532.7
+          ],
+          [
+            1057.7,
+            530.0
+          ]
+        ],
+        "det_source": "detected"
+      }
+    ],
+    "seg5_closeup": [
+      {
+        "slot": 7,
+        "performer_id": "p07_liu_baoguang",
+        "performer_name": "刘宝光",
+        "role": "三弦伴奏",
+        "bbox_1280x960": [
+          88.1,
+          509.8,
+          291.8,
+          824.9
+        ],
+        "kps_1280x960": [
+          [
+            159.1,
+            637.2
+          ],
+          [
+            252.6,
+            629.9
+          ],
+          [
+            223.9,
+            688.0
+          ],
+          [
+            182.3,
+            752.7
+          ],
+          [
+            251.4,
+            746.2
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 8,
+        "performer_id": "p08_pang_guisheng",
+        "performer_name": "庞贵生",
+        "role": "演唱",
+        "bbox_1280x960": [
+          725.3,
+          189.6,
+          833.7,
+          314.7
+        ],
+        "kps_1280x960": [
+          [
+            759.8,
+            242.2
+          ],
+          [
+            808.8,
+            246.2
+          ],
+          [
+            786.0,
+            261.3
+          ],
+          [
+            763.6,
+            278.5
+          ],
+          [
+            802.4,
+            282.7
+          ]
+        ],
+        "det_source": "detected"
+      },
+      {
+        "slot": 12,
+        "performer_id": "p12_li_jian",
+        "performer_name": "李吉安",
+        "role": "演唱",
+        "bbox_1280x960": [
+          751.4,
+          129.7,
+          1056.5,
+          462.8
+        ],
+        "kps_1280x960": [
+          [
+            840.9,
+            237.2
+          ],
+          [
+            985.6,
+            236.7
+          ],
+          [
+            923.9,
+            272.4
+          ],
+          [
+            861.4,
+            374.1
+          ],
+          [
+            977.7,
+            372.3
+          ]
+        ],
+        "det_source": "detected"
+      }
+    ]
+  }
+}

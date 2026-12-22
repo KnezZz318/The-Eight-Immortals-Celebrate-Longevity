@@ -1,0 +1,1160 @@
+{
+  "source_file": "E:\\~Video\\八仙庆寿\\八仙庆寿 高质版\\176699367-1-160.mp4",
+  "source_sha256": "bd520b9b6b4318700789f91cd1112615d5729d0de010abdd6589ec31f9305462",
+  "p15_hum_calibration": {
+    "f0_hz_anti_aliased": 49.99447,
+    "verified_pauses_s": [
+      1025.5,
+      23.5,
+      34.0,
+      29.0,
+      18.0,
+      15.0
+    ],
+    "core_harms_hz": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      450,
+      600
+    ],
+    "no100_harms_hz": [
+      50,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      450,
+      600
+    ]
+  },
+  "groups": {
+    "01_A1": {
+      "26s_换唱众和": {
+        "26s_换唱众和_A1_01_原声立体声_A.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\26s_换唱众和_A1_01_原声立体声_A.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -13.9,
+          "sha256": "c906a76f8779947c96c7c72b6b1f00b70c449a4ff9b1aa60342a2bc7b66c8fb4",
+          "recipe": "P15 raw stereo A"
+        },
+        "26s_换唱众和_A1_02_全频单声道_M.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\26s_换唱众和_A1_02_全频单声道_M.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -14.2,
+          "sha256": "069094254936880ca79d201fe8c5f94e04b9012966101536f07c542aa4c6ea3c",
+          "recipe": "P15 full-band mono M=(L+R)/2"
+        },
+        "26s_换唱众和_A1_03_高频单声道_Mhf9k5.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\26s_换唱众和_A1_03_高频单声道_Mhf9k5.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -13.9,
+          "sha256": "f37d82e881dcd42f2697f52675f5a0a31dae7561e34c2cca2c73300d40fc9efd",
+          "recipe": "P15 stereo <9.5kHz, mono >=9.5kHz (M_hf_p15)"
+        },
+        "26s_换唱众和_A1_99_差声道核查_S_非盲听.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\26s_换唱众和_A1_99_差声道核查_S_非盲听.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -14.0,
+          "ref_name": "26s_换唱众和_A1_01_原声立体声_A.wav",
+          "lufs": -39.3,
+          "lra": 3.5,
+          "dbtp": -23.2,
+          "sha256": "337558efef878c0d82049890c01cf723eb857dcce8be8ae7cda9555df7f44399",
+          "recipe": "Side channel S=(L-R)/2 at A gain (diagnostic only)"
+        }
+      },
+      "08s_纯器乐": {
+        "08s_纯器乐_A1_01_原声立体声_A.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\08s_纯器乐_A1_01_原声立体声_A.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.3,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.0,
+          "sha256": "c804cfebaca5fb679053f07f98b67b4bc846826e5ee4de42db3a9ffea4abd0ec",
+          "recipe": "P15 raw stereo A"
+        },
+        "08s_纯器乐_A1_02_全频单声道_M.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\08s_纯器乐_A1_02_全频单声道_M.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.2,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -12.0,
+          "sha256": "611c5d779dc3dfc6e91694935a1793bb1235accc49285880ec8fddbc0c9f5eea",
+          "recipe": "P15 full-band mono M=(L+R)/2"
+        },
+        "08s_纯器乐_A1_03_高频单声道_Mhf9k5.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\08s_纯器乐_A1_03_高频单声道_Mhf9k5.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.3,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.1,
+          "sha256": "f0abf19c88173c2809ce95740a4d644d83806cce2ce61f024d1219f39cb2b101",
+          "recipe": "P15 stereo <9.5kHz, mono >=9.5kHz (M_hf_p15)"
+        },
+        "08s_纯器乐_A1_99_差声道核查_S_非盲听.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\01_A1_声道对照\\08s_纯器乐_A1_99_差声道核查_S_非盲听.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -11.3,
+          "ref_name": "08s_纯器乐_A1_01_原声立体声_A.wav",
+          "lufs": -38.9,
+          "lra": 1.0,
+          "dbtp": -21.9,
+          "sha256": "b8658b62b86b6ff1b8b05d548e394a4df96b7cf0687c351a599b0135312d83cf",
+          "recipe": "Side channel S=(L-R)/2 at A gain (diagnostic only)"
+        }
+      }
+    },
+    "02_A2": {
+      "26s_换唱众和": {
+        "26s_换唱众和_A2_01_旁路_Bypass.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\26s_换唱众和_A2_01_旁路_Bypass.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -13.9,
+          "sha256": "f37d82e881dcd42f2697f52675f5a0a31dae7561e34c2cca2c73300d40fc9efd",
+          "recipe": "M_hf_p15 bypass (no declip, no LPF, no HPF)"
+        },
+        "26s_换唱众和_A2_02_仅15k2低通对照_LPFonly.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\26s_换唱众和_A2_02_仅15k2低通对照_LPFonly.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -13.9,
+          "sha256": "63ebfd8d31df15d14ec60769a2e6b1398d27741d383805c468276409bc7776c3",
+          "recipe": "M_hf_p15 + order-8 zero-phase 15.2kHz LPF ONLY (Astra control)"
+        },
+        "26s_换唱众和_A2_03_形态学JanssenAR_v21.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\26s_换唱众和_A2_03_形态学JanssenAR_v21.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 3.0,
+          "dbtp": -10.7,
+          "sha256": "8e96313600527af9f514efe612f98c83d76be63950d666be31939a17a747baaa",
+          "recipe": "M_hf_p15 -> Janssen-AR v2.1 (w=3, +0.695/-0.535, p=16, ridge=5e-4, gamma=0.992, lam2=2e-5, max_pk=1.35, 2-samp cosine, LPF 15.2kHz) BEFORE HPF"
+        },
+        "26s_换唱众和_A2_00_原始浮点输入_供RX12测试_-14dB_32f.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\26s_换唱众和_A2_00_原始浮点输入_供RX12测试_-14dB_32f.wav",
+          "format": "32-bit float 44.1kHz stereo WAV (-14 dB headroom for RX 12)",
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -13.9,
+          "sha256": "19b71be28ee59ce6ec8348293053d38646988036e416e089ae01eb750a42a9be",
+          "recipe": "M_hf_p15 * 0.199526 (-14 dB linear); RX 12 De-clip: Upper -17.1 dBFS / Lower -19.4 dBFS, High, Makeup 0, Post-Limiter OFF"
+        }
+      },
+      "08s_纯器乐": {
+        "08s_纯器乐_A2_01_旁路_Bypass.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\08s_纯器乐_A2_01_旁路_Bypass.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.3,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.1,
+          "sha256": "f0abf19c88173c2809ce95740a4d644d83806cce2ce61f024d1219f39cb2b101",
+          "recipe": "M_hf_p15 bypass (no declip, no LPF, no HPF)"
+        },
+        "08s_纯器乐_A2_02_仅15k2低通对照_LPFonly.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\08s_纯器乐_A2_02_仅15k2低通对照_LPFonly.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.3,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.1,
+          "sha256": "629b8f0da48f199e0890ae22cde766111c4921cfe69c347ee5e0ecf38f2a70f2",
+          "recipe": "M_hf_p15 + order-8 zero-phase 15.2kHz LPF ONLY (Astra control)"
+        },
+        "08s_纯器乐_A2_03_形态学JanssenAR_v21.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\08s_纯器乐_A2_03_形态学JanssenAR_v21.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.5,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.1,
+          "dbtp": -7.8,
+          "sha256": "6a44f844b949be9742b610a8fb61aff6e0238edc3835b9635a3aa9a9ef93fa1f",
+          "recipe": "M_hf_p15 -> Janssen-AR v2.1 (w=3, +0.695/-0.535, p=16, ridge=5e-4, gamma=0.992, lam2=2e-5, max_pk=1.35, 2-samp cosine, LPF 15.2kHz) BEFORE HPF"
+        },
+        "08s_纯器乐_A2_00_原始浮点输入_供RX12测试_-14dB_32f.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\02_A2_去削波对照\\08s_纯器乐_A2_00_原始浮点输入_供RX12测试_-14dB_32f.wav",
+          "format": "32-bit float 44.1kHz stereo WAV (-14 dB headroom for RX 12)",
+          "lufs": -20.7,
+          "lra": 1.0,
+          "dbtp": -13.8,
+          "sha256": "e310a65dfe94cfde11d168b3c77b6a7b8b0b28bc66e4fdf21a43f5648831a28d",
+          "recipe": "M_hf_p15 * 0.199526 (-14 dB linear); RX 12 De-clip: Upper -17.1 dBFS / Lower -19.4 dBFS, High, Makeup 0, Post-Limiter OFF"
+        }
+      }
+    },
+    "03_A3": {
+      "26s_换唱众和": {
+        "26s_换唱众和_A3_01_旁路_原底版.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_01_旁路_原底版.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -13.9,
+          "sha256": "f37d82e881dcd42f2697f52675f5a0a31dae7561e34c2cca2c73300d40fc9efd",
+          "recipe": "M_hf_p15 bypass (isolated A3 baseline)"
+        },
+        "26s_换唱众和_A3_02_仅28Hz高通_HPFonly.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_02_仅28Hz高通_HPFonly.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -14.1,
+          "sha256": "7633fa818649a520e36ee616bb39d53c65f0ba5786f78f469c8f6bf6d719e28a",
+          "recipe": "M_hf_p15 -> 28Hz zero-phase HPF only"
+        },
+        "26s_换唱众和_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -14.1,
+          "sha256": "35d94b2fc15c0fc9aea216ac0f8e61ef87a1858870ea921cd603372b167f9951",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC (50..450, 600 Hz)"
+        },
+        "26s_换唱众和_A3_04_停顿锚定共享AGC_不含100Hz开关.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_04_停顿锚定共享AGC_不含100Hz开关.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -14.1,
+          "sha256": "333187f64d3d042366cbef394c23106c4801fc3060e6608dd559964a8facee85",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC WITHOUT 100 Hz (50, 150..450, 600 Hz)"
+        },
+        "26s_换唱众和_A3_06_基础修复合集_Bstar_Janssen加消嗡.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_06_基础修复合集_Bstar_Janssen加消嗡.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -10.6,
+          "sha256": "b5a7538b3b4e40bff844174f4e4c0d285aa010462184820b02a699d42e7c2054",
+          "recipe": "UNIFIED B*: M_hf_p15 -> Janssen v2.1 -> 28Hz HPF -> Pause-Anchored Shared-AGC CoreLines"
+        },
+        "26s_换唱众和_A3_07_基础修复合集_无去削波_Bstar_仅消嗡.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_07_基础修复合集_无去削波_Bstar_仅消嗡.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.5,
+          "dbtp": -14.1,
+          "sha256": "35d94b2fc15c0fc9aea216ac0f8e61ef87a1858870ea921cd603372b167f9951",
+          "recipe": "UNIFIED B* (No Declip): M_hf_p15 -> 28Hz HPF -> Pause-Anchored Shared-AGC CoreLines"
+        },
+        "26s_换唱众和_A3_08_Bstar加3k疲劳动态EQ.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_08_Bstar加3k疲劳动态EQ.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.1,
+          "dbtp": -10.7,
+          "sha256": "aa9a438acec95bdf493fdab719d17854c50368ed154714dfae9138c84be9c801",
+          "recipe": "UNIFIED B* -> 2.5-4.5kHz Dynamic Fatigue EQ (-2.0 dB loud peaks, 0.0 dB pauses)"
+        },
+        "26s_换唱众和_A3_05_减掉的残声监听_Residual_仅核查.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\26s_换唱众和_A3_05_减掉的残声监听_Residual_仅核查.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -14.0,
+          "ref_name": "26s_换唱众和_A3_02_仅28Hz高通_HPFonly.wav",
+          "lufs": -44.5,
+          "lra": 4.2,
+          "dbtp": -36.6,
+          "sha256": "bd1c0cc4ab2c258a792a29a9e5077c27c787b733596ca485c2b2547774b7f689",
+          "recipe": "Subtracted hum residual (HPFonly - CoreLines) at same gain; audit for zero melody/sanxian bleed"
+        }
+      },
+      "10s_报幕间隙": {
+        "10s_报幕间隙_A3_01_旁路_原底版.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\10s_报幕间隙_A3_01_旁路_原底版.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.8,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.9,
+          "dbtp": -12.3,
+          "sha256": "bd376ae4652bbfe3ac2a1b4df6059a0cbde01ee697df8b1cca91df28250e8cdb",
+          "recipe": "M_hf_p15 bypass (isolated A3 baseline)"
+        },
+        "10s_报幕间隙_A3_02_仅28Hz高通_HPFonly.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\10s_报幕间隙_A3_02_仅28Hz高通_HPFonly.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.8,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.9,
+          "dbtp": -12.7,
+          "sha256": "c7dd1bcd549919721a512e9a923815815292a3f712fcb93f0ab6bacfa1890134",
+          "recipe": "M_hf_p15 -> 28Hz zero-phase HPF only"
+        },
+        "10s_报幕间隙_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\10s_报幕间隙_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.7,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.0,
+          "dbtp": -12.7,
+          "sha256": "0b25ca65c30b360910f31de47f0e8e8469739f14dd02c03f361d03d63d2eb024",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC (50..450, 600 Hz)"
+        },
+        "10s_报幕间隙_A3_04_停顿锚定共享AGC_不含100Hz开关.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\10s_报幕间隙_A3_04_停顿锚定共享AGC_不含100Hz开关.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.8,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 2.0,
+          "dbtp": -12.8,
+          "sha256": "14f3cce773ea19068a26451477a3a0f96f6e6ac642bbe844404cc2962571bb08",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC WITHOUT 100 Hz (50, 150..450, 600 Hz)"
+        },
+        "10s_报幕间隙_A3_05_减掉的残声监听_Residual_仅核查.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\10s_报幕间隙_A3_05_减掉的残声监听_Residual_仅核查.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -11.8,
+          "ref_name": "10s_报幕间隙_A3_02_仅28Hz高通_HPFonly.wav",
+          "lufs": -41.2,
+          "lra": 1.9,
+          "dbtp": -31.1,
+          "sha256": "a1b581e00cf9abc2c848b69eb188b3152de01a36d00b6e7cd9cc7a23eff5066e",
+          "recipe": "Subtracted hum residual (HPFonly - CoreLines) at same gain; audit for zero melody/sanxian bleed"
+        }
+      },
+      "08s_纯器乐": {
+        "08s_纯器乐_A3_01_旁路_原底版.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_01_旁路_原底版.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.3,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.1,
+          "sha256": "f0abf19c88173c2809ce95740a4d644d83806cce2ce61f024d1219f39cb2b101",
+          "recipe": "M_hf_p15 bypass (isolated A3 baseline)"
+        },
+        "08s_纯器乐_A3_02_仅28Hz高通_HPFonly.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_02_仅28Hz高通_HPFonly.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.3,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.5,
+          "sha256": "2ecb3d060944e6a655f50cafaad3da7087534c3edadef6ed01b83e6d92e089ad",
+          "recipe": "M_hf_p15 -> 28Hz zero-phase HPF only"
+        },
+        "08s_纯器乐_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.2,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.2,
+          "sha256": "3acbbee1c07239e275974c916fdd29a79b58d0e0b85db192af48f9055ae2ec3f",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC (50..450, 600 Hz)"
+        },
+        "08s_纯器乐_A3_04_停顿锚定共享AGC_不含100Hz开关.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_04_停顿锚定共享AGC_不含100Hz开关.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.2,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.3,
+          "sha256": "0e3b2bcf96c2e606a6650767f6d54e5d8d84b2ed5bf4ac6fab71ea41b6ee36c9",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC WITHOUT 100 Hz (50, 150..450, 600 Hz)"
+        },
+        "08s_纯器乐_A3_06_基础修复合集_Bstar_Janssen加消嗡.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_06_基础修复合集_Bstar_Janssen加消嗡.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.5,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.1,
+          "dbtp": -7.9,
+          "sha256": "32846ff788f6a8cdf746d7eb96da9300a3435d8d3b0abb7ece5eaea3be39c9a7",
+          "recipe": "UNIFIED B*: M_hf_p15 -> Janssen v2.1 -> 28Hz HPF -> Pause-Anchored Shared-AGC CoreLines"
+        },
+        "08s_纯器乐_A3_07_基础修复合集_无去削波_Bstar_仅消嗡.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_07_基础修复合集_无去削波_Bstar_仅消嗡.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.2,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.0,
+          "dbtp": -11.2,
+          "sha256": "3acbbee1c07239e275974c916fdd29a79b58d0e0b85db192af48f9055ae2ec3f",
+          "recipe": "UNIFIED B* (No Declip): M_hf_p15 -> 28Hz HPF -> Pause-Anchored Shared-AGC CoreLines"
+        },
+        "08s_纯器乐_A3_08_Bstar加3k疲劳动态EQ.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_08_Bstar加3k疲劳动态EQ.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.5,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.1,
+          "dbtp": -8.0,
+          "sha256": "a3755dbdd0fdd201d4daf2025d7de720073778d243403468c5285f05be26af53",
+          "recipe": "UNIFIED B* -> 2.5-4.5kHz Dynamic Fatigue EQ (-2.0 dB loud peaks, 0.0 dB pauses)"
+        },
+        "08s_纯器乐_A3_05_减掉的残声监听_Residual_仅核查.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_纯器乐_A3_05_减掉的残声监听_Residual_仅核查.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -11.3,
+          "ref_name": "08s_纯器乐_A3_02_仅28Hz高通_HPFonly.wav",
+          "lufs": -40.7,
+          "lra": 1.9,
+          "dbtp": -33.4,
+          "sha256": "c893b9a069159ba1ffa7ac844d166c61e8e85278a73dcd74570f8b1f16a17c7e",
+          "recipe": "Subtracted hum residual (HPFonly - CoreLines) at same gain; audit for zero melody/sanxian bleed"
+        }
+      },
+      "16s_齐唱收奏": {
+        "16s_齐唱收奏_A3_01_旁路_原底版.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\16s_齐唱收奏_A3_01_旁路_原底版.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.1,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 5.0,
+          "dbtp": -13.3,
+          "sha256": "5065d28e7fb624d3d5e03a157c49e30345f4b80c2216b4d4b63dfdcc236d832c",
+          "recipe": "M_hf_p15 bypass (isolated A3 baseline)"
+        },
+        "16s_齐唱收奏_A3_02_仅28Hz高通_HPFonly.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\16s_齐唱收奏_A3_02_仅28Hz高通_HPFonly.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.1,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 5.0,
+          "dbtp": -13.7,
+          "sha256": "aaadade154110cecb60082bfdc389db7c4ee35dc42e9c8873062816b58d00b75",
+          "recipe": "M_hf_p15 -> 28Hz zero-phase HPF only"
+        },
+        "16s_齐唱收奏_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\16s_齐唱收奏_A3_03_停顿锚定共享AGC_核心强线_含100Hz.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.1,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 5.1,
+          "dbtp": -13.8,
+          "sha256": "869c4f2903b137e397d482566415407f696132a513b9e3162df3a9d65201acc1",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC (50..450, 600 Hz)"
+        },
+        "16s_齐唱收奏_A3_04_停顿锚定共享AGC_不含100Hz开关.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\16s_齐唱收奏_A3_04_停顿锚定共享AGC_不含100Hz开关.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.1,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 5.1,
+          "dbtp": -13.7,
+          "sha256": "5f2e438e7ab4e9f6f6f4d0870a5ea23684bc8c94e61c417a7a81921e068f8451",
+          "recipe": "M_hf_p15 -> 28Hz HPF -> Anti-aliased Pause-Anchored Shared-AGC WITHOUT 100 Hz (50, 150..450, 600 Hz)"
+        },
+        "16s_齐唱收奏_A3_05_减掉的残声监听_Residual_仅核查.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\16s_齐唱收奏_A3_05_减掉的残声监听_Residual_仅核查.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -14.1,
+          "ref_name": "16s_齐唱收奏_A3_02_仅28Hz高通_HPFonly.wav",
+          "lufs": -43.7,
+          "lra": 5.0,
+          "dbtp": -36.2,
+          "sha256": "43c5747eda3379761d510b00539b1c5c6785737b8684606ec53264d9a854ed8b",
+          "recipe": "Subtracted hum residual (HPFonly - CoreLines) at same gain; audit for zero melody/sanxian bleed"
+        }
+      },
+      "08s_右侧领唱": {
+        "08s_右侧领唱_A3_01_旁路_原底版.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_右侧领唱_A3_01_旁路_原底版.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -13.6,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.4,
+          "dbtp": -14.1,
+          "sha256": "091b1d8386bb09388708f7d8192b0c6f59e6b0a7303e668322edfb5c87299592",
+          "recipe": "M_hf_p15 bypass"
+        },
+        "08s_右侧领唱_A3_06_基础修复合集_Bstar_Janssen加消嗡.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_右侧领唱_A3_06_基础修复合集_Bstar_Janssen加消嗡.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.4,
+          "sha256": "3b534e3f953d13edcc3cfcaa81837fd09bc852fab56f785834df0951b6266b62",
+          "recipe": "UNIFIED B*: M_hf_p15 -> Janssen v2.1 -> 28Hz HPF -> Pause-Anchored Shared-AGC CoreLines"
+        },
+        "08s_右侧领唱_A3_07_基础修复合集_无去削波_Bstar_仅消嗡.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\03_A3_消嗡与高通对照\\08s_右侧领唱_A3_07_基础修复合集_无去削波_Bstar_仅消嗡.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -13.6,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.4,
+          "dbtp": -14.1,
+          "sha256": "56f834f7633f8f7592683e5bed4fbc003bca3c778e2b5f3ebf86d4cfd8a8e9b5",
+          "recipe": "UNIFIED B* (No Declip): M_hf_p15 -> 28Hz HPF -> Pause-Anchored Shared-AGC CoreLines"
+        }
+      }
+    },
+    "04_A4": {
+      "26s_换唱众和": {
+        "26s_换唱众和_A4_01_居中母版_C等于Bstar.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_01_居中母版_C等于Bstar.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -10.6,
+          "sha256": "b5a7538b3b4e40bff844174f4e4c0d285aa010462184820b02a699d42e7c2054",
+          "recipe": "Direct UNIFIED B* (C=B*, no separation)"
+        },
+        "26s_换唱众和_A4_02_轻偏15pct_P15.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_02_轻偏15pct_P15.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -10.2,
+          "sha256": "6eab08948cea8ef6a76b982238029fc4bb51a79555df2398d07eb01f69e8dc39",
+          "recipe": "ep_317 UNIFIED B* equal-power pan -15% solo (200ms cosine)"
+        },
+        "26s_换唱众和_A4_03_镜像15pct_R15.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_03_镜像15pct_R15.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -10.2,
+          "sha256": "bd5a3858ce9fc8f293f7e59626a7537aa7738e03a4b8f7a56654c2a70a347c92",
+          "recipe": "Exact L/R mirror of P15 (+15%)"
+        },
+        "26s_换唱众和_A4_04_中偏20pct_P20.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_04_中偏20pct_P20.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -9.9,
+          "sha256": "b19ab7bf04f8e1059ee9d11ad5d66c7c8508d0d8fc348c29d0f58f59d97e664c",
+          "recipe": "ep_317 UNIFIED B* equal-power pan -20% solo (200ms cosine)"
+        },
+        "26s_换唱众和_A4_05_镜像20pct_R20.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_05_镜像20pct_R20.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -9.9,
+          "sha256": "7d52c594742db4913b4aee16810db48c9cdc07d67653ebaf8165a9e766a74737",
+          "recipe": "Exact L/R mirror of P20 (+20%)"
+        },
+        "26s_换唱众和_A4_06_盲测随机_X.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_06_盲测随机_X.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -10.2,
+          "sha256": "6eab08948cea8ef6a76b982238029fc4bb51a79555df2398d07eb01f69e8dc39",
+          "recipe": "Blind shuffled X (P15 or R15 — see sealed key)"
+        },
+        "26s_换唱众和_A4_07_盲测随机_Y.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_07_盲测随机_Y.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.4,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 3.0,
+          "dbtp": -10.2,
+          "sha256": "bd5a3858ce9fc8f293f7e59626a7537aa7738e03a4b8f7a56654c2a70a347c92",
+          "recipe": "Blind shuffled Y (P15 or R15 — see sealed key)"
+        },
+        "26s_换唱众和_A4_98_分轨核查_ep317人声_V.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_98_分轨核查_ep317人声_V.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -14.4,
+          "ref_name": "26s_换唱众和_A4_01_居中母版_C等于Bstar.wav",
+          "lufs": -19.1,
+          "lra": 7.0,
+          "dbtp": -11.0,
+          "sha256": "f5f79551223a7fa1feb2a6838133e6462035255421bca1efa42f17da0170fa87",
+          "recipe": "BS-Roformer ep_317 stereo V stem (audit 07:08.304 Tie & clappers)"
+        },
+        "26s_换唱众和_A4_99_分轨核查_伴奏_I.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\26s_换唱众和_A4_99_分轨核查_伴奏_I.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -14.4,
+          "ref_name": "26s_换唱众和_A4_01_居中母版_C等于Bstar.wav",
+          "lufs": -24.1,
+          "lra": 24.2,
+          "dbtp": -11.0,
+          "sha256": "d8183042c6bf240379b602d7971364e32fea2b7edbbf784302aece0bd4f68ac7",
+          "recipe": "BS-Roformer ep_317 stereo I = B* - V"
+        }
+      },
+      "08s_右侧领唱": {
+        "08s_右侧领唱_A4_01_居中母版_C等于Bstar.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_01_居中母版_C等于Bstar.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.4,
+          "sha256": "3b534e3f953d13edcc3cfcaa81837fd09bc852fab56f785834df0951b6266b62",
+          "recipe": "Direct UNIFIED B* (C=B*, no separation)"
+        },
+        "08s_右侧领唱_A4_02_轻偏15pct_P15.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_02_轻偏15pct_P15.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.2,
+          "sha256": "8f6aeca3ba6c8cfe5a47ddd7be74fe5cd4043091493228493295fa9550f12ee6",
+          "recipe": "ep_317 UNIFIED B* equal-power pan +15% solo (200ms cosine)"
+        },
+        "08s_右侧领唱_A4_03_镜像15pct_R15.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_03_镜像15pct_R15.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.2,
+          "sha256": "c238fa22110cff54280cac52b84869e677347c055971afe0b3978a6814ad0764",
+          "recipe": "Exact L/R mirror of P15 (-15%)"
+        },
+        "08s_右侧领唱_A4_04_中偏20pct_P20.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_04_中偏20pct_P20.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.0,
+          "sha256": "ea16a0118b7209acfcaa6684358dd869d08b82def8141c3ee8caa8c5284f3093",
+          "recipe": "ep_317 UNIFIED B* equal-power pan +20% solo (200ms cosine)"
+        },
+        "08s_右侧领唱_A4_05_镜像20pct_R20.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_05_镜像20pct_R20.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.0,
+          "sha256": "65088cea796d79163cc569b322d5bf72d8254716c9a6a7d2269c5cff0554483b",
+          "recipe": "Exact L/R mirror of P20 (-20%)"
+        },
+        "08s_右侧领唱_A4_06_盲测随机_X.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_06_盲测随机_X.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.2,
+          "sha256": "c238fa22110cff54280cac52b84869e677347c055971afe0b3978a6814ad0764",
+          "recipe": "Blind shuffled X (P15 or R15 — see sealed key)"
+        },
+        "08s_右侧领唱_A4_07_盲测随机_Y.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_07_盲测随机_Y.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -14.0,
+          "group_tp_shift_db": 0.0,
+          "lufs": -17.9,
+          "lra": 1.8,
+          "dbtp": -10.2,
+          "sha256": "8f6aeca3ba6c8cfe5a47ddd7be74fe5cd4043091493228493295fa9550f12ee6",
+          "recipe": "Blind shuffled Y (P15 or R15 — see sealed key)"
+        },
+        "08s_右侧领唱_A4_98_分轨核查_ep317人声_V.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_98_分轨核查_ep317人声_V.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -14.0,
+          "ref_name": "08s_右侧领唱_A4_01_居中母版_C等于Bstar.wav",
+          "lufs": -18.3,
+          "lra": 2.9,
+          "dbtp": -11.5,
+          "sha256": "4dd56caa3ce164dcdb26ce2771391f953beeef609ad0f1580ff35945d28048a3",
+          "recipe": "BS-Roformer ep_317 stereo V stem (audit 07:08.304 Tie & clappers)"
+        },
+        "08s_右侧领唱_A4_99_分轨核查_伴奏_I.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_右侧领唱_A4_99_分轨核查_伴奏_I.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -14.0,
+          "ref_name": "08s_右侧领唱_A4_01_居中母版_C等于Bstar.wav",
+          "lufs": -25.5,
+          "lra": 4.3,
+          "dbtp": -10.2,
+          "sha256": "afaea352ff3fcdc58a72b00dbb5f212bf74b2fbab5ba674489bd269b37698020",
+          "recipe": "BS-Roformer ep_317 stereo I = B* - V"
+        }
+      },
+      "08s_纯器乐": {
+        "08s_纯器乐_A4_01_居中母版_C等于Bstar.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_纯器乐_A4_01_居中母版_C等于Bstar.wav",
+          "format": "24-bit 44.1kHz stereo WAV",
+          "applied_gain_db": -11.5,
+          "group_tp_shift_db": 0.0,
+          "lufs": -18.0,
+          "lra": 1.1,
+          "dbtp": -7.9,
+          "sha256": "32846ff788f6a8cdf746d7eb96da9300a3435d8d3b0abb7ece5eaea3be39c9a7",
+          "recipe": "Direct UNIFIED B* (C=B*)"
+        },
+        "08s_纯器乐_A4_98_分轨核查_ep317人声_V.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_纯器乐_A4_98_分轨核查_ep317人声_V.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -11.5,
+          "ref_name": "08s_纯器乐_A4_01_居中母版_C等于Bstar.wav",
+          "lufs": -39.2,
+          "lra": 21.1,
+          "dbtp": -26.9,
+          "sha256": "a0a22aecd01d4d945c5d78bb20c28b953e9e507706edb09d9a2a747da35bf258",
+          "recipe": "BS-Roformer ep_317 V leakage audit on pure inst"
+        },
+        "08s_纯器乐_A4_99_分轨核查_伴奏_I.wav": {
+          "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\04_A4_分离与轻声像盲测\\08s_纯器乐_A4_99_分轨核查_伴奏_I.wav",
+          "format": "24-bit 44.1kHz stereo WAV (diagnostic, inherits ref gain)",
+          "applied_gain_db": -11.5,
+          "ref_name": "08s_纯器乐_A4_01_居中母版_C等于Bstar.wav",
+          "lufs": -18.0,
+          "lra": 1.1,
+          "dbtp": -7.9,
+          "sha256": "5ff5cec5b76b03b47be106aa2d3138f92a3222f9e7263cc0c9029cded7c32673",
+          "recipe": "BS-Roformer ep_317 I = B* - V"
+        }
+      }
+    }
+  },
+  "video_qa": {
+    "26s_换唱众和": {
+      "26s_换唱众和_V1_01_原画基线_P15_Raw.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_V1_01_原画基线_P15_Raw.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 26.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "ab711a62fb5d848b1f44eb49697072c53809c7f96c065849f034528de3f32d6b",
+        "recipe": "P15 raw baseline (640x480 5:4 pillarbox)"
+      },
+      "26s_换唱众和_V1_02_少裁600x480_方像素4比3_无滤波.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_V1_02_少裁600x480_方像素4比3_无滤波.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 26.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "afa244cfdfc7487a9f8189778dd2ca73d06855d99ad235f846448a384870f39f",
+        "recipe": "Minimal-crop 600x480 -> 640x480 SAR 1:1 DAR 4:3, ZERO filters"
+      },
+      "26s_换唱众和_V1_03_净边586x476_方像素4比3_无滤波.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_V1_03_净边586x476_方像素4比3_无滤波.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 26.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "f1a910be6ac15d50e56b08f0ee948e4ef17e1ee0f1eec680640881135efc73d8",
+        "recipe": "Clean-edge 586x476 -> 640x480 SAR 1:1 DAR 4:3, ZERO filters"
+      },
+      "26s_换唱众和_V1_04_净边586x476_轻去块加色噪_无锐化无加粒.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_V1_04_净边586x476_轻去块加色噪_无锐化无加粒.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 26.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "e75aa028fa41099c6bd62bccefb561c98d61da3ec7ba85530568656b22936b5e",
+        "recipe": "Native-grid deblock + chroma-atadenoise -> 586x476 -> 640x480 SAR 1:1 (NO sharpen, NO grain)"
+      },
+      "26s_换唱众和_V1_05_净边586x476_加轻锐化CAS010.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_V1_05_净边586x476_加轻锐化CAS010.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 26.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "180070369eb951f89b2e583b8f7e0050ae3fcbdf95abf54354e4eb41c032cdda",
+        "recipe": "V1_04 + luma-only cas=0.10 toggle (NO grain)"
+      },
+      "26s_换唱众和_V1_06_发行版1440x1080_BT709_净边轻修无加粒.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_V1_06_发行版1440x1080_BT709_净边轻修无加粒.mp4",
+        "width": 1440,
+        "height": 1080,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 26.0,
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "d2116e7ea1ef52dea8213cb8d950c26e1cb3414c28375ba9a02aa0372de61c22",
+        "recipe": "Web delivery 1440x1080 BT.709 (tin=smpte170m->bt709, setsar=1, NO grain)"
+      }
+    },
+    "10s_眼镜顶边": {
+      "10s_眼镜顶边_V1_01_原画基线_P15_Raw.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_眼镜顶边_V1_01_原画基线_P15_Raw.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "80bb93de7cf124f08c847779240ecac0a2bdb9a525f2084bc4a679efafb28d71",
+        "recipe": "P15 raw baseline (640x480 5:4 pillarbox)"
+      },
+      "10s_眼镜顶边_V1_02_少裁600x480_方像素4比3_无滤波.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_眼镜顶边_V1_02_少裁600x480_方像素4比3_无滤波.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "f522b75c5e67dd34b8a449bf196170c4345e520ec3c013111a75bf1650c6f30d",
+        "recipe": "Minimal-crop 600x480 -> 640x480 SAR 1:1 DAR 4:3, ZERO filters"
+      },
+      "10s_眼镜顶边_V1_03_净边586x476_方像素4比3_无滤波.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_眼镜顶边_V1_03_净边586x476_方像素4比3_无滤波.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "94252f2a8150518030a229375b5572c3b9a06d503a8d775bfe55f57c92b4b99f",
+        "recipe": "Clean-edge 586x476 -> 640x480 SAR 1:1 DAR 4:3, ZERO filters"
+      },
+      "10s_眼镜顶边_V1_04_净边586x476_轻去块加色噪_无锐化无加粒.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_眼镜顶边_V1_04_净边586x476_轻去块加色噪_无锐化无加粒.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "8c6b6c7d1f765764c09c2cc3f0cd171516df3f932e8a8ce31af9aa31d49233db",
+        "recipe": "Native-grid deblock + chroma-atadenoise -> 586x476 -> 640x480 SAR 1:1 (NO sharpen, NO grain)"
+      },
+      "10s_眼镜顶边_V1_05_净边586x476_加轻锐化CAS010.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_眼镜顶边_V1_05_净边586x476_加轻锐化CAS010.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "39b9efadb9cb49379cf6321ac70cbc03070c5011683304148a358a47832c604a",
+        "recipe": "V1_04 + luma-only cas=0.10 toggle (NO grain)"
+      },
+      "10s_眼镜顶边_V1_06_发行版1440x1080_BT709_净边轻修无加粒.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_眼镜顶边_V1_06_发行版1440x1080_BT709_净边轻修无加粒.mp4",
+        "width": 1440,
+        "height": 1080,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "81fe7c081bce128e17fa14f385ed7a5c67e5277c5090b228cd8b8dae87193e26",
+        "recipe": "Web delivery 1440x1080 BT.709 (tin=smpte170m->bt709, setsar=1, NO grain)"
+      }
+    },
+    "10s_报幕舞台": {
+      "10s_报幕舞台_V1_01_原画基线_P15_Raw.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_报幕舞台_V1_01_原画基线_P15_Raw.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "79f04b32ae998fcbf20159de9705b41706e5d64456f5595f03cfa06a6f0fd29e",
+        "recipe": "P15 raw baseline (640x480 5:4 pillarbox)"
+      },
+      "10s_报幕舞台_V1_02_少裁600x480_方像素4比3_无滤波.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_报幕舞台_V1_02_少裁600x480_方像素4比3_无滤波.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "971a5ea81b5ce231db73351b27128b9d736d151bec3281f82cb01a9020e43bd0",
+        "recipe": "Minimal-crop 600x480 -> 640x480 SAR 1:1 DAR 4:3, ZERO filters"
+      },
+      "10s_报幕舞台_V1_03_净边586x476_方像素4比3_无滤波.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_报幕舞台_V1_03_净边586x476_方像素4比3_无滤波.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "4e140bb4522f1ab4d339c1e2131eaa482f275af3097d3895a672d3847a43f98c",
+        "recipe": "Clean-edge 586x476 -> 640x480 SAR 1:1 DAR 4:3, ZERO filters"
+      },
+      "10s_报幕舞台_V1_04_净边586x476_轻去块加色噪_无锐化无加粒.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_报幕舞台_V1_04_净边586x476_轻去块加色噪_无锐化无加粒.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "01d3b7836bd9017dea2586e0fc01ae21c12b7d3fd669fb0d6055db492b0fc2e4",
+        "recipe": "Native-grid deblock + chroma-atadenoise -> 586x476 -> 640x480 SAR 1:1 (NO sharpen, NO grain)"
+      },
+      "10s_报幕舞台_V1_05_净边586x476_加轻锐化CAS010.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_报幕舞台_V1_05_净边586x476_加轻锐化CAS010.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": null,
+        "color_transfer": null,
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "a8adb1a8a1097078aeb18ba584d1f87680d87d9772d8f0d864739c6c8234ad3d",
+        "recipe": "V1_04 + luma-only cas=0.10 toggle (NO grain)"
+      },
+      "10s_报幕舞台_V1_06_发行版1440x1080_BT709_净边轻修无加粒.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\10s_报幕舞台_V1_06_发行版1440x1080_BT709_净边轻修无加粒.mp4",
+        "width": 1440,
+        "height": 1080,
+        "sar": "1:1",
+        "dar": "4:3",
+        "fps": "25/1",
+        "dur_s": 10.0,
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "has_audio": true,
+        "audio_codec": "aac",
+        "audio_sr": "44100",
+        "sha256": "6b07459e06284a5595793b58c928c3011eaae1b3b07f490caa85d6d8bf96dc3d",
+        "recipe": "Web delivery 1440x1080 BT.709 (tin=smpte170m->bt709, setsar=1, NO grain)"
+      }
+    },
+    "AV_盲测定位": {
+      "26s_换唱众和_AV盲测定位_X.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_AV盲测定位_X.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "dur_s": 26.0,
+        "has_audio": true,
+        "audio_source": "26s_换唱众和_A4_06_盲测随机_X.wav",
+        "sha256": "de2399bd4ab5a2637984b6a0cb069a905adc7e53bf46e3ceb18e94f3b872ed50"
+      },
+      "26s_换唱众和_AV盲测定位_Y.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\26s_换唱众和_AV盲测定位_Y.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "dur_s": 26.0,
+        "has_audio": true,
+        "audio_source": "26s_换唱众和_A4_07_盲测随机_Y.wav",
+        "sha256": "f5a995d56599aadd2c94ea14f780b486c79d6f45df6672dc33e9cc3f9a9a61d7"
+      },
+      "08s_右侧领唱_AV盲测定位_X.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\08s_右侧领唱_AV盲测定位_X.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "dur_s": 8.0,
+        "has_audio": true,
+        "audio_source": "08s_右侧领唱_A4_06_盲测随机_X.wav",
+        "sha256": "6539743c2f14dc8a6b11851cfde429d8784219a3d998cefb212aba62b3e420b4"
+      },
+      "08s_右侧领唱_AV盲测定位_Y.mp4": {
+        "path": "E:\\~Video\\八仙庆寿\\试听与对比_Round1_P15\\05_V1_画面对照\\08s_右侧领唱_AV盲测定位_Y.mp4",
+        "width": 640,
+        "height": 480,
+        "sar": "1:1",
+        "dar": "4:3",
+        "dur_s": 8.0,
+        "has_audio": true,
+        "audio_source": "08s_右侧领唱_A4_07_盲测随机_Y.wav",
+        "sha256": "f84bdb0b82350f3e843da64015e46843b05f8dc4daf7f500018d2b76d28a12e4"
+      }
+    }
+  },
+  "blind_answer_key_sha256": "b890e6df4bcdce693ed01d667db15579c89d0d0cda1938d3617dfc4ae51be7af",
+  "separation_qa": {
+    "26s_换唱众和": {
+      "model": "model_bs_roformer_ep_317_sdr_12.9755.ckpt (exact strict=True)",
+      "chunks": 9,
+      "cpu_sec": 220.5,
+      "null_Vm_plus_Im_minus_Mb_db": -309.8,
+      "V_rel_Bstar_rms_db": -1.25
+    },
+    "08s_右侧领唱": {
+      "model": "model_bs_roformer_ep_317_sdr_12.9755.ckpt (exact strict=True)",
+      "chunks": 4,
+      "cpu_sec": 114.3,
+      "null_Vm_plus_Im_minus_Mb_db": -309.8,
+      "V_rel_Bstar_rms_db": -1.21
+    },
+    "08s_纯器乐": {
+      "model": "model_bs_roformer_ep_317_sdr_12.9755.ckpt (exact strict=True)",
+      "chunks": 4,
+      "cpu_sec": 93.0,
+      "null_Vm_plus_Im_minus_Mb_db": -313.5,
+      "V_rel_Bstar_rms_db": -30.06
+    }
+  }
+}

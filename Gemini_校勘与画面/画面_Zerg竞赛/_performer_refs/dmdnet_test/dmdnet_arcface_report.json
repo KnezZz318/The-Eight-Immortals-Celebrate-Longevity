@@ -1,0 +1,380 @@
+{
+  "seg2_wide": {
+    "pisasr_only": {
+      "mean_all": 0.0697,
+      "ext": -0.0048,
+      "rank1": "1/11"
+    },
+    "pisasr_plus_dmdnet_spec": {
+      "mean_all": 0.075,
+      "ext": 0.0303,
+      "rank1": "3/11"
+    },
+    "details": [
+      {
+        "slot": 1,
+        "performer_id": "p01_he_jianfeng",
+        "performer_name": "何剑峰",
+        "role": "演唱",
+        "face_px_1280": 31,
+        "matched_det": true,
+        "det_iou": 0.797,
+        "det_score": 0.758,
+        "cos_sim_all": 0.023,
+        "cos_sim_1987": 0.023,
+        "nearest_performer_id": "p02_cheng_xuewen",
+        "nearest_sim": 0.1011,
+        "rank1_match": false
+      },
+      {
+        "slot": 2,
+        "performer_id": "p02_cheng_xuewen",
+        "performer_name": "程学文",
+        "role": "演唱",
+        "face_px_1280": 38,
+        "matched_det": true,
+        "det_iou": 0.857,
+        "det_score": 0.756,
+        "cos_sim_all": 0.0692,
+        "cos_sim_1987": 0.0692,
+        "nearest_performer_id": "p06_wang_furen",
+        "nearest_sim": 0.0716,
+        "rank1_match": false
+      },
+      {
+        "slot": 3,
+        "performer_id": "p03_zhang_xuekai",
+        "performer_name": "章学楷",
+        "role": "演唱",
+        "face_px_1280": 35,
+        "matched_det": true,
+        "det_iou": 0.939,
+        "det_score": 0.806,
+        "cos_sim_all": 0.056,
+        "cos_sim_ext": 0.0563,
+        "cos_sim_1987": 0.048,
+        "nearest_performer_id": "p11_gao_jialan",
+        "nearest_sim": 0.1308,
+        "rank1_match": false
+      },
+      {
+        "slot": 4,
+        "performer_id": "p04_hu_yumin",
+        "performer_name": "胡玉民",
+        "role": "演唱",
+        "face_px_1280": 28,
+        "matched_det": true,
+        "det_iou": 0.323,
+        "det_score": 0.76,
+        "cos_sim_all": 0.0665,
+        "cos_sim_ext": -0.0021,
+        "cos_sim_1987": 0.0835,
+        "nearest_performer_id": "p01_he_jianfeng",
+        "nearest_sim": 0.1176,
+        "rank1_match": false
+      },
+      {
+        "slot": 5,
+        "performer_id": "p05_gu_linduo",
+        "performer_name": "谷麟铎",
+        "role": "司鼓",
+        "face_px_1280": 27,
+        "matched_det": true,
+        "det_iou": 0.941,
+        "det_score": 0.813,
+        "cos_sim_all": 0.0994,
+        "cos_sim_1987": 0.0994,
+        "nearest_performer_id": "p09_li_zhongshan",
+        "nearest_sim": 0.1859,
+        "rank1_match": false
+      },
+      {
+        "slot": 6,
+        "performer_id": "p06_wang_furen",
+        "performer_name": "王辅仁",
+        "role": "领唱",
+        "face_px_1280": 42,
+        "matched_det": true,
+        "det_iou": 0.912,
+        "det_score": 0.834,
+        "cos_sim_all": 0.223,
+        "cos_sim_1987": 0.223,
+        "nearest_performer_id": "p06_wang_furen",
+        "nearest_sim": 0.223,
+        "rank1_match": true
+      },
+      {
+        "slot": 7,
+        "performer_id": "p07_liu_baoguang",
+        "performer_name": "刘宝光",
+        "role": "三弦伴奏",
+        "face_px_1280": 39,
+        "matched_det": true,
+        "det_iou": 0.928,
+        "det_score": 0.774,
+        "cos_sim_all": 0.0196,
+        "cos_sim_1987": 0.0196,
+        "nearest_performer_id": "p06_wang_furen",
+        "nearest_sim": 0.1361,
+        "rank1_match": false
+      },
+      {
+        "slot": 8,
+        "performer_id": "p08_pang_guisheng",
+        "performer_name": "庞贵生",
+        "role": "演唱",
+        "face_px_1280": 31,
+        "matched_det": true,
+        "det_iou": 0.824,
+        "det_score": 0.79,
+        "cos_sim_all": 0.1194,
+        "cos_sim_1987": 0.1194,
+        "nearest_performer_id": "p08_pang_guisheng",
+        "nearest_sim": 0.1194,
+        "rank1_match": true
+      },
+      {
+        "slot": 9,
+        "performer_id": "p09_li_zhongshan",
+        "performer_name": "李仲山",
+        "role": "演唱",
+        "face_px_1280": 30,
+        "matched_det": true,
+        "det_iou": 0.251,
+        "det_score": 0.548,
+        "cos_sim_all": -0.004,
+        "cos_sim_ext": 0.0129,
+        "cos_sim_1987": -0.0106,
+        "nearest_performer_id": "p10_gao_yin",
+        "nearest_sim": 0.0981,
+        "rank1_match": false
+      },
+      {
+        "slot": 10,
+        "performer_id": "p10_gao_yin",
+        "performer_name": "高吟",
+        "role": "演唱",
+        "face_px_1280": 33,
+        "matched_det": true,
+        "det_iou": 0.864,
+        "det_score": 0.704,
+        "cos_sim_all": 0.0446,
+        "cos_sim_1987": 0.0446,
+        "nearest_performer_id": "p06_wang_furen",
+        "nearest_sim": 0.1249,
+        "rank1_match": false
+      },
+      {
+        "slot": 11,
+        "performer_id": "p11_gao_jialan",
+        "performer_name": "高家兰",
+        "role": "演唱",
+        "face_px_1280": 34,
+        "matched_det": true,
+        "det_iou": 0.918,
+        "det_score": 0.73,
+        "cos_sim_all": 0.1087,
+        "cos_sim_ext": 0.0542,
+        "cos_sim_1987": 0.1139,
+        "nearest_performer_id": "p11_gao_jialan",
+        "nearest_sim": 0.1087,
+        "rank1_match": true
+      }
+    ]
+  },
+  "seg3_white": {
+    "pisasr_only": {
+      "mean_all": 0.1987,
+      "ext": 0.0868,
+      "rank1": "4/4"
+    },
+    "pisasr_plus_dmdnet_spec": {
+      "mean_all": 0.3064,
+      "ext": 0.1378,
+      "rank1": "4/4"
+    },
+    "details": [
+      {
+        "slot": 3,
+        "performer_id": "p03_zhang_xuekai",
+        "performer_name": "章学楷",
+        "role": "演唱",
+        "face_px_1280": 98,
+        "matched_det": true,
+        "det_iou": 0.85,
+        "det_score": 0.859,
+        "cos_sim_all": 0.2124,
+        "cos_sim_ext": 0.1519,
+        "cos_sim_1987": 0.2083,
+        "nearest_performer_id": "p03_zhang_xuekai",
+        "nearest_sim": 0.2124,
+        "rank1_match": true
+      },
+      {
+        "slot": 4,
+        "performer_id": "p04_hu_yumin",
+        "performer_name": "胡玉民",
+        "role": "演唱",
+        "face_px_1280": 89,
+        "matched_det": true,
+        "det_iou": 0.982,
+        "det_score": 0.86,
+        "cos_sim_all": 0.269,
+        "cos_sim_ext": 0.1236,
+        "cos_sim_1987": 0.2812,
+        "nearest_performer_id": "p04_hu_yumin",
+        "nearest_sim": 0.269,
+        "rank1_match": true
+      },
+      {
+        "slot": 2,
+        "performer_id": "p02_cheng_xuewen",
+        "performer_name": "程学文",
+        "role": "演唱",
+        "face_px_1280": 110,
+        "matched_det": true,
+        "det_iou": 0.968,
+        "det_score": 0.898,
+        "cos_sim_all": 0.4859,
+        "cos_sim_1987": 0.4859,
+        "nearest_performer_id": "p02_cheng_xuewen",
+        "nearest_sim": 0.4859,
+        "rank1_match": true
+      },
+      {
+        "slot": 5,
+        "performer_id": "p05_gu_linduo",
+        "performer_name": "谷麟铎",
+        "role": "司鼓",
+        "face_px_1280": 84,
+        "matched_det": true,
+        "det_iou": 0.947,
+        "det_score": 0.798,
+        "cos_sim_all": 0.2581,
+        "cos_sim_1987": 0.2581,
+        "nearest_performer_id": "p05_gu_linduo",
+        "nearest_sim": 0.2581,
+        "rank1_match": true
+      }
+    ]
+  },
+  "seg4_sleeve": {
+    "pisasr_only": {
+      "mean_all": 0.386,
+      "ext": 0.2956,
+      "rank1": "3/3"
+    },
+    "pisasr_plus_dmdnet_spec": {
+      "mean_all": 0.4193,
+      "ext": 0.2708,
+      "rank1": "3/3"
+    },
+    "details": [
+      {
+        "slot": 4,
+        "performer_id": "p04_hu_yumin",
+        "performer_name": "胡玉民",
+        "role": "演唱",
+        "face_px_1280": 106,
+        "matched_det": true,
+        "det_iou": 0.984,
+        "det_score": 0.884,
+        "cos_sim_all": 0.5039,
+        "cos_sim_ext": 0.2708,
+        "cos_sim_1987": 0.51,
+        "nearest_performer_id": "p04_hu_yumin",
+        "nearest_sim": 0.5039,
+        "rank1_match": true
+      },
+      {
+        "slot": 5,
+        "performer_id": "p05_gu_linduo",
+        "performer_name": "谷麟铎",
+        "role": "司鼓",
+        "face_px_1280": 83,
+        "matched_det": true,
+        "det_iou": 0.861,
+        "det_score": 0.743,
+        "cos_sim_all": 0.3222,
+        "cos_sim_1987": 0.3222,
+        "nearest_performer_id": "p05_gu_linduo",
+        "nearest_sim": 0.3222,
+        "rank1_match": true
+      },
+      {
+        "slot": 7,
+        "performer_id": "p07_liu_baoguang",
+        "performer_name": "刘宝光",
+        "role": "三弦伴奏",
+        "face_px_1280": 88,
+        "matched_det": true,
+        "det_iou": 0.967,
+        "det_score": 0.868,
+        "cos_sim_all": 0.4318,
+        "cos_sim_1987": 0.4318,
+        "nearest_performer_id": "p07_liu_baoguang",
+        "nearest_sim": 0.4318,
+        "rank1_match": true
+      }
+    ]
+  },
+  "seg5_closeup": {
+    "pisasr_only": {
+      "mean_all": 0.4378,
+      "ext": null,
+      "rank1": "2/3"
+    },
+    "pisasr_plus_dmdnet_spec": {
+      "mean_all": 0.4409,
+      "ext": null,
+      "rank1": "2/3"
+    },
+    "details": [
+      {
+        "slot": 7,
+        "performer_id": "p07_liu_baoguang",
+        "performer_name": "刘宝光",
+        "role": "三弦伴奏",
+        "face_px_1280": 204,
+        "matched_det": true,
+        "det_iou": 0.963,
+        "det_score": 0.888,
+        "cos_sim_all": 0.4755,
+        "cos_sim_1987": 0.4755,
+        "nearest_performer_id": "p07_liu_baoguang",
+        "nearest_sim": 0.4755,
+        "rank1_match": true
+      },
+      {
+        "slot": 8,
+        "performer_id": "p08_pang_guisheng",
+        "performer_name": "庞贵生",
+        "role": "演唱",
+        "face_px_1280": 108,
+        "matched_det": false,
+        "det_iou": 0.092,
+        "det_score": 0.0,
+        "cos_sim_all": 0.0866,
+        "cos_sim_1987": 0.0866,
+        "nearest_performer_id": "p12_li_jian",
+        "nearest_sim": 0.2052,
+        "rank1_match": false
+      },
+      {
+        "slot": 12,
+        "performer_id": "p12_li_jian",
+        "performer_name": "李吉安",
+        "role": "演唱",
+        "face_px_1280": 305,
+        "matched_det": true,
+        "det_iou": 0.96,
+        "det_score": 0.784,
+        "cos_sim_all": 0.7607,
+        "cos_sim_1987": 0.7607,
+        "nearest_performer_id": "p12_li_jian",
+        "nearest_sim": 0.7607,
+        "rank1_match": true
+      }
+    ]
+  }
+}

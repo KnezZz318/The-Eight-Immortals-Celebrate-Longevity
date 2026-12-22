@@ -1,0 +1,30 @@
+{
+  "seg2_wide": {
+    "curtain_Y_C0": 0.4154,
+    "curtain_Y_LUT": 0.4153,
+    "curtain_Y_OPT": 0.4141,
+    "dY_curtain_LUT": -4e-05,
+    "dY_curtain_OPT": -0.00125
+  },
+  "seg3_white": {
+    "curtain_Y_C0": 0.5736,
+    "curtain_Y_LUT": 0.5736,
+    "curtain_Y_OPT": 0.5738,
+    "dY_curtain_LUT": 0.0,
+    "dY_curtain_OPT": 0.00017
+  },
+  "seg4_sleeve": {
+    "curtain_Y_C0": 0.5961,
+    "curtain_Y_LUT": 0.5961,
+    "curtain_Y_OPT": 0.5963,
+    "dY_curtain_LUT": 0.0,
+    "dY_curtain_OPT": 0.0002
+  },
+  "seg5_closeup": {
+    "curtain_Y_C0": 0.5004,
+    "curtain_Y_LUT": 0.5004,
+    "curtain_Y_OPT": 0.5007,
+    "dY_curtain_LUT": 0.0,
+    "dY_curtain_OPT": 0.00029
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "2xLiveActionV1_SPAN": {
+    "clips": {}
+  },
+  "2xNomosUni_span_ldl": {
+    "weight": "2xNomosUni_span_multijpg_ldl.safetensors",
+    "arch": "<spandrel.architectures.SPAN.SPANArch object at 0x0000026C407C11D0>",
+    "scale": 2,
+    "dtype": "torch.float16",
+    "tile": 0,
+    "avg_sec_per_frame": 0.0873,
+    "fps_rtx4060": 11.46,
+    "full_film_25701f_eta_min": 37.4,
+    "peak_vram_mb": 529.8
+  },
+  "4xNomosWebPhoto_RealPLKSR": {
+    "clips": {
+      "seg3_white": {
+        "frames": 125,
+        "fps_rtx4060_end2end": 1.32,
+        "eta_25701f_min": 323.4,
+        "base_temporal_l1": 10.504,
+        "raw_sr_temporal_l1": 10.902,
+        "stab_sr_temporal_l1": 10.902
+      },
+      "seg4_sleeve": {
+        "frames": 125,
+        "fps_rtx4060_end2end": 0.97,
+        "eta_25701f_min": 440.0,
+        "base_temporal_l1": 3.859,
+        "raw_sr_temporal_l1": 4.232,
+        "stab_sr_temporal_l1": 4.232
+      },
+      "seg5_closeup": {
+        "frames": 125,
+        "fps_rtx4060_end2end": 1.3,
+        "eta_25701f_min": 329.3,
+        "base_temporal_l1": 3.406,
+        "raw_sr_temporal_l1": 3.529,
+        "stab_sr_temporal_l1": 3.529
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "init_vram_mb": 1928.2,
+  "keyframes": {
+    "seg2_wide": {
+      "2x_1280_s10": {
+        "time_s": 18.94,
+        "fps": 0.053,
+        "curtain_dY": -0.0016
+      },
+      "3x_1824_s10": {
+        "time_s": 9.836,
+        "fps": 0.102,
+        "curtain_dY": -0.0017
+      },
+      "4x_2432_s10": {
+        "time_s": 17.498,
+        "fps": 0.057,
+        "curtain_dY": -0.0015
+      },
+      "4x_2432_s085": {
+        "time_s": 17.21,
+        "fps": 0.058,
+        "curtain_dY": -0.0016
+      }
+    },
+    "seg3_white": {
+      "2x_1280_s10": {
+        "time_s": 4.34,
+        "fps": 0.23,
+        "curtain_dY": -0.0018
+      },
+      "3x_1824_s10": {
+        "time_s": 9.572,
+        "fps": 0.104,
+        "curtain_dY": -0.0018
+      },
+      "4x_2432_s10": {
+        "time_s": 11.312,
+        "fps": 0.088,
+        "curtain_dY": -0.0017
+      },
+      "4x_2432_s085": {
+        "time_s": 10.835,
+        "fps": 0.092,
+        "curtain_dY": -0.0017
+      }
+    },
+    "seg4_sleeve": {
+      "2x_1280_s10": {
+        "time_s": 2.734,
+        "fps": 0.366,
+        "curtain_dY": -0.002
+      },
+      "3x_1824_s10": {
+        "time_s": 5.732,
+        "fps": 0.174,
+        "curtain_dY": -0.0019
+      },
+      "4x_2432_s10": {
+        "time_s": 10.391,
+        "fps": 0.096,
+        "curtain_dY": -0.0018
+      },
+      "4x_2432_s085": {
+        "time_s": 10.465,
+        "fps": 0.096,
+        "curtain_dY": -0.0018
+      }
+    },
+    "seg5_closeup": {
+      "2x_1280_s10": {
+        "time_s": 2.779,
+        "fps": 0.36,
+        "curtain_dY": -0.0019
+      },
+      "3x_1824_s10": {
+        "time_s": 5.772,
+        "fps": 0.173,
+        "curtain_dY": -0.0018
+      },
+      "4x_2432_s10": {
+        "time_s": 10.549,
+        "fps": 0.095,
+        "curtain_dY": -0.0019
+      },
+      "4x_2432_s085": {
+        "time_s": 10.357,
+        "fps": 0.097,
+        "curtain_dY": -0.002
+      }
+    }
+  },
+  "clip": {
+    "segment": "seg4_sleeve",
+    "num_frames": 25,
+    "scale_in": [
+      1824,
+      1368
+    ],
+    "out_size": [
+      1280,
+      960
+    ],
+    "steady_s_per_frame": 5.776,
+    "steady_fps": 0.173,
+    "stab_s_per_frame": 0.463,
+    "peak_vram_mb": 2644.8,
+    "full_film_25701f_eta_hours_3x": 41.24,
+    "full_film_25701f_eta_hours_2x": 19.52,
+    "temporal_mad_src": 3.812,
+    "temporal_mad_raw": 5.427,
+    "temporal_mad_stab": 4.829,
+    "stab_mp4": "E:\\~Video\\\u516b\u4ed9\u5e86\u5bff\\Gemini_\u6821\u52d8\u4e0e\u753b\u9762\\\u753b\u9762_Zerg\u7ade\u8d5b\\team6_pisasr_diff\\clips\\seg4_sleeve_pisasr3x_25f_stab.mp4",
+    "sbs_mp4": "E:\\~Video\\\u516b\u4ed9\u5e86\u5bff\\Gemini_\u6821\u52d8\u4e0e\u753b\u9762\\\u753b\u9762_Zerg\u7ade\u8d5b\\team6_pisasr_diff\\clips\\seg4_sleeve_pisasr3x_25f_sbs.mp4"
+  }
+}

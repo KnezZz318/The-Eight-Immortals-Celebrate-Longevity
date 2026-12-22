@@ -1,0 +1,12 @@
+{
+  "duration": 1028.04,
+  "frames": 25701,
+  "audio_samples": 45336564,
+  "max_pts_offset_ms": 0.4898,
+  "subtitle_events": [
+    272,
+    272
+  ],
+  "video_sha256": "bc5171ccb87b7706b58fcffd99fdc8d101154d01ed55200293929bbf2f6aadb2",
+  "audio_sha256": "fbbee8bcf21d24cd119fcb23b6db7bd7948ac56a37a1e6747b20a5971be3128d"
+}

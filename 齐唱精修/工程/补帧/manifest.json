@@ -1,0 +1,27 @@
+[
+  {
+    "start": 336,
+    "end": 350,
+    "file": "patch_00336_00350.yuv"
+  },
+  {
+    "start": 3118,
+    "end": 3118,
+    "file": "patch_03118_03118.yuv"
+  },
+  {
+    "start": 19644,
+    "end": 19644,
+    "file": "patch_19644_19644.yuv"
+  },
+  {
+    "start": 21866,
+    "end": 21866,
+    "file": "patch_21866_21866.yuv"
+  },
+  {
+    "start": 23269,
+    "end": 23286,
+    "file": "patch_23269_23286.yuv"
+  }
+]

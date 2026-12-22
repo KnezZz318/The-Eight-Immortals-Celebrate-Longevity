@@ -1,0 +1,19 @@
+{
+  "movie": "八仙庆寿 · C2画面与新音轨.mkv",
+  "video_packets_sha256": "bc5171ccb87b7706b58fcffd99fdc8d101154d01ed55200293929bbf2f6aadb2",
+  "audio_packets_sha256": "e972603f5a8e42ec8d662568ff7aa7faca5b5b044e07e2ae9b3bd53a66a64a23",
+  "frame_count": 25701,
+  "samples_per_channel": 45336564,
+  "audio_ts_rounding_ms": 0.4898,
+  "chapters": 13,
+  "ass_events": [
+    272,
+    272
+  ],
+  "verified_unchanged_inputs": [
+    "八仙庆寿 · 无字画面母版_C2幕布修复.mp4",
+    "八仙庆寿 · 过门听校版.flac",
+    "八仙庆寿 · 行楷.ass",
+    "八仙庆寿 · 汇文明朝.ass"
+  ]
+}

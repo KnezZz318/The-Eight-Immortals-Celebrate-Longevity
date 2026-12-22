@@ -1,0 +1,139 @@
+{
+  ".mp4": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 960,
+        "r_frame_rate": "25/1",
+        "start_time": "0.000000",
+        "duration": "1028.040000",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "25701"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "1028.040000",
+        "nb_frames": "44275"
+      },
+      {
+        "codec_name": "bin_data",
+        "codec_type": "data",
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "1028.040000",
+        "nb_frames": "13"
+      }
+    ],
+    "dur": "1028.040000",
+    "chapters": 13,
+    "count": 25701
+  },
+  ".mkv": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 960,
+        "r_frame_rate": "25/1",
+        "start_time": "0.000000",
+        "bits_per_raw_sample": "8"
+      },
+      {
+        "codec_name": "flac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "bits_per_raw_sample": "24"
+      },
+      {
+        "codec_name": "ass",
+        "codec_type": "subtitle",
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "1028.040000"
+      },
+      {
+        "codec_name": "ass",
+        "codec_type": "subtitle",
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "1028.040000"
+      }
+    ],
+    "dur": "1028.040000",
+    "chapters": 13,
+    "count": 25701
+  },
+  "subtitle_events": 258,
+  "mp4_audio": {
+    "LUFS": -11.0,
+    "LRA": 2.6,
+    "dBTP": -2.3
+  },
+  "pcm_sha256": "SHA256=10f66de749c8bbf9e0461a018278cbdd19c02e2603c720e6260fe37c7b1107ec",
+  "lags": [
+    [
+      3,
+      0,
+      0.999998
+    ],
+    [
+      65,
+      0,
+      0.999997
+    ],
+    [
+      133,
+      0,
+      0.999997
+    ],
+    [
+      240,
+      0,
+      0.999997
+    ],
+    [
+      434,
+      0,
+      0.999997
+    ],
+    [
+      670,
+      0,
+      0.999997
+    ],
+    [
+      696,
+      0,
+      0.999997
+    ],
+    [
+      768,
+      0,
+      0.999997
+    ],
+    [
+      897,
+      0,
+      0.999997
+    ],
+    [
+      1004,
+      0,
+      0.999997
+    ],
+    [
+      1019,
+      0,
+      0.999997
+    ]
+  ]
+}

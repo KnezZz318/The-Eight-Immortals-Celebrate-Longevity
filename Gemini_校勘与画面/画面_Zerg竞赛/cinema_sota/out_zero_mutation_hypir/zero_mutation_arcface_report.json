@@ -1,0 +1,184 @@
+{
+  "seg2_wide": {
+    "C0 Orig": {
+      "p01_he_jianfeng": 0.0797,
+      "p02_cheng_xuewen": 0.0436,
+      "p03_zhang_xuekai": 0.1876,
+      "p04_hu_yumin": -0.0948,
+      "p05_gu_linduo": 0.2239,
+      "p06_wang_furen": 0.2251,
+      "p07_liu_baoguang": 0.1673,
+      "p08_pang_guisheng": 0.0776,
+      "p09_li_zhongshan": 0.0672,
+      "p10_gao_yin": 0.0718,
+      "p11_gao_jialan": 0.1426
+    },
+    "face_t=45": {
+      "p01_he_jianfeng": 0.013,
+      "p02_cheng_xuewen": 0.0836,
+      "p03_zhang_xuekai": 0.0928,
+      "p04_hu_yumin": -0.064,
+      "p05_gu_linduo": 0.117,
+      "p06_wang_furen": 0.1431,
+      "p07_liu_baoguang": 0.1475,
+      "p08_pang_guisheng": 0.1615,
+      "p09_li_zhongshan": 0.0166,
+      "p10_gao_yin": 0.1886,
+      "p11_gao_jialan": 0.0513
+    },
+    "face_t=75": {
+      "p01_he_jianfeng": 0.0074,
+      "p02_cheng_xuewen": 0.0618,
+      "p03_zhang_xuekai": 0.0934,
+      "p04_hu_yumin": -0.0449,
+      "p05_gu_linduo": 0.0575,
+      "p06_wang_furen": 0.1712,
+      "p07_liu_baoguang": 0.1244,
+      "p08_pang_guisheng": 0.1615,
+      "p09_li_zhongshan": 0.0178,
+      "p10_gao_yin": 0.2138,
+      "p11_gao_jialan": 0.0253
+    },
+    "face_t=105": {
+      "p01_he_jianfeng": -0.0109,
+      "p02_cheng_xuewen": 0.049,
+      "p03_zhang_xuekai": 0.0857,
+      "p04_hu_yumin": -0.0265,
+      "p05_gu_linduo": 0.0379,
+      "p06_wang_furen": 0.1785,
+      "p07_liu_baoguang": 0.0814,
+      "p08_pang_guisheng": 0.1255,
+      "p09_li_zhongshan": 0.0101,
+      "p10_gao_yin": 0.1948,
+      "p11_gao_jialan": 0.0022
+    },
+    "face_t=135": {
+      "p01_he_jianfeng": 0.0223,
+      "p02_cheng_xuewen": 0.0699,
+      "p03_zhang_xuekai": 0.0694,
+      "p04_hu_yumin": -0.0249,
+      "p05_gu_linduo": 0.0171,
+      "p06_wang_furen": 0.1686,
+      "p07_liu_baoguang": 0.0539,
+      "p08_pang_guisheng": 0.0938,
+      "p09_li_zhongshan": 0.0025,
+      "p10_gao_yin": 0.1767,
+      "p11_gao_jialan": -0.0095
+    },
+    "face_t=185": {
+      "p01_he_jianfeng": 0.0084,
+      "p02_cheng_xuewen": 0.0877,
+      "p03_zhang_xuekai": 0.0607,
+      "p04_hu_yumin": 0.0028,
+      "p05_gu_linduo": 0.0616,
+      "p06_wang_furen": 0.1494,
+      "p07_liu_baoguang": 0.0483,
+      "p08_pang_guisheng": 0.1,
+      "p09_li_zhongshan": -0.0299,
+      "p10_gao_yin": 0.1718,
+      "p11_gao_jialan": -0.0348
+    }
+  },
+  "seg3_white": {
+    "C0 Orig": {
+      "p03_zhang_xuekai": 0.3398,
+      "p04_hu_yumin": 0.4013,
+      "p02_cheng_xuewen": 0.5582,
+      "p05_gu_linduo": 0.3672
+    },
+    "face_t=45": {
+      "p03_zhang_xuekai": 0.2926,
+      "p04_hu_yumin": 0.3184,
+      "p02_cheng_xuewen": 0.4105,
+      "p05_gu_linduo": 0.298
+    },
+    "face_t=75": {
+      "p03_zhang_xuekai": 0.2815,
+      "p04_hu_yumin": 0.3011,
+      "p02_cheng_xuewen": 0.3868,
+      "p05_gu_linduo": 0.2702
+    },
+    "face_t=105": {
+      "p03_zhang_xuekai": 0.2676,
+      "p04_hu_yumin": 0.2943,
+      "p02_cheng_xuewen": 0.38,
+      "p05_gu_linduo": 0.2471
+    },
+    "face_t=135": {
+      "p03_zhang_xuekai": 0.2595,
+      "p04_hu_yumin": 0.2815,
+      "p02_cheng_xuewen": 0.3733,
+      "p05_gu_linduo": 0.2143
+    },
+    "face_t=185": {
+      "p03_zhang_xuekai": 0.2379,
+      "p04_hu_yumin": 0.2483,
+      "p02_cheng_xuewen": 0.3354,
+      "p05_gu_linduo": 0.1702
+    }
+  },
+  "seg4_sleeve": {
+    "C0 Orig": {
+      "p04_hu_yumin": 0.7072,
+      "p05_gu_linduo": 0.3869,
+      "p07_liu_baoguang": 0.611
+    },
+    "face_t=45": {
+      "p04_hu_yumin": 0.5066,
+      "p05_gu_linduo": 0.2976,
+      "p07_liu_baoguang": 0.4768
+    },
+    "face_t=75": {
+      "p04_hu_yumin": 0.4678,
+      "p05_gu_linduo": 0.2756,
+      "p07_liu_baoguang": 0.47
+    },
+    "face_t=105": {
+      "p04_hu_yumin": 0.4347,
+      "p05_gu_linduo": 0.2743,
+      "p07_liu_baoguang": 0.4599
+    },
+    "face_t=135": {
+      "p04_hu_yumin": 0.396,
+      "p05_gu_linduo": 0.2946,
+      "p07_liu_baoguang": 0.4502
+    },
+    "face_t=185": {
+      "p04_hu_yumin": 0.346,
+      "p05_gu_linduo": 0.2791,
+      "p07_liu_baoguang": 0.4134
+    }
+  },
+  "seg5_closeup": {
+    "C0 Orig": {
+      "p07_liu_baoguang": 0.691,
+      "p08_pang_guisheng": 0.0755,
+      "p12_li_jian": 0.766
+    },
+    "face_t=45": {
+      "p07_liu_baoguang": 0.5741,
+      "p08_pang_guisheng": 0.0824,
+      "p12_li_jian": 0.733
+    },
+    "face_t=75": {
+      "p07_liu_baoguang": 0.5573,
+      "p08_pang_guisheng": 0.0855,
+      "p12_li_jian": 0.7329
+    },
+    "face_t=105": {
+      "p07_liu_baoguang": 0.5415,
+      "p08_pang_guisheng": 0.0847,
+      "p12_li_jian": 0.7289
+    },
+    "face_t=135": {
+      "p07_liu_baoguang": 0.5376,
+      "p08_pang_guisheng": 0.0861,
+      "p12_li_jian": 0.7195
+    },
+    "face_t=185": {
+      "p07_liu_baoguang": 0.5254,
+      "p08_pang_guisheng": 0.0841,
+      "p12_li_jian": 0.7013
+    }
+  }
+}

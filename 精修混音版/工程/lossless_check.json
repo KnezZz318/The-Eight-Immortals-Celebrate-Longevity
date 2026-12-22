@@ -1,0 +1,23 @@
+{
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 640,
+      "height": 480,
+      "start_time": "0.000000",
+      "bits_per_raw_sample": "8"
+    },
+    {
+      "codec_name": "flac",
+      "codec_type": "audio",
+      "sample_rate": "44100",
+      "channels": 2,
+      "start_time": "0.000000",
+      "bits_per_raw_sample": "24"
+    }
+  ],
+  "picture": "SHA256=b2a98e29ecd0b4e237449997a0f1f37b67552d9240444007cf8ac194404021ab",
+  "pcm24": "SHA256=5e1151b6bb9ae718a47c39f213c00bb689a1405164539c5724e12f28c44fa741",
+  "duration": 1028.04
+}

@@ -1,0 +1,22 @@
+{
+  "1280_tiled": {
+    "sec_per_frame": 2.545,
+    "eta_25701f_hours": 18.17,
+    "peak_vram_mb": 6364
+  },
+  "1280_untiled": {
+    "sec_per_frame": 2.11,
+    "eta_25701f_hours": 15.06,
+    "peak_vram_mb": 6364
+  },
+  "1024_untiled": {
+    "sec_per_frame": 1.198,
+    "eta_25701f_hours": 8.55,
+    "peak_vram_mb": 6364
+  },
+  "1024_tiled": {
+    "sec_per_frame": 1.581,
+    "eta_25701f_hours": 11.29,
+    "peak_vram_mb": 6364
+  }
+}

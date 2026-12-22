@@ -1,0 +1,95 @@
+# ==============================================================================
+# 《八仙庆寿》全项目 Git 忽略规则（保留全部代码、文档、字幕、校勘表与精选画质审片图）
+# 屏蔽大型音视频母版、模型权重、虚拟环境、缓存及第三方克隆仓库，确保仓库轻量整洁
+# ==============================================================================
+
+# 1. 本地虚拟环境、模型缓存与临时目录（合计 ~30+ GB）
+_hf_cache/
+_models_refbank/
+_torch_cache/
+_uv_cache/
+_uv_tmp/
+_zerg_venv/
+
+# 2. Python / 系统编译与缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+*.dll
+*.so
+*.whl
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 3. 大型音视频、原始波形、模型权重、压缩包与扫描 PDF（均留在本地硬盘）
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.flac
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.f32
+*.raw
+*.yuv
+*.npy
+*.npz
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.onnx
+*.gguf
+*.ckpt
+*.zip
+*.tgz
+*.tar
+*.gz
+*.7z
+*.rar
+*.pdf
+# 内嵌几十 MB 音频的离线单页 HTML 及大型前端库
+*.html
+试制一版/资源/three.min.js
+# 仅保留正式使用的 65³ 亮绿幕 LUT，忽略 4 份废弃对比 LUT（各 7.7 MB）
+Gemini_校勘与画面/画面_Zerg竞赛/team4_color_optics/luts/baxian_T4A_*.cube
+Gemini_校勘与画面/画面_Zerg竞赛/team4_color_optics/luts/baxian_T4B_*.cube
+
+# 4. 第三方克隆的开源 AI 仓库与权重/实验中间图海（保留我们自己写的全部实验与生产脚本）
+Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/HYPIR/
+Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/FlashVSR_plus/
+Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/ReF-LDM/
+Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/ComfyUI-SeedVR2_VideoUpscaler/
+Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/master_chunks_25701f/
+Gemini_校勘与画面/画面_Zerg竞赛/**/weights/
+Gemini_校勘与画面/画面_Zerg竞赛/**/models/
+Gemini_校勘与画面/画面_Zerg竞赛/**/repos/
+Gemini_校勘与画面/画面_Zerg竞赛/_shared_inputs/
+Gemini_校勘与画面/画面_Zerg竞赛/**/*.png
+Gemini_校勘与画面/画面_Zerg竞赛/**/*.jpg
+Gemini_校勘与画面/画面_Zerg竞赛/**/*.jpeg
+Gemini_校勘与画面/画面_Zerg竞赛/**/*.webp
+Gemini_校勘与画面/画面_Zerg竞赛/**/*.log
+# 旧版工程中的大批量散碎抽帧截图（保留关键交付抽检图）
+齐唱精修/工程/**/*.png
+齐唱精修/工程/**/*.jpg
+试制一版/工程/**/*.jpg
+试制一版/工程/**/*.png
+精修混音版/**/*.png
+精修混音版/**/*.jpg
+合成试看版/**/*.jpg
+Gemini_校勘与画面/画面/同帧对照/*.png
+
+# 5. 显式确保以下精选审片画廊与字幕渲染验收图 100% 纳入 Git 仓库！
+!Gemini_校勘与画面/画质修复_人话看图区/
+!Gemini_校勘与画面/画质修复_人话看图区/**
+!Gemini_校勘与画面/字幕/渲染抽检/
+!Gemini_校勘与画面/字幕/渲染抽检/*.png
+!Gemini_交接/底稿/进场逐次核验.png

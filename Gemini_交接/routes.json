@@ -1,0 +1,41 @@
+{
+  "prompt": "E:/~Video/八仙庆寿/Gemini_交接/00_给Gemini的任务.md",
+  "root": "E:/~Video/八仙庆寿",
+  "timeline": {
+    "start": 0,
+    "fps": 25,
+    "frames": 25701,
+    "duration_s": 1028.04,
+    "listen_offset_s": 759,
+    "listen_end_s": 774
+  },
+  "inputs": {
+    "source_p15": "E:/~Video/八仙庆寿/八仙庆寿 高质版/176699367-1-160.mp4",
+    "clean_picture_with_soft_ass": "E:/~Video/八仙庆寿/进场提示版/八仙庆寿 · 双字幕无损音轨.mkv",
+    "burned_reference_only": "E:/~Video/八仙庆寿/进场提示版/八仙庆寿 · 行楷字幕.mp4",
+    "audio_timing": "E:/~Video/八仙庆寿/进场提示版/八仙庆寿 · 弦声版.flac",
+    "score": "E:/~Video/八仙庆寿/Gemini_交接/谱页/八仙庆寿_书227-240_PDF252-265.pdf",
+    "score_index": "E:/~Video/八仙庆寿/Gemini_交接/谱页/谱页索引.tsv",
+    "original_book": "E:/~Video/八仙庆寿/中国曲艺音乐集成 北京卷 （上册） (《中国曲艺音乐集成》全国编辑委员会，《中国曲艺音乐集成·北京卷》编辑委员会编) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+    "grade": "E:/~Video/八仙庆寿/齐唱精修/工程/grade.py",
+    "dropout_fixes": "E:/~Video/八仙庆寿/齐唱精修/工程/补帧/manifest.json",
+    "entrances_code_reference": "E:/~Video/八仙庆寿/齐唱精修/工程/entrances.py",
+    "底稿_八仙庆寿 · 汇文明朝.ass": "E:/~Video/八仙庆寿/Gemini_交接/底稿/八仙庆寿 · 汇文明朝.ass",
+    "底稿_八仙庆寿 · 行楷.ass": "E:/~Video/八仙庆寿/Gemini_交接/底稿/八仙庆寿 · 行楷.ass",
+    "底稿_八仙庆寿 · 唱词.srt": "E:/~Video/八仙庆寿/Gemini_交接/底稿/八仙庆寿 · 唱词.srt",
+    "底稿_进场时刻.csv": "E:/~Video/八仙庆寿/Gemini_交接/底稿/进场时刻.csv",
+    "底稿_进场逐次核验.png": "E:/~Video/八仙庆寿/Gemini_交接/底稿/进场逐次核验.png",
+    "底稿_参考词.txt": "E:/~Video/八仙庆寿/Gemini_交接/底稿/参考词.txt",
+    "listen_original": "E:/~Video/八仙庆寿/Gemini_交接/听校/A_原始P15.flac",
+    "listen_previous": "E:/~Video/八仙庆寿/Gemini_交接/听校/B_进场版.flac",
+    "listen_notes": "E:/~Video/八仙庆寿/Gemini_交接/听校/听校说明.md"
+  },
+  "outputs": {
+    "subtitles": "E:/~Video/八仙庆寿/Gemini_校勘与画面/字幕",
+    "picture": "E:/~Video/八仙庆寿/Gemini_校勘与画面/画面",
+    "subtitle_ready": "E:/~Video/八仙庆寿/Gemini_校勘与画面/字幕就绪.md",
+    "report": "E:/~Video/八仙庆寿/Gemini_校勘与画面/交接.md",
+    "complete": "E:/~Video/八仙庆寿/Gemini_校勘与画面/交接完成.md",
+    "light_listening_notes": "E:/~Video/八仙庆寿/Gemini_校勘与画面/弦声听评.md"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "seg3_white": {
+    "C0 Orig": {
+      "p03_zhang_xuekai": 0.3398,
+      "p04_hu_yumin": 0.4013,
+      "p02_cheng_xuewen": 0.5582,
+      "p05_gu_linduo": 0.3672
+    },
+    "HYPIR face045": {
+      "p03_zhang_xuekai": 0.2926,
+      "p04_hu_yumin": 0.3184,
+      "p02_cheng_xuewen": 0.4105,
+      "p05_gu_linduo": 0.298
+    },
+    "SeedVR2-3B (1440p 5f)": {
+      "p03_zhang_xuekai": 0.2163,
+      "p04_hu_yumin": 0.3064,
+      "p02_cheng_xuewen": 0.5608,
+      "p05_gu_linduo": 0.2989
+    }
+  },
+  "seg2_wide": {
+    "C0 Orig": {
+      "p01_he_jianfeng": 0.0797,
+      "p02_cheng_xuewen": 0.0436,
+      "p03_zhang_xuekai": 0.1876,
+      "p04_hu_yumin": -0.0948,
+      "p05_gu_linduo": 0.2239,
+      "p06_wang_furen": 0.2251,
+      "p07_liu_baoguang": 0.1673,
+      "p08_pang_guisheng": 0.0776,
+      "p09_li_zhongshan": 0.0672,
+      "p10_gao_yin": 0.0718,
+      "p11_gao_jialan": 0.1426
+    },
+    "HYPIR face045": {
+      "p01_he_jianfeng": 0.013,
+      "p02_cheng_xuewen": 0.0836,
+      "p03_zhang_xuekai": 0.0928,
+      "p04_hu_yumin": -0.064,
+      "p05_gu_linduo": 0.117,
+      "p06_wang_furen": 0.1431,
+      "p07_liu_baoguang": 0.1475,
+      "p08_pang_guisheng": 0.1615,
+      "p09_li_zhongshan": 0.0166,
+      "p10_gao_yin": 0.1886,
+      "p11_gao_jialan": 0.0513
+    },
+    "SeedVR2-3B (1440p 5f)": {
+      "p01_he_jianfeng": 0.0287,
+      "p02_cheng_xuewen": -0.0333,
+      "p03_zhang_xuekai": 0.1418,
+      "p04_hu_yumin": -0.1502,
+      "p05_gu_linduo": 0.1602,
+      "p06_wang_furen": 0.1599,
+      "p07_liu_baoguang": 0.1259,
+      "p08_pang_guisheng": 0.1955,
+      "p09_li_zhongshan": 0.046,
+      "p10_gao_yin": 0.0811,
+      "p11_gao_jialan": 0.1442
+    }
+  },
+  "seg4_sleeve": {
+    "C0 Orig": {
+      "p04_hu_yumin": 0.7072,
+      "p05_gu_linduo": 0.3869,
+      "p07_liu_baoguang": 0.611
+    },
+    "HYPIR face045": {
+      "p04_hu_yumin": 0.5066,
+      "p05_gu_linduo": 0.2976,
+      "p07_liu_baoguang": 0.4768
+    },
+    "SeedVR2-3B (1440p 5f)": {
+      "p04_hu_yumin": 0.6565,
+      "p05_gu_linduo": 0.3919,
+      "p07_liu_baoguang": 0.5951
+    }
+  }
+}

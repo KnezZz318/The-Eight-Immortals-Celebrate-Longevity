@@ -1,0 +1,19 @@
+{
+  "clip": {
+    "LUFS": -6.0,
+    "LRA": 1.9,
+    "dBTP": -0.8
+  },
+  "samples": 45336564,
+  "max_offset_ms": 0.4898,
+  "video": [
+    25701,
+    "bc5171ccb87b7706b58fcffd99fdc8d101154d01ed55200293929bbf2f6aadb2"
+  ],
+  "flac": [
+    9839,
+    "1a6b17269ace26ef76b5b50c81bf6bbe5f03204b08896b5858e0bbe385718dbd"
+  ],
+  "chapters": 13,
+  "subtitle_tracks": 2
+}

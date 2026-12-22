@@ -1,0 +1,54 @@
+{
+  "scenes": {
+    "seg2_wide": {
+      "faces_detected": 12,
+      "face_sizes_px": [
+        42.3,
+        39.6,
+        42.7,
+        48.2,
+        39.3,
+        39.7,
+        46.5,
+        45.1,
+        43.6,
+        38.6,
+        39.6,
+        47.8
+      ],
+      "base": "4xNomos8kDAT+CrispFold",
+      "output_png": "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\team5_wide_faces\\stills\\champion\\T5_CHAMPION_seg2_wide_1280x960.png"
+    },
+    "seg3_white": {
+      "faces_detected": 4,
+      "face_sizes_px": [
+        125.4,
+        119.6,
+        146.6,
+        108.7
+      ],
+      "base": "4xNomos8kDAT+CrispFold",
+      "output_png": "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\team5_wide_faces\\stills\\champion\\T5_CHAMPION_seg3_white_1280x960.png"
+    },
+    "seg4_sleeve": {
+      "faces_detected": 3,
+      "face_sizes_px": [
+        151.9,
+        128.1,
+        123.8
+      ],
+      "base": "4xNomos8kDAT+CrispFold",
+      "output_png": "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\team5_wide_faces\\stills\\champion\\T5_CHAMPION_seg4_sleeve_1280x960.png"
+    },
+    "seg5_closeup": {
+      "faces_detected": 2,
+      "face_sizes_px": [
+        316.5,
+        329.5
+      ],
+      "base": "4xNomos8kDAT+CrispFold",
+      "output_png": "E:\\~Video\\八仙庆寿\\Gemini_校勘与画面\\画面_Zerg竞赛\\team5_wide_faces\\stills\\champion\\T5_CHAMPION_seg5_closeup_1280x960.png"
+    }
+  },
+  "formula": "GPEN-BFR-512 (72-92%) + GFPGAN v1.4 (8-28%) + BiSeNet-34 Head/Hair Mask + Curtain Halo Eraser + Macro Dark Occlusion Guard"
+}

@@ -1,0 +1,38 @@
+{
+  "seg2_wide": {
+    "frames": 125,
+    "T4A_ffmpeg_lut_sec": 3.42,
+    "T4A_fps": 36.5,
+    "T4A_full_film_25701f_eta_sec": 703.7,
+    "T4B_optical_8proc_sec": 54.79,
+    "T4B_8proc_fps": 2.28,
+    "T4B_full_film_8proc_min": 187.7
+  },
+  "seg3_white": {
+    "frames": 125,
+    "T4A_ffmpeg_lut_sec": 5.14,
+    "T4A_fps": 24.3,
+    "T4A_full_film_25701f_eta_sec": 1056.2,
+    "T4B_optical_8proc_sec": 57.41,
+    "T4B_8proc_fps": 2.18,
+    "T4B_full_film_8proc_min": 196.7
+  },
+  "seg4_sleeve": {
+    "frames": 125,
+    "T4A_ffmpeg_lut_sec": 3.32,
+    "T4A_fps": 37.6,
+    "T4A_full_film_25701f_eta_sec": 682.7,
+    "T4B_optical_8proc_sec": 44.51,
+    "T4B_8proc_fps": 2.81,
+    "T4B_full_film_8proc_min": 152.5
+  },
+  "seg5_closeup": {
+    "frames": 125,
+    "T4A_ffmpeg_lut_sec": 2.49,
+    "T4A_fps": 50.2,
+    "T4A_full_film_25701f_eta_sec": 512.1,
+    "T4B_optical_8proc_sec": 39.7,
+    "T4B_8proc_fps": 3.15,
+    "T4B_full_film_8proc_min": 136.1
+  }
+}

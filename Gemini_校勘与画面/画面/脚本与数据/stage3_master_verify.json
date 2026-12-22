@@ -1,0 +1,137 @@
+{
+  "ffprobe": {
+    "nb_streams": 1,
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 960,
+    "sar": "1:1",
+    "dar": "4:3",
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "25/1",
+    "avg_frame_rate": "25/1",
+    "nb_frames": "25701",
+    "nb_read_packets": "25701",
+    "start_time": "0.000000",
+    "duration": "1028.040000",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "size_mb": 1681.68,
+    "bit_rate_kbps": 13722.2
+  },
+  "dropouts": {
+    "d1_336_350": {
+      "range": [
+        336,
+        350
+      ],
+      "inspect_frame": 341,
+      "base_spike": 21.82,
+      "master_spike": 21.78,
+      "snow_free": true
+    },
+    "d2_3118": {
+      "range": [
+        3118,
+        3118
+      ],
+      "inspect_frame": 3118,
+      "base_spike": 9.85,
+      "master_spike": 10.03,
+      "snow_free": true
+    },
+    "d3_19644": {
+      "range": [
+        19644,
+        19644
+      ],
+      "inspect_frame": 19644,
+      "base_spike": 8.23,
+      "master_spike": 8.35,
+      "snow_free": true
+    },
+    "d4_21866": {
+      "range": [
+        21866,
+        21866
+      ],
+      "inspect_frame": 21866,
+      "base_spike": 3.84,
+      "master_spike": 4.05,
+      "snow_free": true
+    },
+    "d5_23269_23286": {
+      "range": [
+        23269,
+        23286
+      ],
+      "inspect_frame": 23275,
+      "base_spike": 7.07,
+      "master_spike": 7.12,
+      "snow_free": true
+    }
+  },
+  "chunk_seams": {
+    "boundary_200": {
+      "mads_b-2_to_b+2": [
+        3.53,
+        3.773,
+        3.82,
+        3.724
+      ],
+      "seam_mad": 3.773,
+      "neighbor_mean": 3.675
+    },
+    "boundary_1400": {
+      "mads_b-2_to_b+2": [
+        3.531,
+        4.063,
+        2.994,
+        3.501
+      ],
+      "seam_mad": 4.063,
+      "neighbor_mean": 3.263
+    },
+    "boundary_10800": {
+      "mads_b-2_to_b+2": [
+        10.791,
+        11.753,
+        9.113,
+        11.633
+      ],
+      "seam_mad": 11.753,
+      "neighbor_mean": 9.952
+    },
+    "boundary_17400": {
+      "mads_b-2_to_b+2": [
+        2.81,
+        2.841,
+        2.675,
+        2.559
+      ],
+      "seam_mad": 2.841,
+      "neighbor_mean": 2.742
+    },
+    "boundary_22000": {
+      "mads_b-2_to_b+2": [
+        3.525,
+        3.032,
+        3.249,
+        3.175
+      ],
+      "seam_mad": 3.032,
+      "neighbor_mean": 3.387
+    },
+    "boundary_25400": {
+      "mads_b-2_to_b+2": [
+        4.056,
+        4.341,
+        3.956,
+        4.689
+      ],
+      "seam_mad": 4.341,
+      "neighbor_mean": 4.006
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "4x_NMKD-Siax_200k": {
+    "dtype": "torch.float16",
+    "fps_rtx4060": 0.79,
+    "eta_25701f_min": 544.5,
+    "peak_vram_mb": 1053.1
+  },
+  "4xNomos8kDAT": {
+    "dtype": "torch.bfloat16",
+    "fps_rtx4060": 0.18,
+    "eta_25701f_min": 2395.5,
+    "peak_vram_mb": 921.6
+  }
+}

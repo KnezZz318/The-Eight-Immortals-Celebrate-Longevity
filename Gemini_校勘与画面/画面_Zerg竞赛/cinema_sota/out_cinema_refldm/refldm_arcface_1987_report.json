@@ -1,0 +1,110 @@
+{
+  "seg2_wide": [
+    {
+      "pid": "p01_he_jianfeng",
+      "name": "何剑峰",
+      "sim_1987": null
+    },
+    {
+      "pid": "p02_cheng_xuewen",
+      "name": "程学文",
+      "sim_1987": 0.2171
+    },
+    {
+      "pid": "p03_zhang_xuekai",
+      "name": "章学楷",
+      "sim_1987": 0.3607
+    },
+    {
+      "pid": "p04_hu_yumin",
+      "name": "胡玉民",
+      "sim_1987": 0.0659
+    },
+    {
+      "pid": "p05_gu_linduo",
+      "name": "谷麟铎",
+      "sim_1987": 0.2044
+    },
+    {
+      "pid": "p06_wang_furen",
+      "name": "王辅仁",
+      "sim_1987": 0.3279
+    },
+    {
+      "pid": "p07_liu_baoguang",
+      "name": "刘宝光",
+      "sim_1987": 0.365
+    },
+    {
+      "pid": "p08_pang_guisheng",
+      "name": "庞贵生",
+      "sim_1987": 0.3305
+    },
+    {
+      "pid": "p09_li_zhongshan",
+      "name": "李仲山",
+      "sim_1987": null
+    },
+    {
+      "pid": "p10_gao_yin",
+      "name": "高吟",
+      "sim_1987": 0.1651
+    },
+    {
+      "pid": "p11_gao_jialan",
+      "name": "高家兰",
+      "sim_1987": -0.0114
+    }
+  ],
+  "seg3_white": [
+    {
+      "pid": "p03_zhang_xuekai",
+      "name": "章学楷",
+      "sim_1987": 0.4106
+    },
+    {
+      "pid": "p04_hu_yumin",
+      "name": "胡玉民",
+      "sim_1987": 0.4914
+    },
+    {
+      "pid": "p02_cheng_xuewen",
+      "name": "程学文",
+      "sim_1987": 0.4918
+    },
+    {
+      "pid": "p05_gu_linduo",
+      "name": "谷麟铎",
+      "sim_1987": 0.3994
+    }
+  ],
+  "seg4_sleeve": [
+    {
+      "pid": "p04_hu_yumin",
+      "name": "胡玉民",
+      "sim_1987": 0.5394
+    },
+    {
+      "pid": "p05_gu_linduo",
+      "name": "谷麟铎",
+      "sim_1987": 0.3081
+    },
+    {
+      "pid": "p07_liu_baoguang",
+      "name": "刘宝光",
+      "sim_1987": 0.4418
+    }
+  ],
+  "seg5_closeup": [
+    {
+      "pid": "p07_liu_baoguang",
+      "name": "刘宝光",
+      "sim_1987": 0.5618
+    },
+    {
+      "pid": "p12_li_jian",
+      "name": "李吉安",
+      "sim_1987": 0.5547
+    }
+  ]
+}

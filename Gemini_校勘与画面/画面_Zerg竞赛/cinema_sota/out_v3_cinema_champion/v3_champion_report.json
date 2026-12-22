@@ -1,0 +1,244 @@
+{
+  "timings": {
+    "seg3_white": {
+      "flow5_s": 0.23,
+      "dat4x_s": 13.013,
+      "span2x_s": 0.198,
+      "hypir_3var_s": 5.9
+    },
+    "seg2_wide": {
+      "flow5_s": 0.097,
+      "dat4x_s": 10.348,
+      "span2x_s": 0.069,
+      "hypir_3var_s": 4.56
+    },
+    "seg4_sleeve": {
+      "flow5_s": 0.112,
+      "dat4x_s": 10.223,
+      "span2x_s": 0.066,
+      "hypir_3var_s": 4.71
+    },
+    "seg5_closeup": {
+      "flow5_s": 0.117,
+      "dat4x_s": 10.11,
+      "span2x_s": 0.065,
+      "hypir_3var_s": 4.56
+    },
+    "seg6_lizhongshan": {
+      "flow5_s": 0.119,
+      "dat4x_s": 10.093,
+      "span2x_s": 0.069,
+      "hypir_3var_s": 4.56
+    }
+  },
+  "arcface": {
+    "seg3_white": {
+      "C0 Orig": {
+        "p03_zhang_xuekai": 0.3398,
+        "p04_hu_yumin": 0.4013,
+        "p02_cheng_xuewen": 0.5582,
+        "p05_gu_linduo": 0.3672
+      },
+      "Anchor 5f+DAT": {
+        "p03_zhang_xuekai": 0.1759,
+        "p04_hu_yumin": 0.2593,
+        "p02_cheng_xuewen": 0.3722,
+        "p05_gu_linduo": 0.2157
+      },
+      "V3A_LatMix_f35": {
+        "p03_zhang_xuekai": 0.2753,
+        "p04_hu_yumin": 0.2865,
+        "p02_cheng_xuewen": 0.377,
+        "p05_gu_linduo": 0.3214
+      },
+      "V3B_LatMix_f55": {
+        "p03_zhang_xuekai": 0.2346,
+        "p04_hu_yumin": 0.2845,
+        "p02_cheng_xuewen": 0.329,
+        "p05_gu_linduo": 0.2801
+      },
+      "V3D_FourierLock": {
+        "p03_zhang_xuekai": 0.2344,
+        "p04_hu_yumin": 0.281,
+        "p02_cheng_xuewen": 0.3388,
+        "p05_gu_linduo": 0.2992
+      },
+      "V3C_FullAncHYPIR": {
+        "p03_zhang_xuekai": 0.2203,
+        "p04_hu_yumin": 0.2341,
+        "p02_cheng_xuewen": 0.2485,
+        "p05_gu_linduo": 0.1937
+      }
+    },
+    "seg2_wide": {
+      "C0 Orig": {
+        "p01_he_jianfeng": 0.0797,
+        "p02_cheng_xuewen": 0.0436,
+        "p03_zhang_xuekai": 0.1876,
+        "p04_hu_yumin": -0.0948,
+        "p05_gu_linduo": 0.2239,
+        "p06_wang_furen": 0.2251,
+        "p07_liu_baoguang": 0.1673,
+        "p08_pang_guisheng": 0.0776,
+        "p09_li_zhongshan": 0.0672,
+        "p10_gao_yin": 0.0718,
+        "p11_gao_jialan": 0.1426
+      },
+      "Anchor 5f+DAT": {
+        "p01_he_jianfeng": 0.0453,
+        "p02_cheng_xuewen": 0.0191,
+        "p03_zhang_xuekai": 0.1502,
+        "p04_hu_yumin": -0.1005,
+        "p05_gu_linduo": 0.226,
+        "p06_wang_furen": 0.1151,
+        "p07_liu_baoguang": 0.112,
+        "p08_pang_guisheng": 0.1493,
+        "p09_li_zhongshan": 0.0515,
+        "p10_gao_yin": 0.1098,
+        "p11_gao_jialan": 0.1314
+      },
+      "V3A_LatMix_f35": {
+        "p01_he_jianfeng": -0.0018,
+        "p02_cheng_xuewen": 0.0079,
+        "p03_zhang_xuekai": 0.1296,
+        "p04_hu_yumin": -0.0804,
+        "p05_gu_linduo": 0.1815,
+        "p06_wang_furen": 0.1105,
+        "p07_liu_baoguang": 0.1497,
+        "p08_pang_guisheng": 0.1771,
+        "p09_li_zhongshan": 0.0577,
+        "p10_gao_yin": 0.1474,
+        "p11_gao_jialan": 0.0875
+      },
+      "V3B_LatMix_f55": {
+        "p01_he_jianfeng": 0.0195,
+        "p02_cheng_xuewen": -0.0032,
+        "p03_zhang_xuekai": 0.0732,
+        "p04_hu_yumin": -0.0799,
+        "p05_gu_linduo": 0.1396,
+        "p06_wang_furen": 0.0513,
+        "p07_liu_baoguang": 0.1471,
+        "p08_pang_guisheng": 0.1816,
+        "p09_li_zhongshan": 0.0243,
+        "p10_gao_yin": 0.1896,
+        "p11_gao_jialan": 0.031
+      },
+      "V3D_FourierLock": {
+        "p01_he_jianfeng": 0.0256,
+        "p02_cheng_xuewen": -0.006,
+        "p03_zhang_xuekai": 0.0888,
+        "p04_hu_yumin": -0.0721,
+        "p05_gu_linduo": 0.1396,
+        "p06_wang_furen": 0.0638,
+        "p07_liu_baoguang": 0.1577,
+        "p08_pang_guisheng": 0.1676,
+        "p09_li_zhongshan": 0.0329,
+        "p10_gao_yin": 0.1698,
+        "p11_gao_jialan": 0.0167
+      },
+      "V3C_FullAncHYPIR": {
+        "p01_he_jianfeng": -0.0712,
+        "p02_cheng_xuewen": 0.0029,
+        "p03_zhang_xuekai": 0.0723,
+        "p04_hu_yumin": 0.0077,
+        "p05_gu_linduo": 0.0281,
+        "p06_wang_furen": 0.1013,
+        "p07_liu_baoguang": 0.1099,
+        "p08_pang_guisheng": 0.1303,
+        "p09_li_zhongshan": -0.0494,
+        "p10_gao_yin": 0.1523,
+        "p11_gao_jialan": -0.0002
+      }
+    },
+    "seg4_sleeve": {
+      "C0 Orig": {
+        "p04_hu_yumin": 0.7072,
+        "p05_gu_linduo": 0.3869,
+        "p07_liu_baoguang": 0.611
+      },
+      "Anchor 5f+DAT": {
+        "p04_hu_yumin": 0.6656,
+        "p05_gu_linduo": 0.2641,
+        "p07_liu_baoguang": 0.4575
+      },
+      "V3A_LatMix_f35": {
+        "p04_hu_yumin": 0.5171,
+        "p05_gu_linduo": 0.3048,
+        "p07_liu_baoguang": 0.4045
+      },
+      "V3B_LatMix_f55": {
+        "p04_hu_yumin": 0.4762,
+        "p05_gu_linduo": 0.2839,
+        "p07_liu_baoguang": 0.4258
+      },
+      "V3D_FourierLock": {
+        "p04_hu_yumin": 0.5003,
+        "p05_gu_linduo": 0.3016,
+        "p07_liu_baoguang": 0.415
+      },
+      "V3C_FullAncHYPIR": {
+        "p04_hu_yumin": 0.3841,
+        "p05_gu_linduo": 0.2278,
+        "p07_liu_baoguang": 0.4163
+      }
+    },
+    "seg5_closeup": {
+      "C0 Orig": {
+        "p07_liu_baoguang": 0.691,
+        "p08_pang_guisheng": 0.0755,
+        "p12_li_jian": 0.766
+      },
+      "Anchor 5f+DAT": {
+        "p07_liu_baoguang": 0.6616,
+        "p08_pang_guisheng": 0.0794,
+        "p12_li_jian": 0.7334
+      },
+      "V3A_LatMix_f35": {
+        "p07_liu_baoguang": 0.5908,
+        "p08_pang_guisheng": 0.0631,
+        "p12_li_jian": 0.7219
+      },
+      "V3B_LatMix_f55": {
+        "p07_liu_baoguang": 0.5582,
+        "p08_pang_guisheng": 0.0519,
+        "p12_li_jian": 0.7108
+      },
+      "V3D_FourierLock": {
+        "p07_liu_baoguang": 0.5747,
+        "p08_pang_guisheng": 0.058,
+        "p12_li_jian": 0.7176
+      },
+      "V3C_FullAncHYPIR": {
+        "p07_liu_baoguang": 0.5206,
+        "p08_pang_guisheng": 0.0716,
+        "p12_li_jian": 0.6906
+      }
+    },
+    "seg6_lizhongshan": {
+      "C0 Orig": {
+        "p09_li_zhongshan": 0.8257,
+        "p08_pang_guisheng": 0.0237
+      },
+      "Anchor 5f+DAT": {
+        "p09_li_zhongshan": 0.8054,
+        "p08_pang_guisheng": 0.0522
+      },
+      "V3A_LatMix_f35": {
+        "p09_li_zhongshan": 0.7521,
+        "p08_pang_guisheng": 0.0528
+      },
+      "V3B_LatMix_f55": {
+        "p09_li_zhongshan": 0.7252,
+        "p08_pang_guisheng": 0.0411
+      },
+      "V3D_FourierLock": {
+        "p09_li_zhongshan": 0.7498,
+        "p08_pang_guisheng": 0.0463
+      },
+      "V3C_FullAncHYPIR": {
+        "p09_li_zhongshan": 0.6621,
+        "p08_pang_guisheng": 0.0078
+      }
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "params": {
+    "segments": [
+      "seg5_closeup",
+      "seg3_white",
+      "seg4_sleeve",
+      "seg2_wide"
+    ],
+    "flow": "dis",
+    "radius": 3,
+    "rl_iters": 14,
+    "sigma_x": 1.75,
+    "sigma_y": 1.3,
+    "w": 0.76,
+    "opacity": 0.65,
+    "max_frames": 0
+  },
+  "segments": {
+    "seg5_closeup": {
+      "keyframe_global": 22120,
+      "T3A": {
+        "frames": 125,
+        "window": 7,
+        "flow_backend": "dis",
+        "rl_iters": 14,
+        "elapsed_s": 71.46,
+        "fps": 1.75,
+        "vram_peak_mb": 1570.3,
+        "full_film_eta_min": 244.9
+      },
+      "T3B": {
+        "frames": 125,
+        "faces_restored_total": 250,
+        "avg_faces_per_frame": 2.0,
+        "elapsed_s": 413.3,
+        "fps": 0.3,
+        "vram_peak_mb": 1570.3,
+        "combined_fps": 0.26,
+        "combined_full_film_eta_min": 1661.2
+      },
+      "stabilizer_benchmark": {
+        "frames": 125,
+        "mode": "residual_lock",
+        "backend": "dis",
+        "elapsed_s": 163.33,
+        "fps": 0.77,
+        "warped_flicker_before": 1.204,
+        "warped_flicker_after": 1.487,
+        "flicker_reduction_pct": -23.5
+      }
+    },
+    "seg3_white": {
+      "keyframe_global": 10850,
+      "T3A": {
+        "frames": 125,
+        "window": 7,
+        "flow_backend": "dis",
+        "rl_iters": 14,
+        "elapsed_s": 9.97,
+        "fps": 12.54,
+        "vram_peak_mb": 1570.1,
+        "full_film_eta_min": 34.2
+      },
+      "T3B": {
+        "frames": 125,
+        "faces_restored_total": 553,
+        "avg_faces_per_frame": 4.42,
+        "elapsed_s": 201.67,
+        "fps": 0.62,
+        "vram_peak_mb": 1570.1,
+        "combined_fps": 0.59,
+        "combined_full_film_eta_min": 725.2
+      },
+      "stabilizer_benchmark": null
+    },
+    "seg4_sleeve": {
+      "keyframe_global": 17480,
+      "T3A": {
+        "frames": 125,
+        "window": 7,
+        "flow_backend": "dis",
+        "rl_iters": 14,
+        "elapsed_s": 7.2,
+        "fps": 17.35,
+        "vram_peak_mb": 1570.1,
+        "full_film_eta_min": 24.7
+      },
+      "T3B": {
+        "frames": 125,
+        "faces_restored_total": 444,
+        "avg_faces_per_frame": 3.55,
+        "elapsed_s": 194.59,
+        "fps": 0.64,
+        "vram_peak_mb": 1570.1,
+        "combined_fps": 0.62,
+        "combined_full_film_eta_min": 691.5
+      },
+      "stabilizer_benchmark": null
+    },
+    "seg2_wide": {
+      "keyframe_global": 1450,
+      "T3A": {
+        "frames": 125,
+        "window": 7,
+        "flow_backend": "dis",
+        "rl_iters": 14,
+        "elapsed_s": 17.37,
+        "fps": 7.19,
+        "vram_peak_mb": 1570.1,
+        "full_film_eta_min": 59.5
+      },
+      "T3B": {
+        "frames": 125,
+        "faces_restored_total": 1364,
+        "avg_faces_per_frame": 10.91,
+        "elapsed_s": 415.25,
+        "fps": 0.3,
+        "vram_peak_mb": 1570.1,
+        "combined_fps": 0.29,
+        "combined_full_film_eta_min": 1482.5
+      },
+      "stabilizer_benchmark": null
+    }
+  }
+}
