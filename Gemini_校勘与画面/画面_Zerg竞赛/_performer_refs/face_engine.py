@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-MODEL_DIR = r"E:\~Video\八仙庆寿\_models_refbank\buffalo_l"
+MODEL_DIR = os.environ.get("FACE_MODEL_DIR", r"E:\~Video\八仙庆寿\_models_refbank\buffalo_l")
 
 # Standard ArcFace 112x112 5-point destination template
 ARCFACE_DST_112 = np.array([
@@ -105,16 +105,23 @@ def _nms(dets, thresh=0.4):
 
 
 class FaceEngine:
-    def __init__(self, model_dir: str = MODEL_DIR, use_cuda: bool = False):
+    def __init__(self, model_dir: str | None = None, use_cuda: bool = False):
+        if model_dir is None:
+            model_dir = os.environ.get("FACE_MODEL_DIR", MODEL_DIR)
         providers = ["CUDAExecutionProvider", "CPUExecutionProvider"] if use_cuda else ["CPUExecutionProvider"]
         opts = ort.SessionOptions()
         opts.log_severity_level = 3
-        self.det_sess = ort.InferenceSession(os.path.join(model_dir, "det_10g.onnx"), sess_options=opts, providers=providers)
-        self.rec_sess = ort.InferenceSession(os.path.join(model_dir, "w600k_r50.onnx"), sess_options=opts, providers=providers)
-        self.lmk68_sess = ort.InferenceSession(os.path.join(model_dir, "1k3d68.onnx"), sess_options=opts, providers=providers)
+        det_p = os.path.join(model_dir, "det_10g.onnx")
+        if not os.path.exists(det_p):
+            raise FileNotFoundError(f"Missing det_10g.onnx at {det_p} (set FACE_MODEL_DIR to buffalo_l folder)")
+        self.det_sess = ort.InferenceSession(det_p, sess_options=opts, providers=providers)
         self.det_input = self.det_sess.get_inputs()[0].name
-        self.rec_input = self.rec_sess.get_inputs()[0].name
-        self.lmk_input = self.lmk68_sess.get_inputs()[0].name
+        rec_p = os.path.join(model_dir, "w600k_r50.onnx")
+        lmk_p = os.path.join(model_dir, "1k3d68.onnx")
+        self.rec_sess = ort.InferenceSession(rec_p, sess_options=opts, providers=providers) if os.path.exists(rec_p) else None
+        self.lmk68_sess = ort.InferenceSession(lmk_p, sess_options=opts, providers=providers) if os.path.exists(lmk_p) else None
+        self.rec_input = self.rec_sess.get_inputs()[0].name if self.rec_sess is not None else None
+        self.lmk_input = self.lmk68_sess.get_inputs()[0].name if self.lmk68_sess is not None else None
         self._anchor_cache = {}
 
     def _detect_single(self, img_bgr: np.ndarray, input_size=(640, 640), score_thresh=0.30, nms_thresh=0.40):
