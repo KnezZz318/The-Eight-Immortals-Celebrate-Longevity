@@ -2,6 +2,7 @@
 # 1987 年北京单弦群曲《八仙庆寿》全流程数字修复工程
 
 [English (Overview, Heritage Value & AI Architecture)](#english) | [简体中文（完整工程文档与五阶段目录地图）](#简体中文)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Archival%20Pipeline-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
