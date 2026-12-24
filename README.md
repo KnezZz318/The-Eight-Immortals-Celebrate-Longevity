@@ -2,7 +2,12 @@
 # 1987 年北京单弦群曲《八仙庆寿》全流程数字修复工程
 
 [English (Overview, Heritage Value & AI Architecture)](#english) | [简体中文（完整工程文档与五阶段目录地图）](#简体中文)
-
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-Archival%20Pipeline-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
+[![VRAM](https://img.shields.io/badge/Consumer%20GPU-4.5GB%20VRAM%20(RTX%204060)-76B900?logo=nvidia&logoColor=white)](#english)
+[![Colab Roadmap](https://img.shields.io/badge/Google%20Colab-Migration%20Planned-F9AB00?logo=googlecolab&logoColor=white)](#-cloud-portability-call-for-contributors--global-vision)
+[![AI for Good](https://img.shields.io/badge/AI%20for%20Good-Cultural%20Heritage-E63946)](#-why-danxian-matters-to-humanity)
 ![Overview of All 12 Masters — V4.2 Restoration / 12位先生近景中景全览图](Gemini_校勘与画面/画质修复_人话看图区/00_12位先生近景中景全览图.jpg)
 
 ---
