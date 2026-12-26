@@ -509,9 +509,11 @@ class FlashVSRNative4xEngine:
         F_tot = N_pad + 4
 
         # Native 4x: 608x456 -> 2432x1824, reflect-pad to 2560x1920 (exact x128!)
-        # 2x2 cosine-feathered tiles: x=(0..1408, 1152..2560) ov=256; y=(0..1024, 896..1920) ov=128
-        xs = [(0, 1408), (1152, 2560)]
-        ys = [(0, 1024), (896, 1920)]
+        # Auto VRAM tiling: A100 (>=36GB) uses fast 2x2 (1408x1024); L4 (24GB) uses OOM-proof 3x3 (1024x768)!
+        if self.vram_gb >= 36.0:
+            xs, ys, ov_x, ov_y = [(0, 1408), (1152, 2560)], [(0, 1024), (896, 1920)], 256, 128
+        else:
+            xs, ys, ov_x, ov_y = [(0, 1024), (768, 1792), (1536, 2560)], [(0, 768), (576, 1344), (1152, 1920)], 256, 192
         canvas = np.zeros((N, 1920, 2560, 3), dtype=np.float32)
         wsum = np.zeros((N, 1920, 2560, 1), dtype=np.float32)
 
@@ -545,13 +547,13 @@ class FlashVSRNative4xEngine:
                 wy = np.ones(th, dtype=np.float32)
                 wx = np.ones(tw, dtype=np.float32)
                 if y0 > 0:
-                    wy[:128] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, 128, dtype=np.float32))
+                    wy[:ov_y] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, ov_y, dtype=np.float32))
                 if y1 < 1920:
-                    wy[-128:] = 0.5 - 0.5 * np.cos(np.linspace(np.pi, 0, 128, dtype=np.float32))
+                    wy[-ov_y:] = 0.5 - 0.5 * np.cos(np.linspace(np.pi, 0, ov_y, dtype=np.float32))
                 if x0 > 0:
-                    wx[:256] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, 256, dtype=np.float32))
+                    wx[:ov_x] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, ov_x, dtype=np.float32))
                 if x1 < 2560:
-                    wx[-256:] = 0.5 - 0.5 * np.cos(np.linspace(np.pi, 0, 256, dtype=np.float32))
+                    wx[-ov_x:] = 0.5 - 0.5 * np.cos(np.linspace(np.pi, 0, ov_x, dtype=np.float32))
                 m = (wy[:, None] * wx[None, :])[None, ..., None]
                 canvas[:, y0:y1, x0:x1, :] += tile_np * m
                 wsum[:, y0:y1, x0:x1, :] += m
