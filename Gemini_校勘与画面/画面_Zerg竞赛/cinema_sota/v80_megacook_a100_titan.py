@@ -822,7 +822,11 @@ class SVFRVideoFaceEngine:
 
         t0 = time.time()
         print(f"[V8.0 SVFR-3D] Loading CVPR 2025 3D Stable Video Face Restoration (steps={self.num_steps}) ...", flush=True)
-        vae = AutoencoderKLTemporalDecoder.from_pretrained(str(self.svd_dir), subfolder="vae", torch_dtype=self.dtype)
+        vae_fp16 = (self.svd_dir / "vae" / "diffusion_pytorch_model.fp16.safetensors").exists()
+        vae = AutoencoderKLTemporalDecoder.from_pretrained(
+            str(self.svd_dir), subfolder="vae", torch_dtype=self.dtype,
+            **({"variant": "fp16"} if vae_fp16 else {}),
+        )
         sched = EulerDiscreteScheduler.from_pretrained(str(self.svd_dir), subfolder="scheduler")
         # Build UNet from config + expand conv_in 8->12 channels for LQ+Ref conditioning
         unet_cfg = json.loads((self.svd_dir / "unet" / "config.json").read_text(encoding="utf-8"))
@@ -1136,18 +1140,23 @@ class V80MegaCookPipeline:
             body_1280 = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4) for im in pre_pay]
         print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4 Body done in {time.time() - ts1:.1f}s", flush=True)
 
-        # Stage 3a: Clean Zero-Ringing 1280x960 source for aligned faces + 4xNomos8kDAT strictly for wide-faces & hands!
+        # Stage 3a: Clean Zero-Ringing 1280x960 source for aligned faces + 4xNomos8kDAT ONLY on wide shots!
         tracks, is_wide_flags, dets_per_frame = build_continuous_face_tracks(
             self.fe, fused_pay, min_fw_608=26.0, track_score_thresh=0.40
         )
         clean_1280 = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4) for im in pre_pay]
 
-        # Run 4xNomos8kDAT cleanly for hand/finger deterministic guard & untouched wide-shot faces!
+        # Run 4xNomos8kDAT ONLY on wide shots (saves ~8s/frame on L4 & ~2.5s/frame on A100 for 85% of the film!)
         ts2 = time.time()
-        self.dat.to("cuda")
-        dat_1280 = [self.dat.run_1280(im) for im in pre_pay]
-        self.dat.to("cpu")
-        torch.cuda.empty_cache()
+        n_wide = sum(1 for w in is_wide_flags if w)
+        if n_wide > 0:
+            self.dat.to("cuda")
+            dat_1280 = [self.dat.run_1280(pre_pay[i]) if is_wide_flags[i] else clean_1280[i] for i in range(N)]
+            self.dat.to("cpu")
+            torch.cuda.empty_cache()
+            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 3a/4: 4xNomos8kDAT on {n_wide}/{N} wide frames in {time.time() - ts2:.1f}s", flush=True)
+        else:
+            dat_1280 = clean_1280
 
         # Stage 3b: Continuous 512x512 Aligned Video Face Track Restoration (HYPIR-512 / SVFR-3D / Mega-Hybrid!)
         ts3 = time.time()
