@@ -429,9 +429,12 @@ class FlashVSRFullEngine:
         self.mode = mode  # "full" (Wan2.1 VAE) or "tiny" (TCDecoder)
         self.vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
         self.use_tiled_dit = (self.vram_gb < 36.0)
-        self.use_tiled_vae = (self.vram_gb < 70.0)
-        # Window payload size (excluding 8f warmup): larger on A100-80GB for max throughput!
-        self.win_payload = 61 if self.vram_gb >= 70.0 else (45 if self.vram_gb >= 36.0 else 29)
+        # Always use generous VAE tiling (zero seams, 3x lower peak VRAM/RAM on 60+ frame 1280x1024 windows!)
+        self.use_tiled_vae = True
+        self.vae_tile = (64, 64) if self.vram_gb >= 70.0 else ((48, 48) if self.vram_gb >= 36.0 else (34, 34))
+        self.vae_stride = (32, 32) if self.vram_gb >= 70.0 else ((24, 24) if self.vram_gb >= 36.0 else (18, 16))
+        # Window payload size (excluding 8f warmup): tuned for rock-solid speed & RAM safety
+        self.win_payload = 53 if self.vram_gb >= 70.0 else (45 if self.vram_gb >= 36.0 else 29)
         self.pipe = None
 
     def _ensure_loaded(self):
@@ -510,13 +513,14 @@ class FlashVSRFullEngine:
         if not self.use_tiled_dit:
             out_c = self.pipe(
                 prompt="", negative_prompt="", cfg_scale=1.0, num_inference_steps=1, seed=0,
-                tiled=self.use_tiled_vae, tile_size=(48, 48), tile_stride=(24, 24),
+                tiled=self.use_tiled_vae, tile_size=self.vae_tile, tile_stride=self.vae_stride,
                 LQ_video=lq_full.cuda(), num_frames=F_tot, height=1024, width=1280,
                 is_full_block=False, if_buffer=True, topk_ratio=2.0 * 768 * 1280 / (1024 * 1280),
                 kv_ratio=3.0, local_range=11, color_fix=False, unload_dit=(self.vram_gb < 55.0),
             )
             vid = ((out_c[:, :N].float().permute(1, 2, 3, 0).cpu() + 1.0) * 0.5).clamp(0, 1).numpy()
             del out_c
+            gc.collect()
         else:
             xs = [(0, 768), (512, 1280)]
             ys = [(0, 640), (384, 1024)]
@@ -1440,12 +1444,18 @@ def _write_id_csv(path: Path, rows: list[tuple], tag: str):
 def run_pilot(pipe: V70VideoCinemaPipeline, reader: SourceReaderV7, snow_set: set[int],
               out_dir: Path, pilots: list[tuple[str, int, int]]):
     out_dir.mkdir(parents=True, exist_ok=True)
-    summary = {}
+    sum_p = out_dir / "pilot_summary.json"
+    summary = json.loads(sum_p.read_text(encoding="utf-8")) if sum_p.exists() else {}
     for name, s, e in pilots:
-        t0 = time.time()
-        pipe.id_rows = []
         v7_mp4 = out_dir / f"{name}_V7.mp4"
         sbs_mp4 = out_dir / f"{name}_RAW_vs_V7.mp4"
+        grid_jpg = out_dir / f"{name}_GRID.jpg"
+        expect_n = e - s + 1
+        if _count_frames(v7_mp4) == expect_n and grid_jpg.exists():
+            print(f"[SKIP PILOT] {name} already complete ({expect_n}f)", flush=True)
+            continue
+        t0 = time.time()
+        pipe.id_rows = []
         outs, raws = pipe.process_chunk(reader, snow_set, s, e, return_raw=True)
         n = len(outs)
         enc_v7 = _ffmpeg_writer(v7_mp4, 1280, 960, crf=14)
@@ -1478,8 +1488,10 @@ def run_pilot(pipe: V70VideoCinemaPipeline, reader: SourceReaderV7, snow_set: se
             "id_gate_median": round(float(np.median(gates)), 3) if gates else None,
             "est_full_25701f_hours": round(((time.time() - t0) / max(n, 1)) * TOTAL_FRAMES / 3600.0, 2),
         }
+        # Persist summary incrementally after every single pilot clip (disconnect-proof!)
+        sum_p.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[V7.0 PILOT] {name}: {summary[name]}", flush=True)
-    (out_dir / "pilot_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    sum_p.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[V7.0 PILOT COMPLETE] -> {out_dir}", flush=True)
 
 
