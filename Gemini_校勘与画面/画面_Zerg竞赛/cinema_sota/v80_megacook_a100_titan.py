@@ -1565,7 +1565,11 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
         (chunks_dir / "id_logs").mkdir(exist_ok=True)
         n_chunks = (TOTAL_FRAMES + chunk_size - 1) // chunk_size
         hi = n_chunks if end_chunk is None else min(n_chunks, end_chunk)
+        gpu = torch.cuda.get_device_name(0)
+        print(f"[V8.5 FULL] {gpu} | {pipe.body_engine_name}+{pipe.face_engine_name} | "
+              f"{n_chunks} chunks | {chunks_dir}", flush=True)
         t_all = time.time()
+        pending = []
         for ci in range(start_chunk, hi):
             c0 = ci * chunk_size
             c1 = min(TOTAL_FRAMES - 1, c0 + chunk_size - 1)
@@ -1573,8 +1577,15 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
             final = chunks_dir / f"chunk_{ci:03d}.mp4"
             id_csv = chunks_dir / "id_logs" / f"chunk_{ci:03d}.csv"
             if id_csv.exists() and _count_frames(final) == clen:
-                print(f"[SKIP] chunk {ci:03d}/{n_chunks} ({c0}..{c1}) already valid", flush=True)
                 continue
+            pending.append((ci, c0, c1, final, id_csv))
+
+        # Exclude already-verified chunks and previous GPUs from this session's speed.
+        rem = sum(end - start + 1 for _, start, end, _, _ in pending)
+        print(f"[V8.5] {len(pending)} chunks remaining in requested range ({rem} frames)", flush=True)
+        rendered, elapsed = 0, 0.0
+        for ci, c0, c1, final, id_csv in pending:
+            clen = c1 - c0 + 1
             t0 = time.time()
             torch.cuda.reset_peak_memory_stats()
             pipe.id_rows = []
@@ -1595,11 +1606,25 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
                 tmp.replace(final)
             _write_id_csv_v8(id_csv, pipe.id_rows, f"chunk{ci:03d}")
             del outs
-            spf = (time.time() - t0) / clen
-            rem = max(0, min(TOTAL_FRAMES, hi * chunk_size) - (c1 + 1))
+            seconds = time.time() - t0
+            rendered += clen
+            elapsed += seconds
+            rem -= clen
+            spf = elapsed / rendered
+            eta_hours = rem * spf / 3600
+            progress = {
+                "gpu": gpu, "body": pipe.body_engine_name, "face": pipe.face_engine_name,
+                "last_chunk": ci, "rendered_this_run": rendered, "remaining_in_range": rem,
+                "sec_per_frame": round(spf, 4), "eta_hours": round(eta_hours, 2),
+                "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2),
+            }
+            report = chunks_dir / "progress.partial.json"
+            report.write_text(json.dumps(progress, indent=2), encoding="utf-8")
+            report.replace(chunks_dir / "progress.json")
             print(
-                f"[V8.0 CHUNK {ci + 1:03d}/{n_chunks}] {c0}..{c1} | {spf:.3f}s/f | "
-                f"peakVRAM={torch.cuda.max_memory_allocated()/1e9:.1f}GB | ETA={rem*spf/3600:.2f}h",
+                f"[V8.5 CHUNK {ci + 1:03d}/{n_chunks}] {gpu} | {c0}..{c1} | "
+                f"chunk={seconds/clen:.3f}s/f | avg={spf:.3f}s/f | "
+                f"peakVRAM={progress['peak_vram_gb']:.1f}GB | ETA={eta_hours:.2f}h",
                 flush=True,
             )
 
@@ -1622,7 +1647,9 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
                 loc.unlink(missing_ok=True)
             else:
                 loc.replace(out_master)
-            print(f"[V8.0 FULL 25,701-FRAME MASTER COMPLETE] {out_master} | {(time.time() - t_all)/3600:.2f}h", flush=True)
+            print(f"[V8.5 FULL {TOTAL_FRAMES:,}-FRAME MASTER COMPLETE] {out_master} | {(time.time() - t_all)/3600:.2f}h", flush=True)
+        elif start_chunk == 0 and hi == n_chunks:
+            raise RuntimeError("A Drive chunk failed final validation. Resume with the same group to repair it.")
     finally:
         set_windows_wake_lock(False)
 
