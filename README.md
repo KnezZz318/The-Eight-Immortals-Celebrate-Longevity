@@ -9,7 +9,8 @@
 
 | 我想做什么 | 直接点这里 |
 |---|---|
-| **看最新 AI 电影级画质修复（全部 12 位先生近景/中景 + 对比图）** | 👉 [`Gemini_校勘与画面/画质修复_人话看图区/`](Gemini_校勘与画面/画质修复_人话看图区/) |
+| **🚀 最新 V7.0 真·视频电影级 SOTA 方案（Colab A100 修复+上传+运行全流程）** | 👉 [`colab/README_V7_真视频电影级SOTA_修复上传运行方案.md`](colab/README_V7_真视频电影级SOTA_修复上传运行方案.md) 与 [`colab/Baxian_Qingshou_V70_Video_Cinema_SOTA.ipynb`](colab/Baxian_Qingshou_V70_Video_Cinema_SOTA.ipynb) |
+| **看历史 V4.2/V4.3 审片对比画廊（12 位先生对照基线）** | 👉 [`Gemini_校勘与画面/画质修复_人话看图区/`](Gemini_校勘与画面/画质修复_人话看图区/) |
 | **直接把画面发给 GPT 审片挑刺** | 👉 [`Gemini_校勘与画面/画质修复_人话看图区/04_给GPT的画面核查Prompt.md`](Gemini_校勘与画面/画质修复_人话看图区/04_给GPT的画面核查Prompt.md) |
 | **看定稿双字体字幕、谱词校勘表与 12:45 音频事件表** | 👉 [`Gemini_校勘与画面/字幕/`](Gemini_校勘与画面/字幕/) 与 [`Gemini_校勘与画面/交接.md`](Gemini_校勘与画面/交接.md) |
 | **看 Gemini 交付区人话总目录** | 👉 [`Gemini_校勘与画面/00_从这里看起_总入口.md`](Gemini_校勘与画面/00_从这里看起_总入口.md) |
