@@ -115,29 +115,26 @@ SHOWDOWN_CLIPS = [
 ]
 
 FACE_PROMPT_1987 = (
-    "1987 vintage stage documentary 35mm Kodak film portrait of traditional Chinese elder opera performer, "
-    "authentic natural Asian eyes and eyelids, natural singing mouth, clean-shaven smooth chin, "
-    "realistic matte skin pores, authentic individual silver and black hair strands, sharp natural ears, "
-    "clean clear eyeglasses, soft natural stage lighting, no artificial teeth, no plastic skin, film grain"
+    "1987 vintage 35mm Kodak documentary stage photograph of a completely clean-shaven Chinese performer "
+    "with totally smooth bare chin and completely bare hairless upper lip, zero mustache, zero beard, zero stubble, "
+    "razor-sharp natural matte skin pores, authentic natural Chinese eyes and eyelids, natural open singing mouth, "
+    "crisp individual silver and black hair strands, sharp natural ears, crystal clear eyeglasses, natural stage lighting"
 )
 
 BODY_PROMPT_1987 = (
-    "1987 vintage stage documentary 35mm Kodak film photograph, realistic crisp woven traditional Chinese silk robes, "
-    "clean fabric folds, sharp natural fingers and hands, bright green velvet stage curtain, clean clothing edges, "
-    "no halo, no ghosting, natural stage lighting, subtle 35mm film grain"
+    "1987 vintage stage documentary 35mm Kodak film photograph, ultra-sharp woven traditional Chinese silk robes, "
+    "crisp natural fabric folds, sharp realistic fingers and hands, rich bright green velvet stage curtain, "
+    "clean razor-sharp clothing edges, zero halo, zero ghosting, authentic natural stage lighting, fine 35mm film grain"
 )
 
 
-# ==============================================================================
-# 1. STAGE 0+1: SMART REAL-FRAME SNOW ZONE 5 RECOVERY + VHS IMPULSE DESPECKLER
-# ==============================================================================
 def _clean_vhs_horizontal_streaks(frames_608: list[np.ndarray], clean_indices: range,
-                                  valid_pool_lo: int, valid_pool_hi: int) -> list[np.ndarray]:
-    """2-pass motion-compensated directional VHS horizontal tracking streak removal (preserves 100% real motion!)."""
+                                  valid_pool_lo: int, valid_pool_hi: int, passes: int = 3) -> list[np.ndarray]:
+    """3-pass motion-compensated directional VHS horizontal tracking streak removal (preserves 100% real motion!)."""
     dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
     yy, xx = np.mgrid[:456, :608].astype(np.float32)
     cleaned = [im.copy() for im in frames_608]
-    for _pass in range(2):
+    for _pass in range(passes):
         src = [im.copy() for im in cleaned]
         for idx in clean_indices:
             cur = src[idx].astype(np.float32)
@@ -505,6 +502,7 @@ class FlashVSRNative4xEngine:
 
     @torch.no_grad()
     def _run_window(self, frames_608: list[np.ndarray]) -> list[np.ndarray]:
+        _activate_src_repo(self.repo)
         self._ensure_loaded()
         N = len(frames_608)
         N_pad = 21 if N < 21 else ((N - 5 + 7) // 8) * 8 + 5
@@ -689,18 +687,19 @@ class Hypir512TemporalEngine:
     @torch.no_grad()
     def restore_track_512(self, track_bgr_512: list[np.ndarray], median_fw_608: float,
                           ref_512: np.ndarray | None = None) -> list[np.ndarray]:
+        _activate_src_repo(self.svfr_repo)
         self._ensure_loaded()
         self.to("cuda")
         T = len(track_bgr_512)
         if T == 0:
             return []
-        # Scale-matched HYPIR input resolution (exact multiple of 64!):
-        #   - Medium faces (26..79px@608): 384x384 -> exact 3.5x-5x optical SR sweet spot (razor-sharp f01750 & f10905!)
-        #   - Close-up faces (>=80px@608): 320x320 -> exact 对比04 李吉安 / 对比05 李仲山 face pixel scale (ZERO glasses glitter!)
-        proc_sz = 320 if median_fw_608 >= 80.0 else 384
-        work_bgr = [cv2.resize(im, (proc_sz, proc_sz), interpolation=cv2.INTER_AREA) for im in track_bgr_512]
-        # Full crisp 对比04/对比05 restoration across ALL medium & close-up sizes (170..178)!
-        ct = int(np.clip(178.0 - 6.0 * ((median_fw_608 - 28.0) / 80.0), 170.0, 178.0))
+        # Full-detail V8.5 resolution (2.5x MORE 35mm skin pores & silver hair strands than 320x320!):
+        #   - Close-ups (>=75px@608): FULL 512x512 (eyeglasses glare protected separately via ParseNet class 3!)
+        #   - Medium shots (26..74px@608): 448x448 (exact multiple of 64, ultra-crisp medium faces!)
+        proc_sz = 512 if median_fw_608 >= 75.0 else 448
+        work_bgr = [im if proc_sz == 512 else cv2.resize(im, (proc_sz, proc_sz), interpolation=cv2.INTER_AREA) for im in track_bgr_512]
+        # Crisp 35mm film skin/hair restoration (172..180)
+        ct = int(np.clip(180.0 - 6.0 * ((median_fw_608 - 28.0) / 80.0), 172.0, 180.0))
         ab = self.alphas_cp[ct]
         dt = self.hypir.weight_dtype
         sf = self.hypir.vae.config.scaling_factor
@@ -724,7 +723,8 @@ class Hypir512TemporalEngine:
             del lq_b, z_in, eps, z0, ref_b
 
         z_all = torch.cat(z_outs, dim=0)
-        z_smooth = self._bidir_flow_smooth_latents(z_all, work_bgr, max_ema=0.30)
+        # Tighter bidirectional latent EMA (0.16) -> ZERO flicker while preserving 100% crisp skin pores & fine hair!
+        z_smooth = self._bidir_flow_smooth_latents(z_all, work_bgr, max_ema=0.16)
         del z_all, z_outs
 
         outs = []
@@ -734,7 +734,8 @@ class Hypir512TemporalEngine:
             rb = ref_cat[s:s + self.face_bs].cuda()
             xb = ((self.hypir.vae.decode(zb).sample.float() + 1.0) * 0.5).clamp(0.0, 1.0)
             xb = self.wavelet_reconstruction(xb, rb).clamp(0.0, 1.0)
-            xb = F.interpolate(xb, size=(512, 512), mode="bicubic", align_corners=False, antialias=True).clamp(0.0, 1.0)
+            if proc_sz != 512:
+                xb = F.interpolate(xb, size=(512, 512), mode="bicubic", align_corners=False, antialias=True).clamp(0.0, 1.0)
             arr = (xb.permute(0, 2, 3, 1).cpu().numpy() * 255.0).round().astype(np.uint8)
             for i in range(arr.shape[0]):
                 outs.append(cv2.cvtColor(arr[i], cv2.COLOR_RGB2BGR))
@@ -876,6 +877,7 @@ class SVFRVideoFaceEngine:
     @torch.no_grad()
     def restore_track_512(self, track_bgr_512: list[np.ndarray], median_fw_608: float,
                           ref_512: np.ndarray | None = None) -> list[np.ndarray]:
+        _activate_src_repo(self.svfr_repo)
         self._ensure_loaded()
         self.to("cuda")
         T = len(track_bgr_512)
@@ -968,14 +970,50 @@ def v8_structure_safe_face_fuse(rest_512: np.ndarray, anc_512: np.ndarray, fw_60
     return fused, blur_corr
 
 
+def _soften_eyeglasses_glare_512(bgr_512: np.ndarray, parser: UnifiedFaceParser) -> np.ndarray:
+    """Protect eyeglass lenses (ParseNet class 3) from harsh VHS white glare turning into crystalline noise at 512x512!"""
+    seg, _, _, _ = parser._parse_seg_512(bgr_512)
+    if seg is None:
+        return bgr_512
+    g_cls = 3 if parser.kind == "parsenet" else 6
+    gm = (seg == g_cls).astype(np.float32)
+    if float(gm.sum()) < 250.0:
+        return bgr_512
+    gm = cv2.GaussianBlur(cv2.dilate(gm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))), (0, 0), 3.0)
+    lab = cv2.cvtColor(bgr_512, cv2.COLOR_BGR2LAB).astype(np.float32)
+    glare = np.clip((lab[..., 0] - 208.0) / 42.0, 0.0, 1.0) * gm
+    if float(glare.max()) < 0.05:
+        return bgr_512
+    smooth = cv2.GaussianBlur(bgr_512, (7, 7), 1.8).astype(np.float32)
+    lab[..., 0] = np.clip(lab[..., 0] - 26.0 * glare, 0, 255)
+    toned = cv2.cvtColor(lab.round().astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
+    out = toned * (1.0 - 0.55 * glare[..., None]) + smooth * (0.55 * glare[..., None])
+    return np.clip(out, 0, 255).round().astype(np.uint8)
+
+
+def _cinema_micro_clarity_1280(bgr: np.ndarray) -> np.ndarray:
+    """Subtle dual-radius 35mm celluloid optical micro-clarity (zero ringing, highlight-protected -> true 4K film pop!)."""
+    f = bgr.astype(np.float32)
+    luma = _luma(f)
+    # Protect blown highlights & deep blacks from ringing
+    mid = np.clip((luma - 18.0) / 36.0, 0.0, 1.0) * np.clip((242.0 - luma) / 36.0, 0.0, 1.0)
+    b1 = cv2.GaussianBlur(f, (0, 0), 1.05)
+    b2 = cv2.GaussianBlur(f, (0, 0), 2.8)
+    d1 = np.clip(f - b1, -11.0, 11.0) * 0.28
+    d2 = np.clip(f - b2, -9.0, 9.0) * 0.14
+    return np.clip(f + (d1 + d2) * mid[..., None], 0.0, 255.0).round().astype(np.uint8)
+
+
 def laplacian_seamless_blend_adaptive(canvas_f32: np.ndarray, face_f32: np.ndarray,
                                       alpha_2d: np.ndarray, fw1280: float) -> np.ndarray:
-    """Face-proportional 2-band seamless blend: ZERO cheek color blotch & ZERO ghostly halo on medium faces!"""
-    sigma_low = float(np.clip(fw1280 * 0.085, 3.5, 16.0))
+    """V8.5 Seamless Blend: 100% crisp inner face core (zero blurry halo bleed-back!) + soft outer color transition ring!"""
+    sigma_low = float(np.clip(fw1280 * 0.075, 3.0, 14.0))
     low_c = cv2.GaussianBlur(canvas_f32, (0, 0), sigma_low)
     low_f = cv2.GaussianBlur(face_f32, (0, 0), sigma_low)
     a_hi = alpha_2d[..., None]
-    a_lo = np.clip(cv2.GaussianBlur(alpha_2d, (0, 0), sigma_low * 0.65), 0.0, 1.0)[..., None] * 0.88
+    # Keep 100% of restored low-freq inside core (alpha > 0.65), smoothly blending only in the outer edge ring!
+    a_core = np.clip((alpha_2d - 0.15) / 0.55, 0.0, 1.0)
+    a_lo = np.maximum(a_core, np.clip(cv2.GaussianBlur(alpha_2d, (0, 0), sigma_low * 0.6), 0.0, 1.0) * 0.90)[..., None]
     return np.clip((low_c * (1.0 - a_lo) + low_f * a_lo) + ((canvas_f32 - low_c) * (1.0 - a_hi) + (face_f32 - low_f) * a_hi), 0.0, 255.0)
 
 
@@ -1096,6 +1134,7 @@ class V80MegaCookPipeline:
             else None
         )
         self.id_rows: list[tuple] = []
+        self.body_cache: dict[tuple[int, int], list[np.ndarray]] | None = None
         print(
             f"[V8.0 MEGA-COOK READY] Body={body_engine} | Face={face_engine} | Parser={self.parser.kind} | "
             f"ArcFace={'ON' if self.has_rec else 'OFF'} | Lmk68={'ON' if self.has_lmk68 else 'OFF'} | "
@@ -1127,18 +1166,25 @@ class V80MegaCookPipeline:
         pre_pay = pre_all[lead:]
         raw_pay = raw_ext[lead + 2:lead + 2 + N]
 
-        # Stage 2: Full-Frame 3D Video Diffusion Body (DOVE-5B / FlashVSR Native 4x / HYPIR-1280)
+        # Stage 2: Full-Frame 3D Video Diffusion Body (with optional showdown cache to avoid 3x redundant runs!)
         ts1 = time.time()
-        print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4: Full-frame 3D Video Body ({self.body_engine_name})...", flush=True)
-        if self.body_engine_name == "dove5b" and self.dove is not None:
-            body_1280 = self.dove.process_sequence(pre_all, lead_warmup=lead)
-        elif self.body_engine_name == "flashvsr4x" and self.fvsr4x is not None:
-            body_1280 = self.fvsr4x.process_sequence(pre_all, lead_warmup=lead)
-        elif self.hypir is not None:
-            body_1280 = self.hypir.process_body_sequence(pre_all, lead_warmup=lead)
+        cache_key = (start_f, end_f)
+        if self.body_cache is not None and cache_key in self.body_cache:
+            body_1280 = [im.copy() for im in self.body_cache[cache_key]]
+            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4: Reused cached {self.body_engine_name} body (0.0s!)", flush=True)
         else:
-            body_1280 = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4) for im in pre_pay]
-        print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4 Body done in {time.time() - ts1:.1f}s", flush=True)
+            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4: Full-frame 3D Video Body ({self.body_engine_name})...", flush=True)
+            if self.body_engine_name == "dove5b" and self.dove is not None:
+                body_1280 = self.dove.process_sequence(pre_all, lead_warmup=lead)
+            elif self.body_engine_name == "flashvsr4x" and self.fvsr4x is not None:
+                body_1280 = self.fvsr4x.process_sequence(pre_all, lead_warmup=lead)
+            elif self.hypir is not None:
+                body_1280 = self.hypir.process_body_sequence(pre_all, lead_warmup=lead)
+            else:
+                body_1280 = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4) for im in pre_pay]
+            if self.body_cache is not None:
+                self.body_cache[cache_key] = [im.copy() for im in body_1280]
+            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4 Body done in {time.time() - ts1:.1f}s", flush=True)
 
         # Stage 3a: Clean Zero-Ringing 1280x960 source for aligned faces + 4xNomos8kDAT ONLY on wide shots!
         tracks, is_wide_flags, dets_per_frame = build_continuous_face_tracks(
@@ -1173,8 +1219,10 @@ class V80MegaCookPipeline:
                 kps_1280 = tr["kps_608"][j] * S608
                 M = _estimate_affine_512(kps_1280)
                 inv_M = cv2.invertAffineTransform(M)
-                # CLEAN ZERO-RINGING Lanczos4 face input (fixes f23395 mouth hook & f22120 glasses glare!)
+                # CLEAN ZERO-RINGING Lanczos4 face input + eyeglasses specular glare guard!
                 anc_512 = cv2.warpAffine(clean_1280[fi], M, (512, 512), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
+                if tr["median_fw_608"] >= 65.0:
+                    anc_512 = _soften_eyeglasses_glare_512(anc_512, self.parser)
                 crops_clean.append(anc_512)
                 affines.append((M, inv_M))
 
@@ -1241,10 +1289,11 @@ class V80MegaCookPipeline:
                 occ_512 = _compute_occlusion_guard(anc_512, fused_512, thresh=30.0, scale=14.0)
                 # Only subtract raw cloth on genuine heavy sleeve occlusion (never on bright cheek highlights!)
                 need_raw_cloth = float(occ_512.min()) < 0.72
+                fpx = 3.5 if fw608 >= 75.0 else 4.5
                 hmask_512 = self.parser.head_mask_512(
-                    fused_512, anchor_512=(anc_512 if need_raw_cloth else None), feather_px=5.0
+                    fused_512, anchor_512=(anc_512 if need_raw_cloth else None), feather_px=fpx
                 )
-                mask_512 = hmask_512 * occ_512 * 0.96
+                mask_512 = hmask_512 * occ_512 * 0.98
                 per_frame_faces[fi].append((fw1280, inv_M, fused_512, mask_512))
 
                 # Record EAR-gated close-up eye coordinates
@@ -1321,6 +1370,7 @@ class V80MegaCookPipeline:
 
             bgr = np.clip(comp, 0.0, 255.0).round().astype(np.uint8)
             bgr = add_ear_gated_natural_eyes(bgr, per_frame_eyes[fi])
+            bgr = _cinema_micro_clarity_1280(bgr)
             bgr = add_subtle_35mm_kodak_grain(bgr, sigma=1.6, seed=1987 + fn)
 
             rgb_e = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
@@ -1539,19 +1589,24 @@ def main():
         )
 
     if args.mode == "showdown":
-        # 3-Way A100 Titan Showdown on the EXACT 3 user-flagged clips (01, 02, 03)!
+        # V8.5 3-Way Ultimate Mega-Cook Showdown on the EXACT 3 clips (01, 02, 03):
+        #   A: FlashVSR-4x (Native 4x 4K supersampled, zero DOVE cartoon/halo!) + HYPIR-512 V8.5 (full 512px, clean-shaven!)
+        #   B: FlashVSR-4x + SVFR-3D (CVPR 2025 25-step 3D Stable Video Diffusion + Glint360k ID-Lock!)
+        #   C: FlashVSR-4x + SVFR-3D + HYPIR-512 MEGA-HYBRID (Triple-Titan 3D SVD temporal + 512px 35mm skin/hair pores!)
         out_root = Path(args.pilot_out)
         out_root.mkdir(parents=True, exist_ok=True)
         presets = [
-            ("A_DOVE5B_HYPIR512", "dove5b", "hypir512"),
-            ("B_DOVE5B_SVFR3D", "dove5b", "svfr"),
-            ("C_FLASHVSR4X_HYPIR512", "flashvsr4x", "hypir512"),
+            ("A_FLASHVSR4X_HYPIR512_V85", "flashvsr4x", "hypir512"),
+            ("B_FLASHVSR4X_SVFR3D_V85", "flashvsr4x", "svfr"),
+            ("C_TRIPLE_TITAN_MEGA_V85", "flashvsr4x", "svfr_hypir"),
         ]
         # Store middle keyframe per clip per preset for instant 4-way visual board!
         boards: dict[str, dict[str, np.ndarray]] = {c[0]: {} for c in SHOWDOWN_CLIPS}
+        shared_body_cache: dict[tuple[int, int], list[np.ndarray]] = {}
         for pname, be, fe_name in presets:
-            print(f"\n================ [V8.0 TITAN SHOWDOWN: {pname}] ================", flush=True)
+            print(f"\n================ [V8.5 TITAN SHOWDOWN: {pname}] ================", flush=True)
             pipe = make_pipe(be, fe_name)
+            pipe.body_cache = shared_body_cache
             pdir = out_root / pname
             run_pilot_v8(pipe, reader, snow_set, pdir, SHOWDOWN_CLIPS, overwrite=args.overwrite_pilot)
             for cname, s, e in SHOWDOWN_CLIPS:
@@ -1567,18 +1622,18 @@ def main():
             gc.collect()
             torch.cuda.empty_cache()
 
-        # Build 4-way 2x2 ultra-HD comparison boards (RAW | A_DOVE5B+HYPIR512 | B_DOVE5B+SVFR3D | C_FLASHVSR4X+HYPIR512)!
+        # Build 4-way 2x2 ultra-HD comparison boards!
         for cname, s, e in SHOWDOWN_CLIPS:
             mid_fn = s + (e - s) // 2
             raw_mid = cv2.resize(reader.read(mid_fn, 1)[0], (1280, 960), interpolation=cv2.INTER_LANCZOS4)
             p0 = _label(raw_mid, f"RAW P15 f{mid_fn}")
-            p1 = _label(boards[cname].get("A_DOVE5B_HYPIR512", raw_mid), f"A: DOVE-5B + HYPIR-512 f{mid_fn}")
-            p2 = _label(boards[cname].get("B_DOVE5B_SVFR3D", raw_mid), f"B: DOVE-5B + SVFR-3D f{mid_fn}")
-            p3 = _label(boards[cname].get("C_FLASHVSR4X_HYPIR512", raw_mid), f"C: FlashVSR-4x + HYPIR-512 f{mid_fn}")
+            p1 = _label(boards[cname].get("A_FLASHVSR4X_HYPIR512_V85", raw_mid), f"A: FlashVSR-4x + HYPIR-512 V8.5 f{mid_fn}")
+            p2 = _label(boards[cname].get("B_FLASHVSR4X_SVFR3D_V85", raw_mid), f"B: FlashVSR-4x + SVFR-3D V8.5 f{mid_fn}")
+            p3 = _label(boards[cname].get("C_TRIPLE_TITAN_MEGA_V85", raw_mid), f"C: TRIPLE-TITAN (FlashVSR-4x+SVFR+HYPIR) f{mid_fn}")
             quad = np.vstack([np.hstack([p0, p1]), np.hstack([p2, p3])])
             quad = cv2.resize(quad, (2048, 1536), interpolation=cv2.INTER_AREA)
             cv2.imencode(".jpg", quad, [cv2.IMWRITE_JPEG_QUALITY, 94])[1].tofile(str(out_root / f"SHOWDOWN_4WAY_{cname}.jpg"))
-        print(f"[V8.0 TITAN SHOWDOWN COMPLETE] -> {out_root}", flush=True)
+        print(f"[V8.5 TITAN SHOWDOWN COMPLETE] -> {out_root}", flush=True)
     elif args.mode == "pilot":
         pipe = make_pipe(args.body_engine, args.face_engine)
         run_pilot_v8(pipe, reader, snow_set, Path(args.pilot_out), _parse_pilots(args.pilots), overwrite=args.overwrite_pilot)
