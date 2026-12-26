@@ -414,6 +414,25 @@ class Dove5BVideoBodyEngine:
 # ==============================================================================
 # 3. STAGE 2B: NATIVE 4X 4K-SUPERSAMPLED FLASHVSR-v1.1 FULL (2432x1824 -> 1280x960)
 # ==============================================================================
+def _activate_src_repo(repo_path: Path) -> None:
+    """Isolate top-level `src` namespace so SVFR (/content/SVFR/src) and FlashVSR_plus (/content/FlashVSR_plus/src) never collide!"""
+    rp = str(repo_path.resolve())
+    # Remove any conflicting `src` modules loaded from a different repository
+    loaded_src = sys.modules.get("src")
+    need_purge = False
+    if loaded_src is not None:
+        paths = list(getattr(loaded_src, "__path__", []) or [])
+        sfile = getattr(loaded_src, "__file__", "") or ""
+        if not any(rp in str(p) for p in paths) and (rp not in str(sfile)):
+            need_purge = True
+    if need_purge:
+        for k in [k for k in list(sys.modules.keys()) if k == "src" or k.startswith("src.")]:
+            sys.modules.pop(k, None)
+    # Move target repo to sys.path[0]
+    sys.path[:] = [p for p in sys.path if p != rp]
+    sys.path.insert(0, rp)
+
+
 class FlashVSRNative4xEngine:
     """
     TRUE Native 4x FlashVSR-v1.1 FULL (Wan2.1 1.3B + Wan2.1 VAE):
@@ -435,8 +454,7 @@ class FlashVSRNative4xEngine:
     def _ensure_loaded(self):
         if self.pipe is not None:
             return
-        if str(self.repo) not in sys.path:
-            sys.path.insert(0, str(self.repo))
+        _activate_src_repo(self.repo)
         from src import FlashVSRFullPipeline, FlashVSRTinyPipeline, ModelManager
         from src.models import wan_video_dit
         from src.models.TCDecoder import build_tcdecoder
@@ -795,8 +813,7 @@ class SVFRVideoFaceEngine:
     def _ensure_loaded(self):
         if self.pipe is not None:
             return
-        if str(self.svfr_repo) not in sys.path:
-            sys.path.insert(0, str(self.svfr_repo))
+        _activate_src_repo(self.svfr_repo)
         from diffusers import AutoencoderKLTemporalDecoder, EulerDiscreteScheduler
         from src.models import model_insightface_360k
         from src.models.id_proj import IDProjConvModel
