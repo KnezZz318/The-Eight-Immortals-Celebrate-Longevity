@@ -114,7 +114,8 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 
 | 我想做什么 | 直接点这里 |
 |---|---|
-| **🚀 最新 V7.0 真·视频电影级 SOTA 方案（Colab A100 修复+上传+运行全流程）** | 👉 [`colab/README_V7_真视频电影级SOTA_修复上传运行方案.md`](colab/README_V7_真视频电影级SOTA_修复上传运行方案.md) 与 [`colab/Baxian_Qingshou_V70_Video_Cinema_SOTA.ipynb`](colab/Baxian_Qingshou_V70_Video_Cinema_SOTA.ipynb) |
+| **🔥 最新 V8.0 MEGA-COOK · A100 终极方案（DOVE-5B + HYPIR-512 + SVFR-3D + FlashVSR-4x）** | 👉 [`colab/README_V8_MEGA_COOK_A100终极方案.md`](colab/README_V8_MEGA_COOK_A100终极方案.md) 与 [`colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb`](colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb) |
+| **历史 V7.0 真·视频 SOTA 方案（已被 V8.0 全面超越）** | [`colab/README_V7_真视频电影级SOTA_修复上传运行方案.md`](colab/README_V7_真视频电影级SOTA_修复上传运行方案.md) |
 | **看历史 V4.2/V4.3 审片对比画廊（12 位先生对照基线）** | 👉 [`Gemini_校勘与画面/画质修复_人话看图区/`](Gemini_校勘与画面/画质修复_人话看图区/) |
 | **直接把画面发给 GPT 审片挑刺** | 👉 [`Gemini_校勘与画面/画质修复_人话看图区/04_给GPT的画面核查Prompt.md`](Gemini_校勘与画面/画质修复_人话看图区/04_给GPT的画面核查Prompt.md) |
 | **看定稿双字体字幕、谱词校勘表与 12:45 音频事件表** | 👉 [`Gemini_校勘与画面/字幕/`](Gemini_校勘与画面/字幕/) 与 [`Gemini_校勘与画面/交接.md`](Gemini_校勘与画面/交接.md) |
