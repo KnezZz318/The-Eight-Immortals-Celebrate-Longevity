@@ -1,4 +1,4 @@
-# 1987《八仙庆寿》V8.0 MEGA-COOK · A100 终极电影级修复、上传与运行总案
+# 1987《八仙庆寿》MEGA COOK · V8.5 运行说明与 V8.0 设计记录
 
 > **核心引擎**：`Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/v80_megacook_a100_titan.py`  
 > **一键 Colab Notebook**：`colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb`  
@@ -23,22 +23,23 @@
 
 ---
 
-## 三、Colab A100 运行方案（防断线 + 5 分钟三巨头打擂）
+## 三、V8.5 在 L4 或 A100 上运行
 
-1. **打开新 Notebook**：
-   `https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb`
-2. **先清旧会话 + 选 A100**：
-   - 点右上角 **「管理会话」→ 终止所有旧会话**（彻底消除“会话过多”和自动降级到 L4 的问题）。
-   - 点菜单 **「代码执行程序 → 更改运行时类型」→ 选 `A100 GPU` + 勾选「高 RAM」**。
-3. **依次运行 Cell 1 → Cell 2 → Cell 3 → Cell 4A**（约 10 分钟）：
-   - **Cell 4A 会在 `01_zone5_1531`、`02_lizhongshan_closeup`、`03_chengxuewen_white` 上自动跑出 3 套终极方案的 2048×1536 四宫格对比图与完整动态 MP4**（存在 `MyDrive/baxian_colab_output_v80/showdown/`）：
-     - **`A`：`DOVE-5B`（50 亿参数视频大模型）+ `HYPIR-512`（对比04/05 同源 35mm 肌理）**
-     - **`B`：`DOVE-5B` + `SVFR-3D`（CVPR 2025 3D 视频人脸扩散）**
-     - **`C`：`FlashVSR-4x`（原生 4× 4K 超采样）+ `HYPIR-512`**
-4. **选定冠军后跑 Cell 4B → Cell 5（全员 14 段试片，含全部 12 位表演者与全景）**：
-   - 注意：Google Drive 网页播放器会把 MP4 压成糊 480p，**看清真实画质请看 Cell 4A / Cell 5 页面内的高清 `*_GRID.jpg` / `SHOWDOWN_4WAY_*.jpg`，或把 `*_V8.mp4` 下载到本地播放器看**！
-5. **防断线小贴士**：
-   - 运行时保持 Colab 标签页在独立窗口打开（不要让浏览器休眠该标签页），且**无需守在电脑前**——所有试片与全片 103 块都会逐段/逐块原子写入 Google Drive，即使中途断线，重连后再运行同一个 Cell 也会自动 `[SKIP]` 已完成部分，**1 秒进度不丢**！
-6. **确认 14 段全员试片 100% 满意后**：
-   - 把 Cell 6 的 `I_APPROVED_THE_PILOT = False` 改成 `True`，跑完全片 `25,701` 帧，再跑 Cell 7 广播级硬验收；
-   - 在 **23:30–06:00 无限流量时段**从 `MyDrive/baxian_colab_output_v80/八仙庆寿 · 无字画面母版_V8_MEGA_COOK.mp4` 下载回本地交接给 Codex 混流！
+[打开最新版 Colab](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb)。保留文件名中的 V80 和原输出目录，兼容已有试片。
+
+如果旧版在 Cell 4A 导入 SVFR 时报错，且原运行时仍在，新建一格运行以下命令，成功后直接重跑原来的 4A。继续 4B 前请换成新版笔记本。
+
+```python
+!git -C /content/baxian pull --ff-only origin main
+```
+
+1. **Cell 1–3** 挂载 Drive，验证 FlashVSR 与 SVFR 往返导入，准备模型。A–D 共用 FlashVSR 4×，默认跳过 DOVE 下载。
+2. **Cell 4A** 对照三段各 60 帧的试片。A 用 HYPIR，B 用 SVFR，C 融合两者。D 在 512 像素人脸上正反各跑 32 步，并按原片约束嘴形、眼睑和轮廓。D 耗时更长。对照图和 MP4 在 `MyDrive/baxian_colab_output_v80/showdown_v85/`。三个共享画面缓存约占 664 MB。
+3. **Cell 4B、5** 将 `CHOICE` 设成选中的组，生成 14 段试片。用 `PLAY_CLIP` 选片播放。重点对照快速开口、闭眼、发缘与遮挡。关键点差值只用于定位，不能单独判定真实表情。
+4. **Cell 6、7** 审片通过后，将 `I_APPROVED_THE_PILOT` 改为 `True`。整片 25,701 帧，每 80 帧一块，共 322 块。合成后检查帧数、规格和五处雪花区。各组试片、分块和母版位于 `MyDrive/baxian_colab_output_v80/runs_v85/<模型组合>/`。
+
+### 断线后续跑
+
+先确认旧任务是否还在运行，避免两个进程同时写同一目录。若运行时已被回收，重跑 Cell 1–3。试片中断时回到 4A 或 4B。母版中断时先在 4B 选择原组，复核完成后继续 6。保持分块长度和源文件不变。已通过检查的试片和分块会跳过，未落盘的部分需重算。
+
+[Colab 运行时说明](https://research.google.com/colaboratory/faq.html)列出了资源和时长限制。计算单元余额不能保证运行时一直在线。

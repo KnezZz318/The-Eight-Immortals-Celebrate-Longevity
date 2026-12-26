@@ -58,12 +58,14 @@ import subprocess as sp
 import sys
 import time
 import types
+from importlib.machinery import ModuleSpec
+from importlib.util import module_from_spec
 from pathlib import Path
+from zipfile import is_zipfile
 
 import cv2
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 torch.backends.cudnn.benchmark = True
@@ -83,6 +85,7 @@ from v44_master_engine import (  # noqa: E402
     read_clean_p15_range_608,
     set_windows_wake_lock,
 )
+from v85_quality import anchor_contours, protect_expression, restore_bidirectional
 from v70_video_cinema_sota import (  # noqa: E402
     DEFAULT_PILOTS,
     FFHQ_DST_512,
@@ -412,22 +415,27 @@ class Dove5BVideoBodyEngine:
 # 3. STAGE 2B: NATIVE 4X 4K-SUPERSAMPLED FLASHVSR-v1.1 FULL (2432x1824 -> 1280x960)
 # ==============================================================================
 def _activate_src_repo(repo_path: Path) -> None:
-    """Isolate top-level `src` namespace so SVFR (/content/SVFR/src) and FlashVSR_plus (/content/FlashVSR_plus/src) never collide!"""
-    rp = str(repo_path.resolve())
-    # Remove any conflicting `src` modules loaded from a different repository
-    loaded_src = sys.modules.get("src")
-    need_purge = False
-    if loaded_src is not None:
-        paths = list(getattr(loaded_src, "__path__", []) or [])
-        sfile = getattr(loaded_src, "__file__", "") or ""
-        if not any(rp in str(p) for p in paths) and (rp not in str(sfile)):
-            need_purge = True
-    if need_purge:
-        for k in [k for k in list(sys.modules.keys()) if k == "src" or k.startswith("src.")]:
-            sys.modules.pop(k, None)
-    # Move target repo to sys.path[0]
-    sys.path[:] = [p for p in sys.path if p != rp]
-    sys.path.insert(0, rp)
+    """Select the active engine's src package, including imports deferred to inference."""
+    repo = repo_path.resolve()
+    src_dir = repo / "src"
+    if not src_dir.is_dir():
+        raise ImportError(f"Missing model source directory: {src_dir}")
+    root = str(repo)
+    if not sys.path or sys.path[0] != root:
+        sys.path[:] = [root] + [p for p in sys.path if p != root]
+    if list(getattr(sys.modules.get("src"), "__path__", ())) == [str(src_dir)]:
+        return
+    for name in tuple(sys.modules):
+        if name == "src" or name.startswith("src."):
+            del sys.modules[name]
+
+    # SVFR has no src/__init__.py. A regular package (FlashVSR) anywhere on
+    # sys.path wins over a namespace package, even with SVFR first. Pin the
+    # namespace to this directory, but let FlashVSR run its own __init__.py.
+    if not (src_dir / "__init__.py").is_file():
+        spec = ModuleSpec("src", loader=None, is_package=True)
+        spec.submodule_search_locations = [str(src_dir)]
+        sys.modules["src"] = module_from_spec(spec)
 
 
 class FlashVSRNative4xEngine:
@@ -515,7 +523,8 @@ class FlashVSRNative4xEngine:
         else:
             xs, ys, ov_x, ov_y = [(0, 1024), (768, 1792), (1536, 2560)], [(0, 1024), (896, 1920)], 256, 128
         canvas = np.zeros((N, 1920, 2560, 3), dtype=np.float32)
-        wsum = np.zeros((N, 1920, 2560, 1), dtype=np.float32)
+        # The tile weights are identical in every frame.
+        wsum = np.zeros((1920, 2560, 1), dtype=np.float32)
 
         # Build padded RGB sequence on CPU as uint8 (low RAM!)
         seq_u8 = []
@@ -527,12 +536,11 @@ class FlashVSRNative4xEngine:
         for y0, y1 in ys:
             for x0, x1 in xs:
                 th, tw = y1 - y0, x1 - x0
-                tile_list = [
-                    torch.from_numpy(seq_u8[i][y0:y1, x0:x1].astype(np.float32) / 127.5 - 1.0).permute(2, 0, 1).to(torch.bfloat16)
-                    for i in range(F_tot)
-                ]
-                lq_t = torch.stack(tile_list, dim=1).unsqueeze(0).cuda()
-                del tile_list
+                # Upload compact pixels once per tile and normalize in CUDA.
+                pixels = np.stack([im[y0:y1, x0:x1] for im in seq_u8])
+                tile = torch.from_numpy(pixels).cuda().permute(3, 0, 1, 2)
+                lq_t = tile.float().div_(127.5).sub_(1).to(torch.bfloat16).contiguous().unsqueeze(0)
+                del pixels, tile
                 out_t = self.pipe(
                     prompt="", negative_prompt="", cfg_scale=1.0, num_inference_steps=1, seed=0,
                     tiled=True, tile_size=self.vae_tile, tile_stride=self.vae_stride,
@@ -543,7 +551,6 @@ class FlashVSRNative4xEngine:
                 )
                 tile_np = ((out_t[:, :N].float().permute(1, 2, 3, 0).cpu() + 1.0) * 0.5).clamp(0, 1).numpy()
                 del lq_t, out_t
-                torch.cuda.empty_cache()
 
                 wy = np.ones(th, dtype=np.float32)
                 wx = np.ones(tw, dtype=np.float32)
@@ -555,14 +562,16 @@ class FlashVSRNative4xEngine:
                     wx[:ov_x] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, ov_x, dtype=np.float32))
                 if x1 < 2560:
                     wx[-ov_x:] = 0.5 - 0.5 * np.cos(np.linspace(np.pi, 0, ov_x, dtype=np.float32))
-                m = (wy[:, None] * wx[None, :])[None, ..., None]
-                canvas[:, y0:y1, x0:x1, :] += tile_np * m
-                wsum[:, y0:y1, x0:x1, :] += m
+                m = (wy[:, None] * wx[None, :])[..., None]
+                tile_np *= m
+                canvas[:, y0:y1, x0:x1, :] += tile_np
+                wsum[y0:y1, x0:x1, :] += m
+                del tile_np
 
         del seq_u8
         outs = []
         for i in range(N):
-            full4 = (canvas[i, 48:1872, 64:2496, :] / np.maximum(wsum[i, 48:1872, 64:2496, :], 1e-5)) * 255.0
+            full4 = (canvas[i, 48:1872, 64:2496, :] / np.maximum(wsum[48:1872, 64:2496, :], 1e-5)) * 255.0
             bgr4 = cv2.cvtColor(full4.astype(np.float32), cv2.COLOR_RGB2BGR)
             bgr_1280 = cv2.resize(bgr4, (1280, 960), interpolation=cv2.INTER_AREA)
             ref_up = cv2.resize(frames_608[i], (1280, 960), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
@@ -604,7 +613,8 @@ class Hypir512TemporalEngine:
         self.base_sd2 = base_sd2
         self.hypir_weight = hypir_weight
         self.vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
-        self.face_bs = 8 if self.vram_gb >= 36.0 else (4 if self.vram_gb >= 20.0 else 2)
+        self.face_bs = 16 if self.vram_gb >= 36.0 else (8 if self.vram_gb >= 20.0 else 2)
+        self.full_resolution = False
         self.hypir = None
         self.face_txt = None
         self.body_txt = None
@@ -692,13 +702,24 @@ class Hypir512TemporalEngine:
                           ref_512: np.ndarray | None = None) -> list[np.ndarray]:
         self._ensure_loaded()
         self.to("cuda")
+        while True:
+            try:
+                return self._restore_hypir(track_bgr_512, median_fw_608)
+            except torch.cuda.OutOfMemoryError:
+                if self.face_bs <= 1:
+                    raise
+                self.face_bs //= 2
+                print(f"[HYPIR] Retrying track at batch={self.face_bs}", flush=True)
+            torch.cuda.empty_cache()
+
+    def _restore_hypir(self, track_bgr_512, median_fw_608):
         T = len(track_bgr_512)
         if T == 0:
             return []
         # Full-detail V8.5 resolution (2.5x MORE 35mm skin pores & silver hair strands than 320x320!):
         #   - Close-ups (>=75px@608): FULL 512x512 (eyeglasses glare protected separately via ParseNet class 3!)
         #   - Medium shots (26..74px@608): 448x448 (exact multiple of 64, ultra-crisp medium faces!)
-        proc_sz = 512 if median_fw_608 >= 75.0 else 448
+        proc_sz = 512 if self.full_resolution or median_fw_608 >= 75.0 else 448
         work_bgr = [im if proc_sz == 512 else cv2.resize(im, (proc_sz, proc_sz), interpolation=cv2.INTER_AREA) for im in track_bgr_512]
         # Crisp 35mm film skin/hair restoration (172..180)
         ct = int(np.clip(180.0 - 6.0 * ((median_fw_608 - 28.0) / 80.0), 172.0, 180.0))
@@ -707,12 +728,11 @@ class Hypir512TemporalEngine:
         sf = self.hypir.vae.config.scaling_factor
 
         z_outs = []
-        refs = []
+        # Retain the original pixels as uint8 for color matching. No GPU->CPU->GPU round trip.
+        refs = torch.from_numpy(np.stack(work_bgr)).cuda().flip(-1).permute(0, 3, 1, 2)
         for s in range(0, T, self.face_bs):
-            sub = work_bgr[s:s + self.face_bs]
-            B = len(sub)
-            rgbs = [cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0 for im in sub]
-            ref_b = torch.stack([torch.from_numpy(r).permute(2, 0, 1) for r in rgbs], dim=0).cuda().float()
+            ref_b = refs[s:s + self.face_bs].float().div_(255)
+            B = len(ref_b)
             lq_b = (ref_b * 2.0 - 1.0).to(dtype=dt, memory_format=torch.channels_last)
             z_in = self.hypir.vae.encode(lq_b).latent_dist.mode() * sf
             eps = self.hypir.G(
@@ -721,7 +741,6 @@ class Hypir512TemporalEngine:
             ).sample
             z0 = (z_in.float() - torch.sqrt(1.0 - ab) * eps.float()) / torch.sqrt(ab)
             z_outs.append((z0 / sf).to(dtype=dt))
-            refs.append(ref_b.cpu())
             del lq_b, z_in, eps, z0, ref_b
 
         z_all = torch.cat(z_outs, dim=0)
@@ -730,10 +749,9 @@ class Hypir512TemporalEngine:
         del z_all, z_outs
 
         outs = []
-        ref_cat = torch.cat(refs, dim=0)
         for s in range(0, T, self.face_bs):
             zb = z_smooth[s:s + self.face_bs]
-            rb = ref_cat[s:s + self.face_bs].cuda()
+            rb = refs[s:s + self.face_bs].float().div_(255)
             xb = ((self.hypir.vae.decode(zb).sample.float() + 1.0) * 0.5).clamp(0.0, 1.0)
             xb = self.wavelet_reconstruction(xb, rb).clamp(0.0, 1.0)
             if proc_sz != 512:
@@ -742,8 +760,6 @@ class Hypir512TemporalEngine:
             for i in range(arr.shape[0]):
                 outs.append(cv2.cvtColor(arr[i], cv2.COLOR_RGB2BGR))
             del zb, rb, xb
-        del z_smooth, refs, ref_cat
-        torch.cuda.empty_cache()
         return outs
 
     @torch.no_grad()
@@ -793,6 +809,19 @@ class Hypir512TemporalEngine:
 # ==============================================================================
 # 5. STAGE 3B: SVFR (CVPR 2025 3D STABLE VIDEO DIFFUSION FACE RESTORATION + ID LOCK)
 # ==============================================================================
+class _FrameBatchEncoder(torch.nn.Module):
+    """Cap SVFR's hard-coded 20-image FP32 VAE batches. Only the decoder is temporal."""
+    def __init__(self, encoder, batch):
+        super().__init__()
+        self.encoder = encoder
+        self.batch = batch
+
+    def forward(self, x):
+        if len(x) <= self.batch:
+            return self.encoder(x)
+        return torch.cat([self.encoder(chunk) for chunk in x.split(self.batch)])
+
+
 class SVFRVideoFaceEngine:
     """
     CVPR 2025 SVFR (wangzhiyaoo/SVFR — Stable Video Diffusion 1.5B + InsightFace Glint360k ID-Lock):
@@ -812,11 +841,13 @@ class SVFRVideoFaceEngine:
         self.id_linear = None
         self.net_arcface = None
         self.dtype = torch.float16
+        self.window = 16
 
     def _ensure_loaded(self):
         if self.pipe is not None:
             return
         _activate_src_repo(self.svfr_repo)
+        from accelerate import init_empty_weights
         from diffusers import AutoencoderKLTemporalDecoder, EulerDiscreteScheduler
         from src.models import model_insightface_360k
         from src.models.id_proj import IDProjConvModel
@@ -830,35 +861,28 @@ class SVFRVideoFaceEngine:
             str(self.svd_dir), subfolder="vae", torch_dtype=self.dtype,
             **({"variant": "fp16"} if vae_fp16 else {}),
         )
+        gb = torch.cuda.get_device_properties(0).total_memory / 1e9
+        vae.encoder = _FrameBatchEncoder(vae.encoder, 20 if gb >= 36 else (8 if gb >= 20 else 4))
         sched = EulerDiscreteScheduler.from_pretrained(str(self.svd_dir), subfolder="scheduler")
-        # Build UNet from config + expand conv_in 8->12 channels for LQ+Ref conditioning
+        # SVFR's checkpoint already contains the 12-channel LQ+reference conv.
+        # Avoid holding a second, randomly initialized FP32 UNet in Colab RAM.
         unet_cfg = json.loads((self.svd_dir / "unet" / "config.json").read_text(encoding="utf-8"))
-        unet = UNet3DConditionSVDModel.from_config(unet_cfg)
-
-        class InflatedConv3d(nn.Conv2d):
-            def forward(self, x):
-                return super().forward(x)
-
-        old_w = unet.conv_in.weight
-        new_c = InflatedConv3d(12, old_w.shape[0], kernel_size=unet.conv_in.kernel_size,
-                               stride=unet.conv_in.stride, padding=unet.conv_in.padding,
-                               bias=(unet.conv_in.bias is not None))
-        new_c.weight = nn.Parameter(torch.cat([old_w, torch.zeros((320, 4, 3, 3))], dim=1))
-        if unet.conv_in.bias is not None:
-            new_c.bias = unet.conv_in.bias
-        unet.conv_in = new_c
-        unet.config["in_channels"] = 12
-        unet.config.in_channels = 12
-
-        unet_sd = _torch_load_compat(self.svfr_weights_dir / "unet.pth", map_location="cpu")
-        unet.load_state_dict(unet_sd, strict=True)
+        unet_cfg["in_channels"] = 12
+        with init_empty_weights():
+            unet = UNet3DConditionSVDModel.from_config(unet_cfg)
+        ckpt = self.svfr_weights_dir / "unet.pth"
+        unet_sd = torch.load(ckpt, map_location="cpu", weights_only=True, mmap=is_zipfile(ckpt))
+        unet.load_state_dict(unet_sd, strict=True, assign=True)
         del unet_sd
+        unet.eval().to(self.dtype)
 
         self.id_linear = IDProjConvModel(in_channels=512, out_channels=1024).eval()
         self.id_linear.load_state_dict(_torch_load_compat(self.svfr_weights_dir / "id_linear.pth", map_location="cpu"), strict=True)
-        self.net_arcface = model_insightface_360k.getarcface(str(self.svfr_weights_dir / "insightface_glint360k.pth")).eval()
+        arc_ckpt = self.svfr_weights_dir / "insightface_glint360k.pth"
+        if not arc_ckpt.is_file():  # upstream silently returns random weights if absent
+            raise FileNotFoundError(arc_ckpt)
+        self.net_arcface = model_insightface_360k.getarcface(str(arc_ckpt)).eval()
 
-        unet.to(self.dtype)
         vae.to(self.dtype)
         self.id_linear.to(self.dtype)
         self.net_arcface.requires_grad_(False).to(self.dtype)
@@ -882,6 +906,21 @@ class SVFRVideoFaceEngine:
         _activate_src_repo(self.svfr_repo)
         self._ensure_loaded()
         self.to("cuda")
+        while True:
+            try:
+                return self._restore_svfr(track_bgr_512, ref_512)
+            except torch.cuda.OutOfMemoryError:
+                if self.window <= 4:
+                    raise
+                self.window //= 2
+                self.pipe.vae.encoder.batch = max(1, self.pipe.vae.encoder.batch // 2)
+                print(f"[SVFR] Retrying track at window={self.window}, "
+                      f"encode batch={self.pipe.vae.encoder.batch}", flush=True)
+            # An interrupted upstream encode can leave the VAE upcast to FP32.
+            torch.cuda.empty_cache()
+            self.pipe.vae.to(self.dtype)
+
+    def _restore_svfr(self, track_bgr_512, ref_512):
         T = len(track_bgr_512)
         if T == 0:
             return []
@@ -891,11 +930,9 @@ class SVFRVideoFaceEngine:
         work = list(track_bgr_512) + [track_bgr_512[-1]] * pad_tail
         Tw = len(work)
 
-        lq_list = [
-            torch.from_numpy(cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 127.5 - 1.0).permute(2, 0, 1)
-            for im in work
-        ]
-        lq_t = torch.stack(lq_list, dim=0).to("cuda", dtype=self.dtype)  # (Tw, 3, 512, 512)
+        pixels = torch.from_numpy(np.stack(work)).cuda().flip(-1).permute(0, 3, 1, 2)
+        lq_t = pixels.float().div_(127.5).sub_(1).to(self.dtype).contiguous()
+        del pixels
         task_prompt = torch.tensor([1, 0, 0], device="cuda", dtype=self.dtype)  # BFR task_id=0
 
         # Reference frame & ArcFace ID conditioning (use provided sharp 1987 ref_512 OR sharpest frame in track!)
@@ -911,9 +948,9 @@ class SVFRVideoFaceEngine:
         ref_256 = F.interpolate(ref_t.unsqueeze(0), size=(256, 256), mode="bilinear", align_corners=False)
         ref_112 = F.interpolate(ref_256[:, :, 0:224, 16:240], size=(112, 112), mode="bilinear", align_corners=False)
         _, id_feat = self.net_arcface(ref_112)
-        id_emb = self.id_linear(id_feat).unsqueeze(1).repeat(1, Tw, 1, 1).to("cuda", dtype=self.dtype)
+        id_emb = self.id_linear(id_feat).unsqueeze(1).expand(-1, Tw, -1, -1)
 
-        fpb = min(16, Tw)
+        fpb = min(self.window, Tw)
         ov = min(3, max(0, fpb - 2))
         gen = torch.Generator(device="cuda").manual_seed(42)
         out_vid = self.pipe(
@@ -926,9 +963,10 @@ class SVFRVideoFaceEngine:
             generator=gen,
         ).frames  # (1, 3, Tw, 512, 512) in [-1, 1]
 
-        vid_np = ((out_vid[0, :, :T].float().permute(1, 2, 3, 0).cpu() * 0.5 + 0.5).clamp(0, 1).numpy() * 255.0)
+        if not torch.isfinite(out_vid).all():
+            raise FloatingPointError("SVFR returned NaN/Inf. Stopping before saving invalid face frames.")
+        vid_np = out_vid[0, :, :T].permute(1, 2, 3, 0).cpu().float().add_(1).mul_(127.5).clamp_(0, 255).numpy()
         del lq_t, ref_t, id_emb, out_vid
-        torch.cuda.empty_cache()
 
         outs = []
         for i in range(T):
@@ -1128,16 +1166,23 @@ class V80MegaCookPipeline:
         )
         self.hypir = (
             Hypir512TemporalEngine(hypir_repo, base_sd2, hypir_weight)
-            if ((body_engine == "hypir" or face_engine in ("hypir512", "svfr_hypir")) and hypir_repo and hypir_weight)
+            if ((body_engine == "hypir" or face_engine in ("hypir512", "svfr_hypir", "svfr_bidir")) and hypir_repo and hypir_weight)
             else None
         )
         self.svfr = (
-            SVFRVideoFaceEngine(svfr_repo, svd_dir, svfr_weights_dir, num_steps=svfr_steps)
-            if (face_engine in ("svfr", "svfr_hypir") and svfr_repo and svd_dir and svfr_weights_dir)
+            SVFRVideoFaceEngine(svfr_repo, svd_dir, svfr_weights_dir,
+                                num_steps=max(32, svfr_steps) if face_engine == "svfr_bidir" else svfr_steps)
+            if (face_engine in ("svfr", "svfr_hypir", "svfr_bidir") and svfr_repo and svd_dir and svfr_weights_dir)
             else None
         )
+        self.bidir = face_engine == "svfr_bidir"
+        if self.bidir and (self.svfr is None or self.hypir is None):
+            raise ValueError("D requires both SVFR and HYPIR model paths")
+        if self.bidir:
+            self.hypir.full_resolution = True
         self.id_rows: list[tuple] = []
         self.body_cache: dict[tuple[int, int], list[np.ndarray]] | None = None
+        self.showdown_store: Path | None = None
         print(
             f"[V8.0 MEGA-COOK READY] Body={body_engine} | Face={face_engine} | Parser={self.parser.kind} | "
             f"ArcFace={'ON' if self.has_rec else 'OFF'} | Lmk68={'ON' if self.has_lmk68 else 'OFF'} | "
@@ -1172,15 +1217,29 @@ class V80MegaCookPipeline:
         # Stage 2: Full-Frame 3D Video Diffusion Body (with optional showdown memory+disk cache!)
         ts1 = time.time()
         cache_key = (start_f, end_f)
-        disk_cache_p = Path("/content/stage") / f"body_{self.body_engine_name}_{start_f}_{end_f}.npy" if (self.body_cache is not None and Path("/content/stage").is_dir()) else None
-        if self.body_cache is not None and cache_key in self.body_cache:
-            body_1280 = [im.copy() for im in self.body_cache[cache_key]]
-            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4: Reused RAM-cached {self.body_engine_name} body (0.0s!)", flush=True)
-        elif disk_cache_p is not None and disk_cache_p.exists():
-            arr_c = np.load(str(disk_cache_p))
-            body_1280 = [arr_c[i].copy() for i in range(len(arr_c))]
-            self.body_cache[cache_key] = [im.copy() for im in body_1280]
-            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4: Reused SSD-cached {self.body_engine_name} body (0.3s!)", flush=True)
+        body_1280 = None
+        durable = None
+        from_drive = False
+        if self.body_cache is not None:
+            body_1280 = self.body_cache.get(cache_key)
+            if body_1280 is None and self.showdown_store is not None:
+                filename = f"body_{self.body_engine_name}_{start_f}_{end_f}.npy"
+                durable = self.showdown_store / filename
+                for candidate in (Path("/content/stage") / filename, durable):
+                    if not candidate.is_file():
+                        continue
+                    try:
+                        arr = np.load(candidate, allow_pickle=False)
+                        if arr.shape != (N, 960, 1280, 3) or arr.dtype != np.uint8:
+                            raise ValueError("wrong shape or dtype")
+                        body_1280 = list(arr)
+                        from_drive = candidate == durable
+                        del arr
+                        break
+                    except (ValueError, EOFError, OSError) as exc:
+                        print(f"[Cache] Ignoring unreadable {candidate}: {exc}", flush=True)
+        if body_1280 is not None:
+            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4: Reused {self.body_engine_name} ({time.time()-ts1:.1f}s)", flush=True)
         else:
             print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4: Full-frame 3D Video Body ({self.body_engine_name})...", flush=True)
             if self.body_engine_name == "dove5b" and self.dove is not None:
@@ -1191,11 +1250,14 @@ class V80MegaCookPipeline:
                 body_1280 = self.hypir.process_body_sequence(pre_all, lead_warmup=lead)
             else:
                 body_1280 = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4) for im in pre_pay]
-            if self.body_cache is not None:
-                self.body_cache[cache_key] = [im.copy() for im in body_1280]
-                if disk_cache_p is not None:
-                    np.save(str(disk_cache_p), np.stack(body_1280, axis=0))
             print(f"  [V8 Chunk {start_f}..{end_f}] Stage 2/4 Body done in {time.time() - ts1:.1f}s", flush=True)
+        if self.body_cache is not None and cache_key not in self.body_cache:
+            self.body_cache[cache_key] = body_1280  # compositor casts to float, never writes to these pixels
+            if durable is not None and not from_drive:
+                durable.parent.mkdir(parents=True, exist_ok=True)
+                tmp = durable.with_suffix(".partial.npy")
+                np.save(tmp, np.stack(body_1280), allow_pickle=False)
+                tmp.replace(durable)
 
         # Stage 3a: Clean Zero-Ringing 1280x960 source for aligned faces + 4xNomos8kDAT ONLY on wide shots!
         tracks, is_wide_flags, dets_per_frame = build_continuous_face_tracks(
@@ -1224,6 +1286,7 @@ class V80MegaCookPipeline:
         for tr in tracks:
             t0, t1 = tr["start"], tr["end"]
             L = t1 - t0 + 1
+            print(f"    Track {tr['id']} | f{start_f + t0}..{start_f + t1} | {L} frames", flush=True)
             crops_clean, affines = [], []
             for j in range(L):
                 fi = t0 + j
@@ -1237,7 +1300,9 @@ class V80MegaCookPipeline:
                 crops_clean.append(anc_512)
                 affines.append((M, inv_M))
 
-            if self.face_engine_name == "svfr" and self.svfr is not None:
+            if self.bidir:
+                restored_seq = restore_bidirectional(crops_clean, tr["median_fw_608"], self.hypir, self.svfr)
+            elif self.face_engine_name == "svfr" and self.svfr is not None:
                 restored_seq = self.svfr.restore_track_512(crops_clean, tr["median_fw_608"])
             elif self.face_engine_name == "svfr_hypir" and self.svfr is not None and self.hypir is not None:
                 # Pass 1: HYPIR-512 generates ultra-faithful 1987 sharpest reference frame!
@@ -1268,6 +1333,7 @@ class V80MegaCookPipeline:
 
                 mar_d, ear_d = 0.0, 0.0
                 ear_l, ear_r = 0.28, 0.28
+                p_a = None
                 if self.has_lmk68:
                     try:
                         p_a = self.fe.get_landmarks_68_on_512(anc_512)
@@ -1277,6 +1343,8 @@ class V80MegaCookPipeline:
                     except Exception:
                         pass
 
+                if self.bidir and p_a is not None:
+                    rest_512 = protect_expression(rest_512, anc_512, p_a, mar_d, ear_d)
                 fused_512, blur_corr = v8_structure_safe_face_fuse(rest_512, anc_512, fw608, mar_d, ear_d, is_sp)
 
                 # Sharp-vs-Sharp 1987 12-Performer Bank ArcFace audit (NEVER erases crisp medium faces!)
@@ -1305,6 +1373,9 @@ class V80MegaCookPipeline:
                     fused_512, anchor_512=(anc_512 if need_raw_cloth else None), feather_px=fpx
                 )
                 mask_512 = hmask_512 * occ_512 * 0.98
+                if self.bidir:
+                    # Keep the paste boundary inside the silhouette, away from curtain pixels.
+                    mask_512 = cv2.GaussianBlur(cv2.erode(mask_512, np.ones((9, 9), np.uint8)), (0, 0), 3.0)
                 per_frame_faces[fi].append((fw1280, inv_M, fused_512, mask_512))
 
                 # Record EAR-gated close-up eye coordinates
@@ -1330,7 +1401,8 @@ class V80MegaCookPipeline:
         outs, raws_1280 = [], []
         for fi in range(N):
             fn = start_f + fi
-            comp = body_1280[fi].astype(np.float32)
+            comp = (anchor_contours(body_1280[fi], clean_1280[fi]) if self.bidir
+                    else body_1280[fi].astype(np.float32))
             dat_im = dat_1280[fi].astype(np.float32)
             dets = dets_per_frame[fi]
             is_wide = is_wide_flags[fi]
@@ -1374,15 +1446,20 @@ class V80MegaCookPipeline:
                     for fg_i in range(idx + 1, len(items)):
                         if items[fg_i][0] > fw1280 * 1.15:
                             mf *= (1.0 - np.clip(wmasks[fg_i] * 1.6, 0.0, 1.0))
-                    comp = laplacian_seamless_blend_adaptive(comp, wface, mf, fw1280)
+                    if self.bidir:
+                        # Use one continuous alpha at the boundary to avoid a second hairline.
+                        comp += (wface - comp) * mf[..., None]
+                    else:
+                        comp = laplacian_seamless_blend_adaptive(comp, wface, mf, fw1280)
                     ys_m, xs_m = np.where(mf > 0.2)
                     if len(xs_m) > 20:
                         _despill_curtain_halo_collar(comp, mf, fw1280, (int(xs_m.min()), int(ys_m.min()), int(xs_m.max()), int(ys_m.max())))
 
             bgr = np.clip(comp, 0.0, 255.0).round().astype(np.uint8)
-            bgr = add_ear_gated_natural_eyes(bgr, per_frame_eyes[fi])
-            bgr = _cinema_micro_clarity_1280(bgr)
-            bgr = add_subtle_35mm_kodak_grain(bgr, sigma=1.6, seed=1987 + fn)
+            if not self.bidir:
+                bgr = add_ear_gated_natural_eyes(bgr, per_frame_eyes[fi])
+                bgr = _cinema_micro_clarity_1280(bgr)
+            bgr = add_subtle_35mm_kodak_grain(bgr, sigma=0.8 if self.bidir else 1.6, seed=1987 + fn)
 
             rgb_e = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
             t_lut = torch.from_numpy(rgb_e).float().cuda() / 255.0
@@ -1402,14 +1479,17 @@ class V80MegaCookPipeline:
 # 8. SHOWDOWN, 14-CLIP FULL-CAST PILOT & RESUMABLE 25,701-FRAME FULL MASTER
 # ==============================================================================
 def _write_id_csv_v8(path: Path, rows: list[tuple], tag: str):
-    new = not path.exists()
-    with path.open("a", newline="", encoding="utf-8") as h:
+    tmp = path.with_suffix(".partial.csv")
+    with tmp.open("w", newline="", encoding="utf-8") as h:
         wr = csv.writer(h)
-        if new:
-            wr.writerow(["tag", "frame", "track_id", "fw_608", "arcface_cos_raw", "best_1987_ref",
-                         "arcface_cos_1987", "mar_diff", "ear_diff", "blur_struct_corr"])
+        wr.writerow(["tag", "frame", "track_id", "fw_608", "arcface_cos_raw", "best_1987_ref",
+                     "arcface_cos_1987", "mar_diff", "ear_diff", "blur_struct_corr"])
+        if path.exists():
+            with path.open(newline="", encoding="utf-8-sig") as old:
+                wr.writerows(r for r in csv.reader(old) if r and r[0] not in ("tag", tag))
         for r in rows:
             wr.writerow([tag, *r])
+    tmp.replace(path)
 
 
 def run_pilot_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set[int],
@@ -1417,22 +1497,26 @@ def run_pilot_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: se
     out_dir.mkdir(parents=True, exist_ok=True)
     sum_p = out_dir / "pilot_summary_v8.json"
     summary = json.loads(sum_p.read_text(encoding="utf-8")) if (sum_p.exists() and not overwrite) else {}
-    tag_lbl = f"V8.0 ({pipe.body_engine_name}+{pipe.face_engine_name})"
+    engine = f"{pipe.body_engine_name}+{pipe.face_engine_name}"
+    tag_lbl = f"V8.5 ({engine})"
 
     for name, s, e in pilots:
         v8_mp4 = out_dir / f"{name}_V8.mp4"
         sbs_mp4 = out_dir / f"{name}_RAW_vs_V8.mp4"
         grid_jpg = out_dir / f"{name}_GRID.jpg"
         expect_n = e - s + 1
-        if (not overwrite) and _count_frames(v8_mp4) == expect_n and grid_jpg.exists():
+        if (not overwrite and summary.get(name, {}).get("engine") == engine
+                and _count_frames(v8_mp4) == expect_n and _count_frames(sbs_mp4) == expect_n
+                and grid_jpg.exists() and grid_jpg.stat().st_size > 0 and (out_dir / "identity_log_v8.csv").exists()):
             print(f"[SKIP PILOT] {name} already complete ({expect_n}f)", flush=True)
             continue
         t0 = time.time()
         pipe.id_rows = []
         outs, raws = pipe.process_chunk(reader, snow_set, s, e, return_raw=True)
         n = len(outs)
-        enc_v8 = _ffmpeg_writer(v8_mp4, 1280, 960, crf=13)
-        enc_sbs = _ffmpeg_writer(sbs_mp4, 2560, 960, crf=16, out_scale="1920:720")
+        tmp_v8, tmp_sbs = (p.with_suffix(".partial.mp4") for p in (v8_mp4, sbs_mp4))
+        enc_v8 = _ffmpeg_writer(tmp_v8, 1280, 960, crf=13)
+        enc_sbs = _ffmpeg_writer(tmp_sbs, 2560, 960, crf=16, out_scale="1920:720")
         pick = set(int(round(s + k * (n - 1) / 3.0)) for k in range(4))
         grid_rows = []
         for idx, (o, r) in enumerate(zip(outs, raws)):
@@ -1442,9 +1526,13 @@ def run_pilot_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: se
             enc_sbs.stdin.write(sbs.tobytes())
             if fn in pick:
                 grid_rows.append(cv2.resize(sbs, (1920, 720), interpolation=cv2.INTER_AREA))
-        for enc in (enc_v8, enc_sbs):
-            enc.stdin.close()
-            enc.wait()
+        enc_v8.stdin.close()
+        enc_sbs.stdin.close()
+        codes = (enc_v8.wait(), enc_sbs.wait())
+        if any(codes) or _count_frames(tmp_v8) != expect_n or _count_frames(tmp_sbs) != expect_n:
+            raise RuntimeError(f"Pilot {name} failed validation, ffmpeg={codes}")
+        tmp_v8.replace(v8_mp4)
+        tmp_sbs.replace(sbs_mp4)
         if grid_rows:
             cv2.imencode(".jpg", np.vstack(grid_rows), [cv2.IMWRITE_JPEG_QUALITY, 94])[1].tofile(str(grid_jpg))
         _write_id_csv_v8(out_dir / "identity_log_v8.csv", pipe.id_rows, name)
@@ -1459,7 +1547,9 @@ def run_pilot_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: se
             "arcface_1987_median": round(float(np.median(c_1987)), 4) if c_1987 else None,
             "est_full_25701f_hours": round(((time.time() - t0) / max(n, 1)) * TOTAL_FRAMES / 3600.0, 2),
         }
-        sum_p.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp_summary = sum_p.with_suffix(".partial.json")
+        tmp_summary.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp_summary.replace(sum_p)
         print(f"[V8.0 PILOT] {name}: {summary[name]}", flush=True)
     print(f"[V8.0 PILOT COMPLETE] -> {out_dir}", flush=True)
 
@@ -1481,10 +1571,12 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
             c1 = min(TOTAL_FRAMES - 1, c0 + chunk_size - 1)
             clen = c1 - c0 + 1
             final = chunks_dir / f"chunk_{ci:03d}.mp4"
-            if _count_frames(final) == clen:
+            id_csv = chunks_dir / "id_logs" / f"chunk_{ci:03d}.csv"
+            if id_csv.exists() and _count_frames(final) == clen:
                 print(f"[SKIP] chunk {ci:03d}/{n_chunks} ({c0}..{c1}) already valid", flush=True)
                 continue
             t0 = time.time()
+            torch.cuda.reset_peak_memory_stats()
             pipe.id_rows = []
             outs, _ = pipe.process_chunk(reader, snow_set, c0, c1, return_raw=False)
             tmp = stage_dir / f"chunk_{ci:03d}.tmp.mp4"
@@ -1501,7 +1593,8 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
                 tmp.unlink(missing_ok=True)
             else:
                 tmp.replace(final)
-            _write_id_csv_v8(chunks_dir / "id_logs" / f"chunk_{ci:03d}.csv", pipe.id_rows, f"chunk{ci:03d}")
+            _write_id_csv_v8(id_csv, pipe.id_rows, f"chunk{ci:03d}")
+            del outs
             spf = (time.time() - t0) / clen
             rem = max(0, min(TOTAL_FRAMES, hi * chunk_size) - (c1 + 1))
             print(
@@ -1510,7 +1603,9 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
                 flush=True,
             )
 
-        if all(_count_frames(chunks_dir / f"chunk_{i:03d}.mp4") == min(chunk_size, TOTAL_FRAMES - i * chunk_size) for i in range(n_chunks)):
+        if all((chunks_dir / "id_logs" / f"chunk_{i:03d}.csv").exists()
+               and _count_frames(chunks_dir / f"chunk_{i:03d}.mp4") == min(chunk_size, TOTAL_FRAMES - i * chunk_size)
+               for i in range(n_chunks)):
             lst = stage_dir / "chunks.txt"
             lst.write_text("\n".join(f"file '{(chunks_dir / f'chunk_{i:03d}.mp4').as_posix()}'" for i in range(n_chunks)), encoding="utf-8")
             loc = stage_dir / "master_v8.tmp.mp4"
@@ -1536,7 +1631,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["showdown", "pilot", "full"], default="pilot")
     ap.add_argument("--body-engine", choices=["dove5b", "flashvsr4x", "hypir"], default="dove5b")
-    ap.add_argument("--face-engine", choices=["hypir512", "svfr", "svfr_hypir"], default="hypir512")
+    ap.add_argument("--face-engine", choices=["hypir512", "svfr", "svfr_hypir", "svfr_bidir"], default="hypir512")
     ap.add_argument("--p15", required=True)
     ap.add_argument("--patch-dir", required=True)
     ap.add_argument("--magenta-csv", required=True)
@@ -1600,16 +1695,14 @@ def main():
         )
 
     if args.mode == "showdown":
-        # V8.5 3-Way Ultimate Mega-Cook Showdown on the EXACT 3 clips (01, 02, 03):
-        #   A: FlashVSR-4x (Native 4x 4K supersampled, zero DOVE cartoon/halo!) + HYPIR-512 V8.5 (full 512px, clean-shaven!)
-        #   B: FlashVSR-4x + SVFR-3D (CVPR 2025 25-step 3D Stable Video Diffusion + Glint360k ID-Lock!)
-        #   C: FlashVSR-4x + SVFR-3D + HYPIR-512 MEGA-HYBRID (Triple-Titan 3D SVD temporal + 512px 35mm skin/hair pores!)
+        # Keep the original A/B/C outputs and compare D on the same three clips.
         out_root = Path(args.pilot_out)
         out_root.mkdir(parents=True, exist_ok=True)
         presets = [
             ("A_FLASHVSR4X_HYPIR512_V85", "flashvsr4x", "hypir512"),
             ("B_FLASHVSR4X_SVFR3D_V85", "flashvsr4x", "svfr"),
             ("C_TRIPLE_TITAN_MEGA_V85", "flashvsr4x", "svfr_hypir"),
+            ("D_BIDIRECTIONAL_V85", "flashvsr4x", "svfr_bidir"),
         ]
         # Store middle keyframe per clip per preset for instant 4-way visual board!
         boards: dict[str, dict[str, np.ndarray]] = {c[0]: {} for c in SHOWDOWN_CLIPS}
@@ -1618,6 +1711,7 @@ def main():
             print(f"\n================ [V8.5 TITAN SHOWDOWN: {pname}] ================", flush=True)
             pipe = make_pipe(be, fe_name)
             pipe.body_cache = shared_body_cache
+            pipe.showdown_store = out_root / "_body_cache"
             pdir = out_root / pname
             run_pilot_v8(pipe, reader, snow_set, pdir, SHOWDOWN_CLIPS, overwrite=args.overwrite_pilot)
             for cname, s, e in SHOWDOWN_CLIPS:
@@ -1627,8 +1721,9 @@ def main():
                 cap.set(cv2.CAP_PROP_POS_FRAMES, mid)
                 ok, fr = cap.read()
                 cap.release()
-                if ok:
-                    boards[cname][pname] = fr
+                if not ok:
+                    raise RuntimeError(f"Cannot read comparison frame from {mp4}")
+                boards[cname][pname] = fr
             del pipe
             gc.collect()
             torch.cuda.empty_cache()
@@ -1644,6 +1739,9 @@ def main():
             quad = np.vstack([np.hstack([p0, p1]), np.hstack([p2, p3])])
             quad = cv2.resize(quad, (2048, 1536), interpolation=cv2.INTER_AREA)
             cv2.imencode(".jpg", quad, [cv2.IMWRITE_JPEG_QUALITY, 94])[1].tofile(str(out_root / f"SHOWDOWN_4WAY_{cname}.jpg"))
+            p4 = _label(boards[cname]["D_BIDIRECTIONAL_V85"], f"D: 512 + SVFR forward/reverse f{mid_fn}")
+            abcd = np.vstack([np.hstack([p1, p2]), np.hstack([p3, p4])])
+            cv2.imencode(".jpg", abcd, [cv2.IMWRITE_JPEG_QUALITY, 96])[1].tofile(str(out_root / f"SHOWDOWN_4WAY_{cname}_ABCD.jpg"))
         print(f"[V8.5 TITAN SHOWDOWN COMPLETE] -> {out_root}", flush=True)
     elif args.mode == "pilot":
         pipe = make_pipe(args.body_engine, args.face_engine)
