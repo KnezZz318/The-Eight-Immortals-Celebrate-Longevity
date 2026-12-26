@@ -565,7 +565,7 @@ class FlashVSRFullEngine:
             crop = (vid[i, 32:992, :, :] * 255.0).astype(np.float32)
             bgr = cv2.cvtColor(crop, cv2.COLOR_RGB2BGR)
             ref_up = cv2.resize(frames_608[i], (1280, 960), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
-            outs.append(wavelet_color_lock_np(bgr, ref_up, sigma=22.0))
+            outs.append(wavelet_color_lock_np(bgr, ref_up, sigma=22.0).round().astype(np.uint8))
         return outs
 
     def process_sequence(self, frames_608: list[np.ndarray], lead_warmup: int = 0) -> list[np.ndarray]:
@@ -607,7 +607,9 @@ class DeterministicDATEngine:
         if dat_weight and dat_weight.exists():
             print(f"[V7.0 DAT Anchor] Loading 4xNomos8kDAT: {dat_weight}", flush=True)
             self.model = spandrel.ModelLoader().load_from_file(str(dat_weight)).cpu().eval()
-            self.feather = _make_cosine_feather_2d(256 * 4, 256 * 4, 32 * 4)
+            self.tile = 384 if self.vram_gb >= 36.0 else 256
+            self.ov = 32
+            self.feather = _make_cosine_feather_2d(self.tile * 4, self.tile * 4, self.ov * 4)
 
     def to(self, device: str):
         if self.model is not None:
@@ -619,31 +621,29 @@ class DeterministicDATEngine:
     def run_1280(self, bgr_608: np.ndarray) -> np.ndarray:
         if self.model is None:
             up = cv2.resize(bgr_608, (1280, 960), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
-            return np.clip(up + 0.25 * np.clip(up - cv2.GaussianBlur(up, (0, 0), 1.3), -14, 14), 0, 255)
+            return np.clip(up + 0.25 * np.clip(up - cv2.GaussianBlur(up, (0, 0), 1.3), -14, 14), 0, 255).round().astype(np.uint8)
         rgb = cv2.cvtColor(bgr_608, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
         t = torch.from_numpy(rgb).permute(2, 0, 1).unsqueeze(0).cuda()
         _, c, h, w = t.shape
         ph, pw = (32 - h % 32) % 32, (32 - w % 32) % 32
         t_pad = F.pad(t, (0, pw, 0, ph), mode="reflect")
         _, _, hp, wp = t_pad.shape
+        tile, step = self.tile, self.tile - self.ov
+        ys = sorted(set(list(range(0, max(1, hp - tile + 1), step)) + [max(0, hp - tile)]))
+        xs = sorted(set(list(range(0, max(1, wp - tile + 1), step)) + [max(0, wp - tile)]))
+        out = torch.zeros((1, c, hp * 4, wp * 4), device="cuda", dtype=torch.float32)
+        wsum = torch.zeros((1, 1, hp * 4, wp * 4), device="cuda", dtype=torch.float32)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16):
-            if self.vram_gb >= 36.0:
-                sr4 = self.model(t_pad).float().clamp(0.0, 1.0)
-            else:
-                tile = 256
-                ys = sorted(set(list(range(0, max(1, hp - tile + 1), 224)) + [hp - tile]))
-                xs = sorted(set(list(range(0, max(1, wp - tile + 1), 224)) + [wp - tile]))
-                out = torch.zeros((1, c, hp * 4, wp * 4), device="cuda", dtype=torch.float32)
-                wsum = torch.zeros((1, 1, hp * 4, wp * 4), device="cuda", dtype=torch.float32)
-                for y0 in ys:
-                    for x0 in xs:
-                        po = self.model(t_pad[:, :, y0:y0 + tile, x0:x0 + tile]).float().clamp(0.0, 1.0)
-                        out[:, :, y0 * 4:(y0 + tile) * 4, x0 * 4:(x0 + tile) * 4] += po * self.feather
-                        wsum[:, :, y0 * 4:(y0 + tile) * 4, x0 * 4:(x0 + tile) * 4] += self.feather
-                sr4 = out / wsum.clamp(min=1e-5)
-        sr4 = sr4[:, :, :h * 4, :w * 4]
+            for y0 in ys:
+                for x0 in xs:
+                    th, tw = min(tile, hp - y0), min(tile, wp - x0)
+                    po = self.model(t_pad[:, :, y0:y0 + th, x0:x0 + tw]).float().clamp(0.0, 1.0)
+                    fe = self.feather[..., :th * 4, :tw * 4]
+                    out[:, :, y0 * 4:(y0 + th) * 4, x0 * 4:(x0 + tw) * 4] += po * fe
+                    wsum[:, :, y0 * 4:(y0 + th) * 4, x0 * 4:(x0 + tw) * 4] += fe
+        sr4 = (out / wsum.clamp(min=1e-5))[:, :, :h * 4, :w * 4]
         sr1280 = F.interpolate(sr4, size=(960, 1280), mode="bicubic", align_corners=False, antialias=True).clamp(0.0, 1.0)
-        return cv2.cvtColor((sr1280[0].permute(1, 2, 0).cpu().numpy() * 255.0).astype(np.float32), cv2.COLOR_RGB2BGR)
+        return cv2.cvtColor((sr1280[0].permute(1, 2, 0).cpu().numpy() * 255.0).round().astype(np.uint8), cv2.COLOR_RGB2BGR)
 
 
 # ==============================================================================
@@ -758,7 +758,8 @@ class KeepVideoFaceRestorer:
         self.kind = "none"
         self.model = None
         self.vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
-        self.max_len = 28 if self.vram_gb >= 36.0 else 16
+        # Safe FP32 GMFlow+VQGAN batch length (keeps peak VRAM < 8GB on L4 and < 14GB on A100!)
+        self.max_len = 14 if self.vram_gb >= 36.0 else 8
 
         if keep_repo and keep_weight and keep_weight.exists() and gmflow_weight and gmflow_weight.exists():
             _install_keep_shims(keep_repo)
@@ -826,8 +827,8 @@ class KeepVideoFaceRestorer:
                 rgb = ((out[0, 0].permute(1, 2, 0).clamp(-1, 1).numpy() + 1.0) * 127.5).round().astype(np.uint8)
                 return [cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)]
 
-            # Overlapping temporal windows (overlap=4f with linear crossfade -> ZERO window boundary jump!)
-            ov = 4
+            # Overlapping temporal windows (overlap=2f with linear crossfade -> ZERO window boundary jump!)
+            ov = 2
             stride = max(2, self.max_len - ov)
             acc = np.zeros((T, 512, 512, 3), dtype=np.float32)
             wsum = np.zeros((T, 1, 1, 1), dtype=np.float32)
@@ -842,12 +843,13 @@ class KeepVideoFaceRestorer:
                 L = e - s
                 wt = np.ones((L, 1, 1, 1), dtype=np.float32)
                 if s > 0 and L > ov:
-                    wt[:ov, 0, 0, 0] = np.linspace(0.15, 1.0, ov, dtype=np.float32)
+                    wt[:ov, 0, 0, 0] = np.linspace(0.25, 1.0, ov, dtype=np.float32)
                 if e < T and L > ov:
-                    wt[-ov:, 0, 0, 0] = np.linspace(1.0, 0.15, ov, dtype=np.float32)
+                    wt[-ov:, 0, 0, 0] = np.linspace(1.0, 0.25, ov, dtype=np.float32)
                 acc[s:e] += out_np * wt
                 wsum[s:e] += wt
                 del chunk_gpu, out_gpu
+                torch.cuda.empty_cache()
                 if e >= T:
                     break
                 s += stride
@@ -1196,6 +1198,8 @@ class V70VideoCinemaPipeline:
         raw_ext = reader.read(start_f - lead - 2, N + lead + 4)
 
         # 1) 5-frame strict FB photon fusion + filmic highlight pre-recovery
+        ts0 = time.time()
+        print(f"  [Chunk {start_f}..{end_f} ({N}f)] Stage 1/4: 5-frame FB denoise + highlight recovery...", flush=True)
         fused_all: list[np.ndarray] = []
         pre_all: list[np.ndarray] = []
         for i in range(N + lead):
@@ -1209,22 +1213,30 @@ class V70VideoCinemaPipeline:
 
         # 2) Stage 2: Native 3D Video DiT Super-Resolution (FlashVSR-v1.1 FULL) -> offload cleanly!
         if self.fvsr is not None:
+            ts1 = time.time()
+            print(f"  [Chunk {start_f}..{end_f}] Stage 2/4: FlashVSR-v1.1 ({self.fvsr.mode})...", flush=True)
             body_1280 = self.fvsr.process_sequence(pre_all, lead_warmup=lead)
             self.fvsr.offload()
+            print(f"  [Chunk {start_f}..{end_f}] Stage 2/4 FlashVSR done in {time.time() - ts1:.1f}s", flush=True)
         else:
             body_1280 = None
 
         # 3) Deterministic 4xNomos8kDAT Real-Pixel Anchor on payload frames
+        ts2 = time.time()
+        print(f"  [Chunk {start_f}..{end_f}] Stage 3a/4: 4xNomos8kDAT anchor ({N}f)...", flush=True)
         self.dat.to("cuda")
         dat_1280 = [self.dat.run_1280(im) for im in pre_pay]
         self.dat.to("cpu")
         torch.cuda.empty_cache()
+        print(f"  [Chunk {start_f}..{end_f}] Stage 3a/4 DAT done in {time.time() - ts2:.1f}s", flush=True)
 
         if body_1280 is None:
             body_1280 = [im.copy() for im in dat_1280]
 
         # 4) Build continuous smooth multi-performer face tracks across the chunk!
+        ts3 = time.time()
         tracks, is_wide_flags, dets_per_frame = build_continuous_face_tracks(self.fe, fused_pay, min_fw_608=26.0, track_score_thresh=0.42)
+        print(f"  [Chunk {start_f}..{end_f}] Stage 3b/4: {len(tracks)} continuous face tracks -> KEEP + 3-Guard Lock...", flush=True)
 
         # 5) Stage 3: KEEP Temporal Video Face Restoration per track + V7 3-Guard Lock!
         # Store per-frame face paste candidates: frame_idx -> list of (fw1280, inv_M, matched_512, mask_512)
@@ -1315,14 +1327,15 @@ class V70VideoCinemaPipeline:
                     ))
             self.face_restorer.to("cpu")
             torch.cuda.empty_cache()
+        print(f"  [Chunk {start_f}..{end_f}] Stage 3b/4 KEEP+Lock done in {time.time() - ts3:.1f}s -> Stage 4/4 Composite & LUT...", flush=True)
 
         # 6) Per-frame Depth-Sorted Compositing + Non-Face Hand/Finger Guard + Wide-Shot Rule + Cinema Finishing!
         outs: list[np.ndarray] = []
         raws_1280: list[np.ndarray] = []
         for fi in range(N):
             fn = start_f + fi
-            comp = body_1280[fi].copy()
-            dat_im = dat_1280[fi]
+            comp = body_1280[fi].astype(np.float32)
+            dat_im = dat_1280[fi].astype(np.float32)
             dets = dets_per_frame[fi]
             is_wide = is_wide_flags[fi]
 
