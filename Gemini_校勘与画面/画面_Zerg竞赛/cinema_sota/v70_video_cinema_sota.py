@@ -139,15 +139,90 @@ FFHQ_DST_512 = np.array([
 # ==============================================================================
 # 1. COMPATIBILITY SHIMS FOR MODERN PYTORCH 2.5/2.6 + DIFFUSERS 0.3x + TORCHVISION
 # ==============================================================================
-def _install_keep_shims() -> None:
-    """Make jnjaby/KEEP (written for diffusers==0.11.0 & torchvision<0.17) run cleanly on modern Colab."""
+def _install_keep_shims(keep_repo: Path | str | None = None) -> None:
+    """
+    Make jnjaby/KEEP (written for Python 3.8 + diffusers==0.11.0 + torchvision<0.17) run cleanly on
+    modern Colab (Python 3.13 + PyTorch 2.6 + diffusers 0.3x + torchvision 0.2x) with ZERO C++/nvcc build!
+      1) Python 3.13 removed `re.T` (unused accidental import `from re import T` in keep_arch.py)
+      2) Python 3.12/3.13 removed `distutils` (`from distutils.version import LooseVersion` in arch_util.py)
+      3) torchvision >= 0.17 removed `torchvision.transforms.functional_tensor`
+      4) diffusers >= 0.25 renamed `CrossAttention` -> `Attention`
+      5) Bypass eager `basicsr/__init__.py` & `basicsr/ops/dcn` (avoids nvcc C++ compile + lmdb/lpips deps!)
+    """
+    import logging
+    import re
     import torchvision.transforms.functional as tvf
 
+    # 1) Python 3.13 `re.T` compat
+    if not hasattr(re, "T"):
+        re.T = 0
+
+    # 2) Python 3.12/3.13 `distutils.version.LooseVersion` compat
+    if "distutils.version" not in sys.modules:
+        try:
+            import distutils.version  # noqa: F401
+        except ImportError:
+            from packaging.version import Version as _PkgVer
+
+            class _LooseVersion:
+                def __init__(self, vstring: str = "0"):
+                    self.vstring = str(vstring)
+                    try:
+                        self._v = _PkgVer(self.vstring.split("+")[0])
+                    except Exception:
+                        self._v = _PkgVer("0.0.0")
+
+                def __lt__(self, other): return self._v < _LooseVersion(other)._v
+                def __le__(self, other): return self._v <= _LooseVersion(other)._v
+                def __eq__(self, other): return self._v == _LooseVersion(other)._v
+                def __ne__(self, other): return self._v != _LooseVersion(other)._v
+                def __gt__(self, other): return self._v > _LooseVersion(other)._v
+                def __ge__(self, other): return self._v >= _LooseVersion(other)._v
+                def __str__(self): return self.vstring
+
+            d_mod = types.ModuleType("distutils")
+            dv_mod = types.ModuleType("distutils.version")
+            dv_mod.LooseVersion = _LooseVersion
+            dv_mod.StrictVersion = _LooseVersion
+            d_mod.version = dv_mod
+            sys.modules["distutils"] = d_mod
+            sys.modules["distutils.version"] = dv_mod
+
+    # 3) torchvision >= 0.17 `functional_tensor` compat
     if "torchvision.transforms.functional_tensor" not in sys.modules:
         mod = types.ModuleType("torchvision.transforms.functional_tensor")
         mod.rgb_to_grayscale = tvf.rgb_to_grayscale
         sys.modules["torchvision.transforms.functional_tensor"] = mod
 
+    # 4) Bypass eager `basicsr/__init__.py` & `basicsr/ops/dcn` C++ extension compile (KEEP never uses DCN!)
+    if keep_repo is None and Path("/content/KEEP").is_dir():
+        keep_repo = Path("/content/KEEP")
+    if keep_repo is not None:
+        kr = Path(keep_repo)
+        if (kr / "basicsr").is_dir() and "basicsr.archs.keep_arch" not in sys.modules:
+            def _reg_pkg(name: str, path_dir: Path):
+                m = types.ModuleType(name)
+                m.__path__ = [str(path_dir)]
+                m.__package__ = name
+                sys.modules[name] = m
+                return m
+
+            _reg_pkg("basicsr", kr / "basicsr")
+            _reg_pkg("basicsr.archs", kr / "basicsr" / "archs")
+            u_mod = _reg_pkg("basicsr.utils", kr / "basicsr" / "utils")
+            u_mod.get_root_logger = lambda logger_name="basicsr", **kw: logging.getLogger(logger_name)
+            _reg_pkg("basicsr.ops", kr / "basicsr" / "ops")
+            dcn_mod = _reg_pkg("basicsr.ops.dcn", kr / "basicsr" / "ops" / "dcn")
+            dcn_mod.ModulatedDeformConvPack = nn.Module
+            dcn_mod.modulated_deform_conv = None
+        if (kr / "facelib").is_dir() and "facelib.parsing.parsenet" not in sys.modules:
+            for name, pdir in [("facelib", kr / "facelib"), ("facelib.parsing", kr / "facelib" / "parsing")]:
+                m = types.ModuleType(name)
+                m.__path__ = [str(pdir)]
+                m.__package__ = name
+                sys.modules[name] = m
+
+    # 5) diffusers >= 0.25 `CrossAttention` compat
     import diffusers.models.attention as dma
 
     if not hasattr(dma, "CrossAttention"):
@@ -587,7 +662,7 @@ class UnifiedFaceParser:
         self.ort_sess = None
         if keep_repo and parsenet_weight and parsenet_weight.exists():
             try:
-                _install_keep_shims()
+                _install_keep_shims(keep_repo)
                 if str(keep_repo) not in sys.path:
                     sys.path.insert(0, str(keep_repo))
                 from facelib.parsing.parsenet import ParseNet
@@ -682,7 +757,7 @@ class KeepVideoFaceRestorer:
         self.max_len = 28 if self.vram_gb >= 36.0 else 16
 
         if keep_repo and keep_weight and keep_weight.exists() and gmflow_weight and gmflow_weight.exists():
-            _install_keep_shims()
+            _install_keep_shims(keep_repo)
             if str(keep_repo) not in sys.path:
                 sys.path.insert(0, str(keep_repo))
             # Patch torch.load inside gmflow_arch for PyTorch 2.6 weights_only default
