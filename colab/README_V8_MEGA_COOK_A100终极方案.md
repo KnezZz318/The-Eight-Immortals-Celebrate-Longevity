@@ -42,6 +42,16 @@
 
 ### 断线后续跑
 
+如果已经连续完成前 57 段，Cell 6 可设 `FULL_CHOICE = 'A'`、`PROTECT_FIRST = 57`。这会在任何渲染开始前检查 `chunk_000` 至 `chunk_056` 的视频帧数和对应 CSV。若检查失败，程序会停止并指出文件。其余已完成分段也会照常跳过。首次渲染保持 `PROTECT_FIRST = 0`。
+
+如果已运行过 Cell 1–3，且旧渲染进程已停止，可新建一个单元格执行以下命令，代替 Cell 6。不要同时执行两者。
+
+```python
+!git -C /content/baxian pull --ff-only origin main && python -u /content/baxian/colab/render_v85.py A --protect-first 57
+```
+
+远景保留原来的 4xNomos8kDAT 和每帧推理。对相同尺寸、精度及设备，程序在本段复用移位窗口的注意力掩码，结束后释放。日志中的 `DAT 10/80` 表示完成了该段 80 帧远景中的 10 帧。`mask builds` 和 `hits` 分别统计掩码生成和复用次数。若两者一直为零，当前模型没有进入这条缓存路径。最新分段的 `wide_frames`、`stage_seconds.dat` 和 `chunk_seconds` 会保存在 `progress.json`，可用于比较同类镜头。
+
 先确认旧任务是否还在运行，避免两个进程同时写同一目录。若运行时已被回收，重跑 Cell 1–3。试片中断时回到 4A 或 4B。全片中断直接回到 6，选择上次的组。可以换 GPU，保持分块长度和源文件不变。已通过检查的试片和分块会跳过，未落盘的部分需重算。
 
 [Colab 运行时说明](https://research.google.com/colaboratory/faq.html)列出了资源和时长限制。计算单元余额不能保证运行时一直在线。

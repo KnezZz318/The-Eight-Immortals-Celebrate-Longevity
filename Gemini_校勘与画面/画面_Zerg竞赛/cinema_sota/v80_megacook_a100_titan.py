@@ -85,6 +85,8 @@ from v44_master_engine import (  # noqa: E402
     read_clean_p15_range_608,
     set_windows_wake_lock,
 )
+from v85_dat import dat_mask_cache
+from v85_masks import face_mask
 from v85_quality import anchor_contours, protect_expression, restore_bidirectional
 from v70_video_cinema_sota import (  # noqa: E402
     DEFAULT_PILOTS,
@@ -1199,6 +1201,7 @@ class V80MegaCookPipeline:
         end_f: int,
         return_raw: bool = False,
     ) -> tuple[list[np.ndarray], list[np.ndarray]]:
+        started = time.time()
         N = end_f - start_f + 1
         lead = 8 if start_f >= 8 else start_f
         raw_ext = reader.read(start_f - lead - 2, N + lead + 4)
@@ -1260,22 +1263,34 @@ class V80MegaCookPipeline:
                 tmp.replace(durable)
 
         # Stage 3a: Clean Zero-Ringing 1280x960 source for aligned faces + 4xNomos8kDAT ONLY on wide shots!
+        track_start = time.time()
         tracks, is_wide_flags, dets_per_frame = build_continuous_face_tracks(
             self.fe, fused_pay, min_fw_608=26.0, track_score_thresh=0.40
         )
         clean_1280 = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4) for im in pre_pay]
 
-        # Run 4xNomos8kDAT ONLY on wide shots (saves ~8s/frame on L4 & ~2.5s/frame on A100 for 85% of the film!)
+        # Keep full DAT inference on every wide frame, including the skin/hand guard.
         ts2 = time.time()
         n_wide = sum(1 for w in is_wide_flags if w)
+        dat_1280 = clean_1280.copy()
+        mask_stats = {"hits": 0, "builds": 0}
         if n_wide > 0:
+            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 3a/4: DAT on {n_wide}/{N} wide frames", flush=True)
             self.dat.to("cuda")
-            dat_1280 = [self.dat.run_1280(pre_pay[i]) if is_wide_flags[i] else clean_1280[i] for i in range(N)]
-            self.dat.to("cpu")
-            torch.cuda.empty_cache()
-            print(f"  [V8 Chunk {start_f}..{end_f}] Stage 3a/4: 4xNomos8kDAT on {n_wide}/{N} wide frames in {time.time() - ts2:.1f}s", flush=True)
-        else:
-            dat_1280 = clean_1280
+            try:
+                with dat_mask_cache(self.dat.model) as mask_stats:
+                    done = 0
+                    for i, wide in enumerate(is_wide_flags):
+                        if not wide:
+                            continue
+                        dat_1280[i] = self.dat.run_1280(pre_pay[i])
+                        done += 1
+                        if done == 1 or done % 10 == 0 or done == n_wide:
+                            print(f"    DAT {done}/{n_wide} | {time.time() - ts2:.1f}s | "
+                                  f"mask builds={mask_stats['builds']} hits={mask_stats['hits']}", flush=True)
+            finally:
+                self.dat.to("cpu")
+                torch.cuda.empty_cache()
 
         # Stage 3b: Continuous 512x512 Aligned Video Face Track Restoration (HYPIR-512 / SVFR-3D / Mega-Hybrid!)
         ts3 = time.time()
@@ -1395,7 +1410,8 @@ class V80MegaCookPipeline:
         if self.svfr is not None:
             self.svfr.to("cpu")
         torch.cuda.empty_cache()
-        print(f"  [V8 Chunk {start_f}..{end_f}] Stage 3/4 Faces done in {time.time() - ts3:.1f}s -> Stage 4/4 Composite & LUT...", flush=True)
+        ts4 = time.time()
+        print(f"  [V8 Chunk {start_f}..{end_f}] Stage 3/4 Faces done in {ts4 - ts3:.1f}s -> Stage 4/4 Composite & LUT...", flush=True)
 
         # Stage 4: Depth-Sorted Face-Proportional Seamless Compositing + Wide-Shot Rule + EAR-Gated Eyes + 35mm Grain + LUT
         outs, raws_1280 = [], []
@@ -1407,13 +1423,7 @@ class V80MegaCookPipeline:
             dets = dets_per_frame[fi]
             is_wide = is_wide_flags[fi]
 
-            face_union = np.zeros((960, 1280), dtype=np.float32)
-            for d in dets:
-                x1, y1, x2, y2 = [float(v) * S608 for v in d["bbox"]]
-                cx, cy = 0.5 * (x1 + x2), y1 + 0.45 * (y2 - y1)
-                rx, ry = max((x2 - x1) * 0.78, 18.0), max((y2 - y1) * 0.88, 22.0)
-                dist = np.hypot((self.xx1280 - cx) / rx, (self.yy1280 - cy) / ry)
-                face_union = np.maximum(face_union, cv2.GaussianBlur(np.clip((1.22 - dist) / 0.32, 0.0, 1.0), (0, 0), 3.0))
+            face_union = face_mask(self.xx1280, self.yy1280, dets, S608)
 
             # Non-Face Hands & Fingers Structure Guard (prevents extra/melted fingers!)
             skin_608 = compute_skin_guard_mask_608(fused_pay[fi])
@@ -1425,14 +1435,7 @@ class V80MegaCookPipeline:
                 # WIDE SHOT USER RULE: Faces strictly untouched 4xNomos8kDAT real pixels; robes/edges = 5B DOVE / 4x FlashVSR!
                 comp = comp * (1.0 - face_union[..., None]) + dat_im * face_union[..., None]
             else:
-                tiny_mask = np.zeros((960, 1280), dtype=np.float32)
-                for d in dets:
-                    if (d["bbox"][2] - d["bbox"][0]) < 26.0 or float(d["score"]) < 0.40:
-                        x1, y1, x2, y2 = [float(v) * S608 for v in d["bbox"]]
-                        cx, cy = 0.5 * (x1 + x2), y1 + 0.45 * (y2 - y1)
-                        rx, ry = max((x2 - x1) * 0.75, 16.0), max((y2 - y1) * 0.85, 20.0)
-                        dist = np.hypot((self.xx1280 - cx) / rx, (self.yy1280 - cy) / ry)
-                        tiny_mask = np.maximum(tiny_mask, cv2.GaussianBlur(np.clip((1.22 - dist) / 0.32, 0.0, 1.0), (0, 0), 3.0))
+                tiny_mask = face_mask(self.xx1280, self.yy1280, dets, S608, tiny=True)
                 if float(tiny_mask.max()) > 0.01:
                     comp = comp * (1.0 - tiny_mask[..., None]) + dat_im * tiny_mask[..., None]
 
@@ -1462,7 +1465,7 @@ class V80MegaCookPipeline:
             bgr = add_subtle_35mm_kodak_grain(bgr, sigma=0.8 if self.bidir else 1.6, seed=1987 + fn)
 
             rgb_e = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            t_lut = torch.from_numpy(rgb_e).float().cuda() / 255.0
+            t_lut = torch.from_numpy(rgb_e).cuda().float() / 255.0
             out_lut = F.grid_sample(self.lut_5d, (t_lut * 2.0 - 1.0).view(1, 1, 960, 1280, 3),
                                     mode="bilinear", padding_mode="border", align_corners=True)
             out_rgb = (out_lut[0, :, 0].permute(1, 2, 0).clamp(0, 1).cpu().numpy() * 255.0).round().astype(np.uint8)
@@ -1472,6 +1475,14 @@ class V80MegaCookPipeline:
 
         gc.collect()
         torch.cuda.empty_cache()
+        self.last_profile = {
+            "wide_frames": n_wide, "dat_masks": mask_stats,
+            "stage_seconds": {
+                "read_and_denoise": round(ts1 - started, 2), "body": round(track_start - ts1, 2),
+                "tracking_and_resize": round(ts2 - track_start, 2), "dat": round(ts3 - ts2, 2),
+                "faces": round(ts4 - ts3, 2), "composite": round(time.time() - ts4, 2),
+            },
+        }
         return outs, raws_1280
 
 
@@ -1556,7 +1567,8 @@ def run_pilot_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: se
 
 def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set[int],
                 chunks_dir: Path, out_master: Path, stage_dir: Path,
-                chunk_size: int = 250, start_chunk: int = 0, end_chunk: int | None = None):
+                chunk_size: int = 250, start_chunk: int = 0, end_chunk: int | None = None,
+                protect_first: int = 0):
     set_windows_wake_lock(True)
     try:
         chunks_dir.mkdir(parents=True, exist_ok=True)
@@ -1564,6 +1576,8 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
         out_master.parent.mkdir(parents=True, exist_ok=True)
         (chunks_dir / "id_logs").mkdir(exist_ok=True)
         n_chunks = (TOTAL_FRAMES + chunk_size - 1) // chunk_size
+        if not 0 <= protect_first <= n_chunks:
+            raise ValueError(f"protect_first must be between 0 and {n_chunks}")
         hi = n_chunks if end_chunk is None else min(n_chunks, end_chunk)
         gpu = torch.cuda.get_device_name(0)
         print(f"[V8.5 FULL] {gpu} | {pipe.body_engine_name}+{pipe.face_engine_name} | "
@@ -1578,10 +1592,17 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
             id_csv = chunks_dir / "id_logs" / f"chunk_{ci:03d}.csv"
             if id_csv.exists() and _count_frames(final) == clen:
                 continue
+            if ci < protect_first:
+                raise RuntimeError(
+                    f"受保护的第 {ci + 1} 段未通过检查，已停止，未重算。"
+                    f"请检查 Drive 挂载、方案目录、{final.name} 帧数及 id_logs/{id_csv.name}。"
+                )
             pending.append((ci, c0, c1, final, id_csv))
 
         # Exclude already-verified chunks and previous GPUs from this session's speed.
         rem = sum(end - start + 1 for _, start, end, _, _ in pending)
+        print(f"[V8.5] Verified and skipped {hi - start_chunk - len(pending)} chunks | "
+              f"protected prefix={protect_first} | DAT mask reuse enabled", flush=True)
         print(f"[V8.5] {len(pending)} chunks remaining in requested range ({rem} frames)", flush=True)
         rendered, elapsed = 0, 0.0
         for ci, c0, c1, final, id_csv in pending:
@@ -1617,6 +1638,8 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
                 "last_chunk": ci, "rendered_this_run": rendered, "remaining_in_range": rem,
                 "sec_per_frame": round(spf, 4), "eta_hours": round(eta_hours, 2),
                 "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2),
+                "chunk_seconds": round(seconds, 2),
+                **getattr(pipe, "last_profile", {}),
             }
             report = chunks_dir / "progress.partial.json"
             report.write_text(json.dumps(progress, indent=2), encoding="utf-8")
@@ -1690,6 +1713,8 @@ def main():
     ap.add_argument("--chunk-size", type=int, default=250)
     ap.add_argument("--start-chunk", type=int, default=0)
     ap.add_argument("--end-chunk", type=int, default=None)
+    ap.add_argument("--protect-first", type=int, default=0,
+                    help="Stop before rendering if any of the first N requested film chunks fail validation.")
     args = ap.parse_args()
 
     patches = load_yuv_patches(Path(args.patch_dir))
@@ -1778,7 +1803,7 @@ def main():
         run_full_v8(
             pipe, reader, snow_set, Path(args.chunks_dir), Path(args.out_master),
             Path(args.stage_dir or args.chunks_dir), chunk_size=args.chunk_size,
-            start_chunk=args.start_chunk, end_chunk=args.end_chunk,
+            start_chunk=args.start_chunk, end_chunk=args.end_chunk, protect_first=args.protect_first,
         )
 
 
