@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "as_of_utc": "2026-12-28T05:43:34Z",
+  "status": "demo_in_preparation",
+  "public_demo_url": null,
+  "public_dataset_url": null,
+  "render_git_commit": null,
+  "scope": "Drive directory listing, not a full decode or per-file hash check. Re-scan before resuming.",
+  "inventory": "demo-107.csv",
+  "timeline": {
+    "frame_origin": 0,
+    "fps": 25,
+    "width": 1280,
+    "height": 960,
+    "total_frames": 25701,
+    "chunk_frames": 80,
+    "chunk_count": 322,
+    "final_chunk_frames": 21
+  },
+  "profile": "v89-standard",
+  "switches": {
+    "CLOSE_FIRST": false,
+    "PREVIEW_ONLY": false,
+    "HARD_AUDIT": false,
+    "OVERWRITE_PREVIEW": false,
+    "REVERIFY_PREFIX": false
+  },
+  "prefix": {
+    "source": "v85-A",
+    "first": 0,
+    "last": 82
+  },
+  "rendered": {
+    "first": 0,
+    "last": 107,
+    "frames": 8640,
+    "seconds": 345.6,
+    "video_bytes": 835307392,
+    "log_bytes": 1384549
+  },
+  "resume_if_valid": {
+    "next_chunk": 108,
+    "frame": 8640,
+    "remaining_frames": 17061,
+    "remaining_chunks": 214
+  },
+  "artifacts": {
+    "inputs": "baxian_colab_input",
+    "prefix": "baxian_colab_output_v80/runs_v85/flashvsr4x_hypir512/chunks_80",
+    "render": "baxian_colab_output_v80/runs_v89/flashvsr4x_hypir512/chunks_80",
+    "video": "chunk_{index:03d}.mp4",
+    "log": "id_logs/chunk_{index:03d}.csv"
+  },
+  "review_points": [
+    {
+      "at_frame": 6640,
+      "inspect": "join, double contours"
+    },
+    {
+      "at_frame": 7120,
+      "inspect": "wide shot, hands and sleeves"
+    },
+    {
+      "at_frame": 7568,
+      "inspect": "temple hair, eyelids, lips"
+    },
+    {
+      "at_frame": 7865,
+      "inspect": "glasses, expression"
+    }
+  ],
+  "latest_session_sample": {
+    "version": "V8.9",
+    "gpu": "NVIDIA L4",
+    "body": "flashvsr4x",
+    "face": "hypir512",
+    "last_chunk": 107,
+    "rendered_this_run": 1760,
+    "remaining_in_range": 17061,
+    "sec_per_frame": 5.8621,
+    "eta_hours": 27.78,
+    "peak_vram_gb": 18.01,
+    "chunk_seconds": 578.61,
+    "wide_frames": 80,
+    "dat_masks": {
+      "builds": 1,
+      "hits": 719
+    },
+    "tracks": 1,
+    "single_frame_tracks": 0,
+    "force_512": true,
+    "face_batch": 12,
+    "stage_seconds": {
+      "read_and_denoise": 20.16,
+      "body": 170.16,
+      "tracking_and_resize": 6.19,
+      "dat": 353.76,
+      "faces": 14.23,
+      "composite": 10.83
+    },
+    "ort_providers": {
+      "det_sess": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "rec_sess": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "lmk68_sess": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    },
+    "flash_layout": "2x2",
+    "flash_window": 80,
+    "lora_fused": true
+  }
+}
