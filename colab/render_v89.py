@@ -252,6 +252,24 @@ def _preview_pending(i, overwrite=False):
     return True
 
 
+def _preview_estimate(folder, pending):
+    """Estimate remaining render time from this GPU run, never from a previous session."""
+    report = folder / "progress.json"
+    if not pending or not report.is_file():
+        return None
+    p = json.loads(report.read_text(encoding="utf-8"))
+    if (p.get("last_chunk") != max(pending) or p.get("remaining_in_range") != 0
+            or p.get("rendered_this_run") != len(pending) * v85.CHUNK_SIZE):
+        return None
+    # This is a quick file listing, not the integrity check performed by the full run.
+    pairs = {f.stem for f in folder.glob("chunk_*.mp4")} & {
+        f.stem for f in (folder / "id_logs").glob("chunk_*.csv")}
+    missing = sum(min(v85.CHUNK_SIZE, v85.FRAMES - start)
+                  for start in range(FIRST_NEW * v85.CHUNK_SIZE, v85.FRAMES, v85.CHUNK_SIZE)
+                  if f"chunk_{start // v85.CHUNK_SIZE:03d}" not in pairs)
+    return p["gpu"], missing, missing * p["sec_per_frame"] / 3600
+
+
 def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefix=False):
     if not v85.SOURCE.is_file() or not v85.OUT.is_dir():
         raise RuntimeError("未找到本地素材或 Drive 输出目录。新运行时请先运行 Cell 1–3。")
@@ -266,6 +284,16 @@ def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefi
             video, log = _pair(run_dir() / CHUNKS, i)
             _drive(_validate_pair, video, log, i)
             print("已验证试片", video, flush=True)
+        print("试片已完成。上面的 ETA 只计算试片。", flush=True)
+        try:
+            estimate = _drive(_preview_estimate, run_dir() / CHUNKS, pending)
+            if estimate:
+                gpu, frames, hours = estimate
+                print(f"按本次 {gpu} 的 {len(pending)} 段试片估算，整片约剩 {frames:,} 帧，"
+                      f"还需 {hours:.1f} 小时。试片计时含模型预热，估算不含断线、重连或封装。"
+                      "正式渲染后请看全片 ETA。", flush=True)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            print(f"暂时无法估时，已验证的试片可继续使用。{exc}", flush=True)
         return
 
     _seed_prefix(reverify_prefix)

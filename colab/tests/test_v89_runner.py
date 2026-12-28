@@ -83,6 +83,20 @@ class RunnerTest(unittest.TestCase):
                 runner.run()
             call.assert_not_called()
 
+    def test_estimate_counts_only_missing_v89_pairs_including_short_final_chunk(self):
+        for index in runner.PREVIEWS:
+            make_chunk(self.new, index)
+        make_chunk(self.new, 82)
+        report = self.new / "progress.json"
+        report.write_text(json.dumps(dict(last_chunk=98, remaining_in_range=0,
+                                          rendered_this_run=320, gpu="A100", sec_per_frame=2)))
+        estimate = runner._preview_estimate(self.new, runner.PREVIEWS)
+        self.assertEqual(estimate, ("A100", 18741, 18741 * 2 / 3600))
+        make_chunk(self.new, 321)
+        self.assertEqual(runner._preview_estimate(self.new, runner.PREVIEWS)[1], 18720)
+        self.assertIsNone(runner._preview_estimate(self.new, []))
+        self.assertIsNone(runner._preview_estimate(self.new, [98]))
+
     def test_preview_only_builds_requested_v89_files(self):
         for i in runner.PREVIEWS:
             make_chunk(self.old, i)
