@@ -7,7 +7,8 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Archival%20Pipeline-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
 [![VRAM](https://img.shields.io/badge/Consumer%20GPU-4.5GB%20VRAM%20(RTX%204060)-76B900?logo=nvidia&logoColor=white)](#english)
-[![Colab Roadmap](https://img.shields.io/badge/Google%20Colab-Migration%20Planned-F9AB00?logo=googlecolab&logoColor=white)](#-cloud-portability-call-for-contributors--global-vision)
+[![Colab V8.9](https://img.shields.io/badge/Google%20Colab-V8.9%20GPU-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb)
+[![Colab Demo](https://img.shields.io/badge/Google%20Colab-Demo%20CPU-386641?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb)
 [![AI for Good](https://img.shields.io/badge/AI%20for%20Good-Cultural%20Heritage-E63946)](#-why-danxian-matters-to-humanity)
 ![Overview of All 12 Masters — V4.2 Restoration / 12位先生近景中景全览图](Gemini_校勘与画面/画质修复_人话看图区/00_12位先生近景中景全览图.jpg)
 
@@ -77,9 +78,9 @@ Following Git best practices, all raw media masters, lossless audio stems, model
 
 This 1987 recording of *The Eight Immortals Celebrate Longevity* is not merely a regional artifact of China—it is a **rare audiovisual treasure belonging to all of humanity**. Its artistic density, acoustic nuance, and historical irreplaceability deserve more than a single enthusiast's local machine; they deserve collective care, stronger compute, and open-source longevity.
 
-### 1. Roadmap Toward Google Colab & Distributed GPU Compute
-* **Google Colab GPU Accessibility**: To eliminate local hardware barriers and make the pipeline runnable by any archivist or developer worldwide, our next engineering milestone is packaging the restoration workflow into reproducible **Google Colab GPU notebooks** (supporting T4, L4, and A100 runtimes) with chunked video I/O and automatic checkpointing.
-* **Unlocking Heavier SOTA Models**: While the current V4.2 pipeline (`HYPIR-SD2`) runs efficiently on a consumer RTX 4060 (`4.5 GB VRAM`), migrating to cloud GPUs and high-VRAM workstations will allow full-length evaluation and rendering using heavier temporal diffusion and restoration models (such as `SeedVR2-7B-SHARP` and next-generation video foundation models) without VRAM bottlenecks.
+### 1. Google Colab rendering and recovery
+* [Run V8.9 on L4 or A100](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb). A new runtime needs cells 1, 2, 3 and 6. Keep all switches off to resume the original V8.9 A render. The optional close-up profile saves to its own directory and starts at chunk 083 on first use.
+* [Assemble a demo on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb). The notebook joins consecutive completed chunks and adds the corresponding audio from the supplied video. It does not publish the result.
 * **Modular CLI & Shardable Pipeline**: Refactoring the five-stage experimental directories into a unified, fault-tolerant CLI tool so the `25,701` frames can be cleanly split into independent time-coded shards, processed in parallel across multiple machines, and losslessly reassembled.
 
 ### 2. Call for Contributors & High-Performance Compute
@@ -114,7 +115,9 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 
 | 我想做什么 | 直接点这里 |
 |---|---|
-| **🔥 最新 V8.0 MEGA-COOK · A100 终极方案（DOVE-5B + HYPIR-512 + SVFR-3D + FlashVSR-4x）** | 👉 [`colab/README_V8_MEGA_COOK_A100终极方案.md`](colab/README_V8_MEGA_COOK_A100终极方案.md) 与 [`colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb`](colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb) |
+| **V8.9 全片渲染与断线续跑** | [打开 Colab（L4 / A100）](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb) · [运行说明](colab/README.md) |
+| **合并已完成片段** | [打开 CPU Demo](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb)，复制画面流并配上对应的原片声音。 |
+| **V8.5 A 组与历史试片** | [V8.5 笔记本](colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb) · [设计记录](colab/README_V8_MEGA_COOK_A100终极方案.md) |
 | **历史 V7.0 真·视频 SOTA 方案（已被 V8.0 全面超越）** | [`colab/README_V7_真视频电影级SOTA_修复上传运行方案.md`](colab/README_V7_真视频电影级SOTA_修复上传运行方案.md) |
 | **看历史 V4.2/V4.3 审片对比画廊（12 位先生对照基线）** | 👉 [`Gemini_校勘与画面/画质修复_人话看图区/`](Gemini_校勘与画面/画质修复_人话看图区/) |
 | **直接把画面发给 GPT 审片挑刺** | 👉 [`Gemini_校勘与画面/画质修复_人话看图区/04_给GPT的画面核查Prompt.md`](Gemini_校勘与画面/画质修复_人话看图区/04_给GPT的画面核查Prompt.md) |
@@ -188,9 +191,9 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 
 1987 年这段《八仙庆寿》实况影像，**不光是中国曲艺的瑰宝，更是整个人类文明共同的声音与影像精华**。面对这样一份不可再生的艺术遗产，仅靠个人单机与业余时间远远不够，它值得更强的算力支持与更多同道的共同守护。
 
-### 1. Google Colab GPU 云端化与工程路线图
-* **向 Google Colab GPU 迁移**：下一阶段的核心目标是将现有脚本封装为开箱即用的 **Google Colab GPU Notebook**（适配 T4 / L4 / A100 等云端显卡），加入分片切片与断点续传机制，彻底打破本地显卡门槛，让全球任何研究者都能一键复现修复管线。
-* **解锁高显存重型 SOTA 模型**：目前 V4.2（`HYPIR-SD2`）已能在消费级 RTX 4060（仅占 `4.5 GB` 显存）上稳定跑通，但未来依托 Colab 高显存云端 GPU 及更高性能的硬件，我们将能够把 `SeedVR2-7B-SHARP` 等更大参数的时序视频修复模型投入全片实测与母版级重制。
+### 1. Google Colab 渲染与续跑
+* [V8.9 全片](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb) 支持 L4 和 A100。新运行时按 1 → 2 → 3 → 6 运行。原版续跑保持所有开关关闭。近景优先版使用单独目录，首次切换会从 083 重新渲染。
+* [CPU Demo](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb) 可以按编号合并已完成的连续分段，配上对应的原片声音，另存到 Drive。
 * **五阶段脚本重构为可分片 CLI 工具**：借助 AI 编程工具（如 OpenAI Codex）将本地实验目录重构为低冗余、支持按时间段切片（Sharding）的标准化命令行管线，使全片 `25,701` 帧既能抗云端断连，又能轻松分发至多台电脑并行渲染、无损合流。
 
 ### 2. 诚邀更多同好与高性能设备加入共建

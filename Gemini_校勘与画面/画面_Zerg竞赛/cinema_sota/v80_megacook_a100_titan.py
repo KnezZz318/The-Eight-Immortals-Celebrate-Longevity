@@ -683,6 +683,7 @@ class Hypir512TemporalEngine:
         self.face_bs = 16 if self.vram_gb >= 36.0 else (8 if self.vram_gb >= 20.0 else 2)
         self.full_resolution = False
         self.v89 = self.fused_lora = False
+        self.close_first = False
         self.face_prompt = FACE_PROMPT_1987
         self.hypir = None
         self.face_txt = None
@@ -717,6 +718,9 @@ class Hypir512TemporalEngine:
         h.vae.disable_tiling()
         h.prepare_inputs(batch_size=1, prompt=self.face_prompt)
         self.face_txt = h.inputs["c_txt"]["text_embed"].detach().clone()
+        if self.close_first:
+            h.prepare_inputs(batch_size=1, prompt=FACE_PROMPT_1987)
+            self.medium_txt = h.inputs["c_txt"]["text_embed"].detach().clone()
         h.prepare_inputs(batch_size=1, prompt=BODY_PROMPT_1987)
         self.body_txt = h.inputs["c_txt"]["text_embed"].detach().clone()
         h.text_encoder.to("cpu")
@@ -779,6 +783,12 @@ class Hypir512TemporalEngine:
         self.to("cuda")
         while True:
             try:
+                if self.close_first:
+                    if widths is None or len(widths) != len(track_bgr_512):
+                        raise ValueError("Missing aligned face widths")
+                    return v89_quality.close_first_track(
+                        widths, lambda lo, hi, close: self._restore_hypir(
+                            track_bgr_512[lo:hi], median_fw_608, widths[lo:hi], medium=not close))
                 return self._restore_hypir(track_bgr_512, median_fw_608, widths)
             except torch.cuda.OutOfMemoryError:
                 if self.face_bs <= 1:
@@ -787,19 +797,21 @@ class Hypir512TemporalEngine:
                 print(f"[HYPIR] Retrying track at batch={self.face_bs}", flush=True)
             torch.cuda.empty_cache()
 
-    def _restore_hypir(self, track_bgr_512, median_fw_608, widths=None):
+    def _restore_hypir(self, track_bgr_512, median_fw_608, widths=None, *, medium=False):
         T = len(track_bgr_512)
         if T == 0:
             return []
         # Full-detail V8.5 resolution (2.5x MORE 35mm skin pores & silver hair strands than 320x320!):
         #   - Close-ups (>=75px@608): FULL 512x512 (eyeglasses glare protected separately via ParseNet class 3!)
         #   - Medium shots (26..74px@608): 448x448 (exact multiple of 64, ultra-crisp medium faces!)
-        proc_sz = 512 if self.full_resolution or median_fw_608 >= 75.0 else 448
+        use_v89 = self.v89 and not medium
+        proc_sz = 512 if not medium and (self.full_resolution or median_fw_608 >= 75.0) else 448
+        prompt = self.medium_txt if medium else self.face_txt
         work_bgr = [im if proc_sz == 512 else cv2.resize(im, (proc_sz, proc_sz), interpolation=cv2.INTER_AREA) for im in track_bgr_512]
         # Crisp 35mm film skin/hair restoration (172..180)
         ct = int(np.clip(180.0 - 6.0 * ((median_fw_608 - 28.0) / 80.0), 172.0, 180.0))
         ab = self.alphas_cp[ct]
-        if self.v89:
+        if use_v89:
             widths = torch.as_tensor(widths, device="cuda", dtype=torch.float32)
             coeffs = (194 - 16 * ((widths - 32) / 55)).round().clamp(178, 194).long()
             ab = self.alphas_cp[coeffs][:, None, None, None]
@@ -810,7 +822,7 @@ class Hypir512TemporalEngine:
         # Retain the original pixels as uint8 for color matching. No GPU->CPU->GPU round trip.
         refs = torch.from_numpy(np.stack(work_bgr)).cuda().flip(-1).permute(0, 3, 1, 2)
         inputs = refs
-        if self.v89:
+        if use_v89:
             conditioned = [v89_quality.preprocess_face(im, fw) for im, fw in zip(work_bgr, widths.tolist())]
             inputs = torch.from_numpy(np.stack(conditioned)).cuda().flip(-1).permute(0, 3, 1, 2)
             del conditioned
@@ -821,9 +833,9 @@ class Hypir512TemporalEngine:
             z_in = self.hypir.vae.encode(lq_b).latent_dist.mode() * sf
             eps = self.hypir.G(
                 z_in, torch.full((B,), 200, dtype=torch.long, device="cuda"),
-                encoder_hidden_states=self.face_txt.expand(B, -1, -1),
+                encoder_hidden_states=prompt.expand(B, -1, -1),
             ).sample
-            alpha = ab[s:s+B] if self.v89 else ab
+            alpha = ab[s:s+B] if use_v89 else ab
             z0 = (z_in.float() - torch.sqrt(1.0 - alpha) * eps.float()) / torch.sqrt(alpha)
             z_outs.append((z0 / sf).to(dtype=dt))
             del lq_b, z_in, eps, z0, ref_b
@@ -838,7 +850,7 @@ class Hypir512TemporalEngine:
             zb = z_smooth[s:s + self.face_bs]
             rb = refs[s:s + self.face_bs].float().div_(255)
             xb = ((self.hypir.vae.decode(zb).sample.float() + 1.0) * 0.5).clamp(0.0, 1.0)
-            if self.v89:
+            if use_v89:
                 from HYPIR.utils.common import wavelet_blur
                 xb = rt89.wavelet_lock(xb, rb, widths[s:s+len(rb)], wavelet_blur).clamp(0, 1)
             else:
@@ -1215,6 +1227,7 @@ class V80MegaCookPipeline:
         parsenet_weight: Path | None = None,
         bisenet_onnx: Path | None = None,
         v89: bool = False,
+        close_first: bool = False,
     ):
         if str(ref_dir) not in sys.path:
             sys.path.insert(0, str(ref_dir))
@@ -1287,6 +1300,7 @@ class V80MegaCookPipeline:
             if face_engine != "hypir512" or self.hypir is None or self.fvsr4x is None:
                 raise ValueError("V8.9 requires FlashVSR 4x and HYPIR 512 (A)")
             self.hypir.full_resolution = True
+            self.hypir.close_first = close_first
             self.hypir.face_prompt = v89_quality.FACE_PROMPT
             if self.dat.model is None or self.parser.kind == "ellipse" or not self.has_rec or not self.has_lmk68:
                 raise RuntimeError("V8.9 requires DAT, a semantic parser, ArcFace and 68 landmarks. Recheck Cell 3.")
@@ -1462,6 +1476,8 @@ class V80MegaCookPipeline:
                 if crops_clean[j] is None:
                     crops_clean[j] = crops_clean[min(valid, key=lambda k: abs(k - j))]
             if self.v89:
+                close_mix = (v89_quality.close_weights(tr["fw_608"])
+                             if getattr(self.hypir, "close_first", False) else None)
                 raw_segments = rt89.parse_batch(self.parser, crops_clean)
                 for j in range(L):
                     if tr["fw_608"][j] >= 40:
@@ -1525,7 +1541,8 @@ class V80MegaCookPipeline:
                                           v89_quality.alignment_error(p_a, FFHQ_DST_512)):
                         continue
                     fused_512, blur_corr = v89_quality.fuse_face(
-                        rest_512, anc_512, fw608, mar_d, ear_d, p_a if ear_l > 0 else None, use_cuda=True)
+                        rest_512, anc_512, fw608, mar_d, ear_d, p_a if ear_l > 0 else None, use_cuda=True,
+                        close_mix=float(close_mix[j]) if close_mix is not None else 1.0)
                 else:
                     fused_512, blur_corr = v8_structure_safe_face_fuse(rest_512, anc_512, fw608, mar_d, ear_d, is_sp)
 
@@ -1659,7 +1676,8 @@ class V80MegaCookPipeline:
 
             bgr = np.clip(comp, 0.0, 255.0).round().astype(np.uint8)
             if self.v89:
-                bgr = add_ear_gated_natural_eyes(bgr, per_frame_eyes[fi], threshold=0.26)
+                if not getattr(self.hypir, "close_first", False):
+                    bgr = add_ear_gated_natural_eyes(bgr, per_frame_eyes[fi], threshold=0.26)
                 outs.append(rt89.finish_frame(bgr, pre_pay[fi], float(wide_weights[fi]), protect, fn, self.lut_5d))
                 if return_raw:
                     raws_1280.append(cv2.resize(raw_pay[fi], (1280, 960), interpolation=cv2.INTER_LANCZOS4))
@@ -1684,7 +1702,8 @@ class V80MegaCookPipeline:
             "wide_frames": n_wide, "dat_masks": mask_stats,
             "tracks": len(tracks),
             "single_frame_tracks": sum(t["start"] == t["end"] for t in tracks),
-            "force_512": bool(self.hypir and self.hypir.full_resolution),
+            "close_first": bool(getattr(self.hypir, "close_first", False)),
+            "force_512": bool(self.hypir and self.hypir.full_resolution and not getattr(self.hypir, "close_first", False)),
             "face_batch": self.hypir.face_bs if self.hypir else None,
             "stage_seconds": {
                 "read_and_denoise": round(ts1 - started, 2), "body": round(track_start - ts1, 2),
@@ -1965,8 +1984,11 @@ def main():
     ap.add_argument("--protect-first", type=int, default=0,
                     help="Stop before rendering if any of the first N requested film chunks fail validation.")
     ap.add_argument("--v89", action="store_true", help="A at 512 with source-guided detail from chunk_083")
+    ap.add_argument("--close-first", action="store_true", help="V8.5 medium faces and V8.9 close-ups")
     ap.add_argument("--preview-chunks", nargs="+", type=int, help="Render only these chunks and skip assembly")
     args = ap.parse_args()
+    if args.close_first != (Path(args.chunks_dir).resolve().parent.name == "flashvsr4x_hypir512_close") or (args.close_first and not args.v89):
+        ap.error("Use the isolated V8.9 close-up directory for --close-first")
     if args.v89 and (args.mode != "full" or args.chunk_size != 80 or args.protect_first != 83
                      or args.start_chunk != 0 or args.end_chunk is not None
                      or "runs_v89" not in Path(args.chunks_dir).resolve().parts
@@ -2002,6 +2024,7 @@ def main():
             parsenet_weight=Path(args.parsenet_weight) if args.parsenet_weight else None,
             bisenet_onnx=Path(args.bisenet_onnx) if args.bisenet_onnx else None,
             v89=args.v89,
+            close_first=args.close_first,
         )
 
     if args.mode == "showdown":

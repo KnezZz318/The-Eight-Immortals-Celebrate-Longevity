@@ -12,6 +12,25 @@ import v89_quality as quality
 
 
 class QualityTest(unittest.TestCase):
+    def test_close_first_only_calls_needed_path(self):
+        for widths, expected in (([31.9, 42, 54, 39], False), ([85, 94, 110], True)):
+            def render(lo, hi, close):
+                self.assertEqual(close, expected)
+                return list(range(lo, hi))
+            self.assertEqual(quality.close_first_track(widths, render), list(range(len(widths))))
+
+    def test_close_first_same_frame_dissolve(self):
+        widths = np.arange(48, 100, dtype=np.float32)
+        w = quality.close_weights(widths)
+        np.testing.assert_allclose(w, quality.close_weights(widths[::-1])[::-1])
+        self.assertTrue(np.all((np.diff(w) >= 0) & (np.diff(w) < 0.12)))
+        def render(lo, hi, close):
+            return [np.full((2, 2, 3), i + 100 * close, np.uint8) for i in range(lo, hi)]
+        out = quality.close_first_track(widths, render)
+        np.testing.assert_allclose([f[0,0,0] for f in out], np.arange(len(w)) + 100*w, atol=.51)
+        self.assertAlmostEqual(w[27], .5)
+        self.assertEqual(quality.close_weights([42, 42, 90, 42, 42]).max(), 0)
+
     def test_zoom_ramp_and_dropouts(self):
         def face(w):
             return [{"bbox": [2, 3, 2 + w, 80], "score": 0.7}]

@@ -50,6 +50,7 @@ class RunnerTest(unittest.TestCase):
             runner.run()
         command = call.call_args.args[0]
         self.assertIn("--v89", command)
+        self.assertNotIn("--close-first", command)
         self.assertEqual(command[command.index("--protect-first") + 1], "83")
         self.assertEqual(command[command.index("--chunks-dir") + 1], str(self.new))
         self.assertEqual(command[command.index("--out-master") + 1], str(runner.master_path()))
@@ -67,6 +68,47 @@ class RunnerTest(unittest.TestCase):
             runner._seed_prefix()
         self.assertEqual(dest.read_bytes(), b"Z" * 80)
         self.assertEqual(src.read_bytes(), b"A" * 80)
+
+    def test_close_first_keeps_legacy_previews_and_stages_separate(self):
+        root = runner.run_dir(True)
+        close = root / runner.CHUNKS
+        self.assertEqual(root.name, "flashvsr4x_hypir512_close")
+        self.assertNotEqual(runner.stage_dir(True), runner.STAGE)
+        for i in range(83):
+            make_chunk(self.old, i)
+        for i in runner.PREVIEWS:
+            make_chunk(self.new, i, b"B")
+        make_chunk(close, 89, b"C")
+        with patch.object(runner.subprocess, "run") as call, patch.object(runner, "_add_original_audio") as mux:
+            runner.run(close_first=True)
+        cmd = call.call_args.args[0]
+        self.assertEqual(cmd[cmd.index("--v89") + 1], "--close-first")
+        self.assertEqual(cmd[cmd.index("--chunks-dir") + 1], str(close))
+        self.assertEqual(cmd[cmd.index("--stage-dir") + 1], str(runner.stage_dir(True)))
+        self.assertEqual(cmd[cmd.index("--out-master") + 1], str(runner.master_path(True)))
+        self.assertEqual(cmd[cmd.index("--protect-first") + 1], "83")
+        self.assertNotIn("--preview-chunks", cmd)
+        mux.assert_called_once_with(True)
+        self.assertEqual(runner._pair(close, 82)[0].read_bytes(), b"A" * 80)
+        self.assertFalse(runner._pair(close, 83)[0].exists())
+        self.assertEqual(runner._pair(close, 89)[0].read_bytes(), b"C" * 80)
+
+        def render(command, **kwargs):
+            self.assertIn("--close-first", command)
+            self.assertEqual(command[command.index("--preview-chunks") + 1:], ["83", "94", "98"])
+            for i in (83, 94, 98):
+                make_chunk(close, i, b"C")
+
+        with patch.object(runner.subprocess, "run", side_effect=render) as call:
+            runner.run(preview=True, close_first=True)
+            runner.run(preview=True, close_first=True)
+            self.assertEqual(call.call_count, 1)
+        for i in runner.PREVIEWS:
+            self.assertEqual(runner._pair(self.new, i)[0].read_bytes(), b"B" * 80)
+        with patch.object(runner.v85, "_validate") as master, patch.object(runner, "_validate_audio") as audio:
+            runner.validate_outputs(True)
+            master.assert_called_once_with(root / runner.master_path().name, with_sound=False)
+            audio.assert_called_once_with(root / runner.audio_path().name)
 
     def test_missing_or_corrupt_source_stops_before_render(self):
         video, csv = make_chunk(self.old, 0)
@@ -259,13 +301,22 @@ class RunnerTest(unittest.TestCase):
         with patch("runpy.run_path", return_value=api), patch.dict(sys.modules, {"IPython.display": display}), \
                 patch.object(runner.subprocess, "run") as call:
             six = code[3].replace("/content/baxian/colab/render_v89.py", Path(runner.__file__).as_posix())
-            exec(six, {})
+            scope = {}
+            exec(six, scope)
             api["run"].assert_called_once_with(preview=False, hard_audit=False, overwrite_preview=False,
-                                               reverify_prefix=False)
+                                               reverify_prefix=False, close_first=False)
+            self.assertEqual(scope["RUN"], runner.run_dir())
+            self.assertEqual(scope["MASTER"], str(runner.master_path()))
+            six = six.replace("CLOSE_FIRST = False", "CLOSE_FIRST = True")
+            exec(six, scope)
+            self.assertTrue(api["run"].call_args.kwargs["close_first"])
+            self.assertEqual(scope["RUN"], runner.run_dir(True))
+            self.assertEqual(scope["MASTER"], str(runner.master_path(True)))
             six = six.replace("PREVIEW_ONLY = False", "PREVIEW_ONLY = True")
             exec(six, {})
             self.assertEqual(display.Video.call_count, 4)
             self.assertIn("concat", call.call_args_list[0].args[0])
+            self.assertEqual(Path(call.call_args_list[0].args[0][-1]).parent, runner.stage_dir(True))
             self.assertIn("scale=640:480:flags=lanczos", call.call_args.args[0])
             self.assertIn("23", call.call_args.args[0])
             exec(six.replace("HARD_AUDIT = False", "HARD_AUDIT = True"), {})

@@ -24,16 +24,22 @@ BLOCK_SIZE = 1024 * 1024
 INVALID_MEDIA = (subprocess.CalledProcessError, RuntimeError, ValueError, KeyError, TypeError, csv.Error)
 
 
-def run_dir():
-    return v85.OUT / "runs_v89" / v85.run_dir("A").name
+def run_dir(close_first=False):
+    # Old notebooks pass no flag. Never mix their 512-only renders with close-first.
+    name = v85.run_dir("A").name + ("_close" if close_first else "")
+    return v85.OUT / "runs_v89" / name
 
 
-def master_path():
-    return run_dir() / "八仙庆寿 · 无字画面母版_V89.mp4"
+def stage_dir(close_first=False):
+    return STAGE.with_name(STAGE.name + "_close") if close_first else STAGE
 
 
-def audio_path():
-    return run_dir() / "八仙庆寿 · 原声观看版_V89.mp4"
+def master_path(close_first=False):
+    return run_dir(close_first) / "八仙庆寿 · 无字画面母版_V89.mp4"
+
+
+def audio_path(close_first=False):
+    return run_dir(close_first) / "八仙庆寿 · 原声观看版_V89.mp4"
 
 
 def _drive(fn, *args, **kwargs):
@@ -145,9 +151,9 @@ def _write_manifest(path, data):
     tmp.replace(path)
 
 
-def _seed_prefix(reverify_prefix=False):
+def _seed_prefix(reverify_prefix=False, *, close_first=False):
     src = v85.run_dir("A") / CHUNKS
-    dst = run_dir() / CHUNKS
+    dst = run_dir(close_first) / CHUNKS
     _drive((dst / "id_logs").mkdir, parents=True, exist_ok=True)
     path = dst / ".prefix_manifest.json"
     cache = _drive(_read_manifest, path)
@@ -165,12 +171,14 @@ def _seed_prefix(reverify_prefix=False):
             print(f"[V8.9] 已核对 V8.5 前缀 {i + 1}/{FIRST_NEW}", flush=True)
 
 
-def build_command(preview_indices=None):
+def build_command(preview_indices=None, *, close_first=False):
     cmd = v85.build_command("full", "A", protect_first=FIRST_NEW)
-    cmd[cmd.index("--chunks-dir") + 1] = str(run_dir() / CHUNKS)
-    cmd[cmd.index("--stage-dir") + 1] = str(STAGE)
-    cmd[cmd.index("--out-master") + 1] = str(master_path())
+    cmd[cmd.index("--chunks-dir") + 1] = str(run_dir(close_first) / CHUNKS)
+    cmd[cmd.index("--stage-dir") + 1] = str(stage_dir(close_first))
+    cmd[cmd.index("--out-master") + 1] = str(master_path(close_first))
     cmd.append("--v89")
+    if close_first:
+        cmd.append("--close-first")
     if preview_indices is not None:
         if not preview_indices or not set(preview_indices).issubset(PREVIEWS + HARD_AUDIT):
             raise ValueError(f"试片必须选自 {PREVIEWS} 或 {HARD_AUDIT}")
@@ -188,13 +196,13 @@ def _validate_audio(path):
         raise RuntimeError(f"观看版音轨不是 AAC · {path}")
 
 
-def validate_outputs():
-    _drive(v85._validate, master_path(), with_sound=False)
-    _drive(_validate_audio, audio_path())
+def validate_outputs(close_first=False):
+    _drive(v85._validate, master_path(close_first), with_sound=False)
+    _drive(_validate_audio, audio_path(close_first))
 
 
-def _add_original_audio():
-    master, output = master_path(), audio_path()
+def _add_original_audio(close_first=False):
+    master, output = master_path(close_first), audio_path(close_first)
     _drive(v85._validate, master, with_sound=False)
     existing = _drive(_stat_or_none, output)
     if existing and existing.st_mtime_ns >= _drive(master.stat).st_mtime_ns:
@@ -203,8 +211,9 @@ def _add_original_audio():
             return output
         except INVALID_MEDIA as exc:
             print(f"原声观看版未通过检查，重新封装 · {exc}", flush=True)
-    STAGE.mkdir(parents=True, exist_ok=True)
-    tmp = STAGE / "audio_master.tmp.mp4"
+    stage = stage_dir(close_first)
+    stage.mkdir(parents=True, exist_ok=True)
+    tmp = stage / "audio_master.tmp.mp4"
     partial = output.with_suffix(".partial.mp4")
     try:
         subprocess.run([
@@ -223,10 +232,10 @@ def _add_original_audio():
     return output
 
 
-def _preview_pending(i, overwrite=False):
+def _preview_pending(i, overwrite=False, *, close_first=False):
     if i < FIRST_NEW or i not in PREVIEWS + HARD_AUDIT:
         raise ValueError(f"禁止改动非试片分段 {i}")
-    root = run_dir() / CHUNKS
+    root = run_dir(close_first) / CHUNKS
     video, log = _pair(root, i)
     candidates = [video, log, video.with_suffix(".copying.mp4"), log.with_suffix(".partial.csv"),
                   video.with_suffix(".mp4.partial"), log.with_suffix(".csv.partial")]
@@ -244,7 +253,7 @@ def _preview_pending(i, overwrite=False):
                 return False
             bucket = "previous_previews"
     # Keep the old V8.9 files recoverable, including valid previews explicitly replaced.
-    archive = run_dir() / bucket / f"chunk_{i:03d}_{time.time_ns()}"
+    archive = root.parent / bucket / f"chunk_{i:03d}_{time.time_ns()}"
     _drive(archive.mkdir, parents=True, exist_ok=True)
     for item in present:
         _drive(item.rename, archive / item.name)
@@ -270,23 +279,27 @@ def _preview_estimate(folder, pending):
     return p["gpu"], missing, missing * p["sec_per_frame"] / 3600
 
 
-def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefix=False):
+def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefix=False, *, close_first=False):
     if not v85.SOURCE.is_file() or not v85.OUT.is_dir():
         raise RuntimeError("未找到本地素材或 Drive 输出目录。新运行时请先运行 Cell 1–3。")
     env = dict(os.environ, FACE_MODEL_DIR="/content/weights/buffalo_l", PYTHONUNBUFFERED="1")
-    print(f"[V8.9] A 组 · {run_dir()}", flush=True)
-    if preview or hard_audit or overwrite_preview:
+    folder = run_dir(close_first) / CHUNKS
+    preview = preview or hard_audit or overwrite_preview
+    mode = "仅试片，完成后停止" if preview else "全片渲染 / 续跑"
+    profile = "近景优先" if close_first else "原版全 512"
+    print(f"[V8.9] {mode} · A 组 · {profile} · {folder.parent}", flush=True)
+    if preview:
         indices = HARD_AUDIT if hard_audit else PREVIEWS
-        pending = [i for i in indices if _preview_pending(i, overwrite_preview)]
+        pending = [i for i in indices if _preview_pending(i, overwrite_preview, close_first=close_first)]
         if pending:
-            subprocess.run(build_command(pending), env=env, check=True)
+            subprocess.run(build_command(pending, close_first=close_first), env=env, check=True)
         for i in indices:
-            video, log = _pair(run_dir() / CHUNKS, i)
+            video, log = _pair(folder, i)
             _drive(_validate_pair, video, log, i)
             print("已验证试片", video, flush=True)
         print("试片已完成。上面的 ETA 只计算试片。", flush=True)
         try:
-            estimate = _drive(_preview_estimate, run_dir() / CHUNKS, pending)
+            estimate = _drive(_preview_estimate, folder, pending)
             if estimate:
                 gpu, frames, hours = estimate
                 print(f"按本次 {gpu} 的 {len(pending)} 段试片估算，整片约剩 {frames:,} 帧，"
@@ -296,15 +309,16 @@ def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefi
             print(f"暂时无法估时，已验证的试片可继续使用。{exc}", flush=True)
         return
 
-    _seed_prefix(reverify_prefix)
+    _seed_prefix(reverify_prefix, close_first=close_first)
     print("[V8.9] 保留 000–082，从 083 起仅复用本版已完成的分段。", flush=True)
-    subprocess.run(build_command(), env=env, check=True)
-    print("无声画面母版", master_path(), flush=True)
-    print("原声观看版", _add_original_audio(), flush=True)
+    subprocess.run(build_command(close_first=close_first), env=env, check=True)
+    print("无声画面母版", master_path(close_first), flush=True)
+    print("原声观看版", _add_original_audio(close_first), flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="从 chunk_083 开始渲染或续跑 V8.9 全片。")
+    parser.add_argument("--close-first", action="store_true", help="近景优先，使用独立的 _close 目录。")
     parser.add_argument("--preview", action="store_true", help="仅渲染 083、089、094、098，全片复用试片。")
     parser.add_argument("--hard-audit", action="store_true", help="仅试跑 140、165、218、290、292。")
     parser.add_argument("--overwrite-preview", action="store_true", help="备份并重做本组 V8.9 试片。")

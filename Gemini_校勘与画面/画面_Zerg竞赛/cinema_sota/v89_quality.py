@@ -45,6 +45,40 @@ def face_gain(width):
     return _ramp(width, 22, 32)
 
 
+def close_weights(widths):
+    """Use local widths, including the track context, to avoid chunk-wide mode flips."""
+    w = np.asarray(widths, dtype=np.float32)
+    if w.ndim != 1 or not np.isfinite(w).all():
+        raise ValueError("Expected a finite face width for each aligned crop")
+    if not w.size:
+        return w
+    # Suppress single-frame box jitter. Use the same dissolve on a zoom in either direction.
+    med = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(w, 2, mode="edge"), 5), axis=-1)
+    mix = _ramp(med, 68.0, 82.0)
+    return np.convolve(np.pad(mix, 2, mode="edge"), [1, 2, 3, 2, 1], mode="valid") / 9
+
+
+def close_first_track(widths, render):
+    """Render only the required ranges. Blend aligned crops at the same instant."""
+    weights = close_weights(widths)
+    result = [None] * len(weights)
+    for close, needed in ((False, weights < 1), (True, weights > 0)):
+        active = np.flatnonzero(needed)
+        if not active.size:
+            continue
+        # Keep three frames for temporal HYPIR on each side of the overlap.
+        for run in np.split(active, np.flatnonzero(np.diff(active) > 7) + 1):
+            lo, hi = max(0, int(run[0]) - 3), min(len(weights), int(run[-1]) + 4)
+            frames = render(lo, hi, close)
+            if len(frames) != hi - lo:
+                raise ValueError("Incomplete face track")
+            for i in run:
+                new = frames[i - lo]
+                result[i] = (new if result[i] is None else
+                             cv2.addWeighted(result[i], 1.0 - weights[i], new, weights[i], 0))
+    return result
+
+
 def dat_gain(wide):
     # DAT is expensive. Its contribution goes to zero before we skip inference.
     return _ramp(wide, 0.15, 0.70)
@@ -241,16 +275,18 @@ def _eye_guard(fused, anc, landmarks):
     return fused
 
 
-def fuse_face(rest, anc, fw, mar_diff, ear_diff, landmarks=None, *, use_cuda=False):
+def fuse_face(rest, anc, fw, mar_diff, ear_diff, landmarks=None, *, use_cuda=False, close_mix=1.0):
     """Penalize expression loss once, after landmark validation and before paste."""
     corr = _inner_corr(rest, anc, fw, use_cuda)
     expr = np.clip(2.5 * max(0, mar_diff - 0.05) + 1.8 * max(0, ear_diff - 0.04), 0, 0.55)
     drift = np.clip((0.8 - corr) / 0.22, 0, 0.45)
-    macro = min(0.72, 0.08 + 0.35 * expr + 0.25 * drift)
-    detail = min(0.45, 0.35 * expr + 0.25 * drift)
+    # Restore V8.5's 18% coarse / 5% fine source contribution on medium faces.
+    medium = 1.0 - close_mix
+    macro = min(0.72, 0.08 + 0.10 * medium + 0.35 * expr + 0.25 * drift)
+    detail = min(0.45, 0.05 * medium + 0.35 * expr + 0.25 * drift)
     # By linearity, filtering the signed difference needs one blur instead of two.
     delta = anc.astype(np.float32) - rest
-    coarse = _blur_scales(delta, (24.0,), use_cuda)[0]
+    coarse = _blur_scales(delta, (24.0 - 6.0 * medium,), use_cuda)[0]
     mixed = rest + np.float32(macro) * coarse + np.float32(detail) * (delta - coarse)
     fused = np.rint(np.clip(mixed, 0, 255)).astype(np.uint8)
     return _eye_guard(fused, anc, landmarks), corr
