@@ -79,6 +79,7 @@ from v44_master_engine import (  # noqa: E402
     LORA_MODS,
     add_subtle_35mm_kodak_grain,
     compute_skin_guard_mask_608,
+    fix_magenta_bar_yuv,
     load_cube_lut_torch_standalone,
     load_magenta_flags,
     load_yuv_patches,
@@ -88,6 +89,8 @@ from v44_master_engine import (  # noqa: E402
 from v85_dat import dat_mask_cache
 from v85_masks import face_mask
 from v85_quality import anchor_contours, protect_expression, restore_bidirectional
+import v89_quality
+import v89_runtime as rt89
 from v70_video_cinema_sota import (  # noqa: E402
     DEFAULT_PILOTS,
     FFHQ_DST_512,
@@ -146,7 +149,7 @@ def _clean_vhs_horizontal_streaks(frames_608: list[np.ndarray], clean_indices: r
             cur_g = cv2.cvtColor(src[idx], cv2.COLOR_BGR2GRAY)
             cur_gb = cv2.GaussianBlur(cur_g, (9, 9), 2.5)
             warps = [cur]
-            for d in (-2, -1, 1, 2):
+            for d in ((1, 2, 3, 4) if idx == valid_pool_lo else (-2, -1, 1, 2)):
                 ni = idx + d
                 if ni < valid_pool_lo or ni > valid_pool_hi:
                     continue
@@ -177,17 +180,35 @@ class SourceReaderV8:
       - f23277..23286 (10f): 100% REAL frames preserved & cleaned via 2-pass directional VHS streak removal!
     """
 
-    def __init__(self, p15: str, patches: dict, mflags: dict, rife_dir: Path | None = None):
+    def __init__(self, p15: str, patches: dict, mflags: dict, rife_dir: Path | None = None, z5_cache=None):
+        self.z5_cache = z5_cache
         self.p15, self.patches, self.mflags, self.rife_dir = p15, patches, mflags, rife_dir
         self._z5_fixed: dict[int, np.ndarray] | None = None
 
     def _build_z5(self) -> dict[int, np.ndarray]:
         if self._z5_fixed is not None:
             return self._z5_fixed
+        if self.z5_cache and self.z5_cache.exists():
+            arr = np.load(self.z5_cache, allow_pickle=False)
+            if arr.shape != (18, 456, 608, 3) or arr.dtype != np.uint8:
+                raise ValueError(f"Invalid zone 5 cache: {self.z5_cache}")
+            self._z5_fixed = dict(enumerate(arr, Z5_START))
+            return self._z5_fixed
         # Read RAW UNPATCHED f23266..23289 (24 frames) through exact clean 608x456 chromashift pipeline!
-        raw_24 = read_clean_p15_range_608(self.p15, 23266, 24, {}, self.mflags)
+        flags = self.mflags.copy()
+        if self.z5_cache:
+            flags.pop(23284, None)
+        raw_24 = read_clean_p15_range_608(self.p15, 23266, 24, {}, flags)
         # Clean thin horizontal VHS tracking streaks on REAL frames f23277..23286 (indices 11..20, using clean pool 11..23)
         cleaned_24 = _clean_vhs_horizontal_streaks(raw_24, range(11, 21), valid_pool_lo=11, valid_pool_hi=23)
+        if self.z5_cache and 23284 in self.mflags:
+            # Only replace chroma in affected rows. Do not resample the rest of the frame.
+            bank = {i: cv2.cvtColor(cv2.resize(cleaned_24[i - 23266], (640, 480)), cv2.COLOR_BGR2YUV_I420)
+                    for i in (23283, 23284, 23285)}
+            fixed = fix_magenta_bar_yuv(bank[23284], bank, 23284, {23284: (23283, 23285)})
+            delta = cv2.cvtColor(fixed, cv2.COLOR_YUV2BGR_I420).astype(np.int16)
+            delta -= cv2.cvtColor(bank[23284], cv2.COLOR_YUV2BGR_I420)
+            cleaned_24[18] = np.clip(cleaned_24[18] + cv2.resize(delta, (608, 456)), 0, 255).astype(np.uint8)
 
         f23268 = raw_24[2]        # intact real
         f23270 = raw_24[4]        # intact clean real!
@@ -203,6 +224,10 @@ class SourceReaderV8:
             z5[23271 + k] = fr
         for fn in range(23277, 23287):
             z5[fn] = cleaned_24[fn - 23266].copy()
+        if self.z5_cache:
+            tmp = self.z5_cache.with_suffix(".partial.npy")
+            np.save(tmp, np.stack([z5[i] for i in range(Z5_START, Z5_END + 1)]), allow_pickle=False)
+            tmp.replace(self.z5_cache)
         self._z5_fixed = z5
         print("[V8.0 ZONE 5] Smart Real-Frame Recovery ready: real f23270 + 10 streak-cleaned real f23277..23286 + short 1f+6f RIFE!", flush=True)
         return self._z5_fixed
@@ -219,7 +244,7 @@ class SourceReaderV8:
         return buf
 
 
-def vhs_despeckle_and_filmic_recovery(bgr_608: np.ndarray, is_wide: bool = False) -> np.ndarray:
+def vhs_despeckle_and_filmic_recovery(bgr_608: np.ndarray, is_wide: bool = False, v89=False) -> np.ndarray:
     """
     Remove isolated 1-3px bright/dark VHS impulse specks (prevents glasses glitter & mouth-corner hooks!)
     + Filmic highlight recovery with gentle warm-yellow highlight roll-off (eliminates yellow cheek blotch!).
@@ -233,11 +258,20 @@ def vhs_despeckle_and_filmic_recovery(bgr_608: np.ndarray, is_wide: bool = False
     g_ex = f[..., 1] - np.maximum(f[..., 2], f[..., 0] * 0.92)
     not_curt = 1.0 - np.clip((g_ex - 16.0) / 28.0, 0.0, 1.0)
     lab = cv2.cvtColor(clean, cv2.COLOR_BGR2LAB).astype(np.float32)
-    L = lab[..., 0]
+    # Keep the original exposure for the second knee instead of reading the
+    # already-compressed L channel through a NumPy view.
+    L = lab[..., 0].copy() if v89 else lab[..., 0]
     over = np.clip((L - 186.0) / 69.0, 0.0, 1.0)
     mask = cv2.GaussianBlur((over * not_curt).astype(np.float32), (0, 0), 2.5)
     lab[..., 0] = np.clip(L - 28.0 * (over ** 1.30) * not_curt, 0, 255)
-    yellow_clip = np.clip((lab[..., 2] - 144.0) / 22.0, 0.0, 1.0) * np.clip((L - 170.0) / 55.0, 0.0, 1.0) * not_curt
+    if v89:
+        warm = ((lab[..., 1] > 130) & (lab[..., 2] > 134)).astype(np.float32) * not_curt
+        skin_ctx = cv2.GaussianBlur(cv2.dilate(warm, np.ones((13, 13), np.uint8)), (0, 0), 8)
+        knee = (np.clip((L - 210) / 45, 0, 1) ** 1.15) * skin_ctx * not_curt
+        lab[..., 0] -= 20 * knee
+        for c, target in ((1, 137), (2, 141)):
+            lab[..., c] += knee * np.clip(target - lab[..., c], 0, 9)
+    yellow_clip = np.clip((lab[..., 2] - (152.0 if v89 else 144.0)) / 22.0, 0.0, 1.0) * np.clip((L - 170.0) / 55.0, 0.0, 1.0) * not_curt
     lab[..., 2] = np.clip(lab[..., 2] + (3.2 if is_wide else 1.8) * mask - 11.0 * yellow_clip, 0, 255)
     lab[..., 1] = np.clip(lab[..., 1] + (5.2 if is_wide else 3.5) * mask - 2.0 * yellow_clip, 0, 255)
     return cv2.cvtColor(lab.round().astype(np.uint8), cv2.COLOR_LAB2BGR)
@@ -452,6 +486,8 @@ class FlashVSRNative4xEngine:
         self.repo = flashvsr_repo
         self.model_dir = model_dir
         self.mode = mode
+        self.v89 = False
+        self.layout = 0
         self.vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
         self.win_payload = 37 if self.vram_gb >= 70.0 else (29 if self.vram_gb >= 36.0 else 21)
         self.vae_tile = (48, 48) if self.vram_gb >= 36.0 else (34, 34)
@@ -511,37 +547,45 @@ class FlashVSRNative4xEngine:
             torch.cuda.empty_cache()
 
     @torch.no_grad()
-    def _run_window(self, frames_608: list[np.ndarray]) -> list[np.ndarray]:
+    def _run_window(self, frames_608: list[np.ndarray], lo=0, hi=None) -> list[np.ndarray]:
         _activate_src_repo(self.repo)
         self._ensure_loaded()
         N = len(frames_608)
         N_pad = 21 if N < 21 else ((N - 5 + 7) // 8) * 8 + 5
         F_tot = N_pad + 4
+        hi = N if hi is None else hi
 
         # Native 4x: 608x456 -> 2432x1824, reflect-pad to 2560x1920 (exact x128!)
         # With fast TCDecoder (<2GB VRAM!), A100 uses 2x2 (1408x1024); L4 uses 3x2 (1024x1024) — ZERO DiT offload!
-        if self.vram_gb >= 36.0:
+        if (self.layout == 2 if self.v89 else self.vram_gb >= 36.0):
             xs, ys, ov_x, ov_y = [(0, 1408), (1152, 2560)], [(0, 1024), (896, 1920)], 256, 128
         else:
             xs, ys, ov_x, ov_y = [(0, 1024), (768, 1792), (1536, 2560)], [(0, 1024), (896, 1920)], 256, 128
-        canvas = np.zeros((N, 1920, 2560, 3), dtype=np.float32)
+        canvas = np.zeros((hi - lo, 1920, 2560, 3), dtype=np.float32)
         # The tile weights are identical in every frame.
         wsum = np.zeros((1920, 2560, 1), dtype=np.float32)
 
         # Build padded RGB sequence on CPU as uint8 (low RAM!)
-        seq_u8 = []
-        for i in range(F_tot):
-            up4 = cv2.resize(frames_608[min(i, N - 1)], (2432, 1824), interpolation=cv2.INTER_CUBIC)
-            pad = cv2.copyMakeBorder(up4, 48, 48, 64, 64, cv2.BORDER_REFLECT_101)  # 1920x2560
-            seq_u8.append(cv2.cvtColor(pad, cv2.COLOR_BGR2RGB))
+        # Upsample one tile at a time to avoid another 1.5 GB full-frame buffer.
+        def prepare_tile(y0, y1, x0, x1):
+            pixels = np.empty((F_tot, y1-y0, x1-x0, 3), np.uint8)
+            for i, frame in enumerate(frames_608):
+                up = cv2.resize(frame, (2432, 1824), interpolation=cv2.INTER_CUBIC)
+                pad = cv2.copyMakeBorder(up, 48, 48, 64, 64, cv2.BORDER_REFLECT_101)
+                cv2.cvtColor(pad[y0:y1, x0:x1], cv2.COLOR_BGR2RGB, dst=pixels[i])
+            pixels[N:] = pixels[N-1]
+            return pixels
 
         for y0, y1 in ys:
             for x0, x1 in xs:
                 th, tw = y1 - y0, x1 - x0
                 # Upload compact pixels once per tile and normalize in CUDA.
-                pixels = np.stack([im[y0:y1, x0:x1] for im in seq_u8])
+                pixels = prepare_tile(y0, y1, x0, x1)
                 tile = torch.from_numpy(pixels).cuda().permute(3, 0, 1, 2)
-                lq_t = tile.float().div_(127.5).sub_(1).to(torch.bfloat16).contiguous().unsqueeze(0)
+                lq_t = torch.empty(tile.shape, dtype=torch.bfloat16, device=tile.device)
+                for t in range(0, F_tot, 8):
+                    lq_t[:, t:t+8].copy_(tile[:, t:t+8].float().div_(127.5).sub_(1))
+                lq_t = lq_t.unsqueeze(0)
                 del pixels, tile
                 out_t = self.pipe(
                     prompt="", negative_prompt="", cfg_scale=1.0, num_inference_steps=1, seed=0,
@@ -551,8 +595,9 @@ class FlashVSRNative4xEngine:
                     kv_ratio=3.0, local_range=11, color_fix=False,
                     unload_dit=(self.mode == "full" and self.vram_gb < 55.0),
                 )
-                tile_np = ((out_t[:, :N].float().permute(1, 2, 3, 0).cpu() + 1.0) * 0.5).clamp(0, 1).numpy()
-                del lq_t, out_t
+                del lq_t
+                if out_t.size(1) < hi:
+                    raise RuntimeError("FlashVSR returned a short tile")
 
                 wy = np.ones(th, dtype=np.float32)
                 wx = np.ones(tw, dtype=np.float32)
@@ -565,26 +610,46 @@ class FlashVSRNative4xEngine:
                 if x1 < 2560:
                     wx[-ov_x:] = 0.5 - 0.5 * np.cos(np.linspace(np.pi, 0, ov_x, dtype=np.float32))
                 m = (wy[:, None] * wx[None, :])[..., None]
-                tile_np *= m
-                canvas[:, y0:y1, x0:x1, :] += tile_np
+                for t in range(lo, hi, 4):
+                    end = min(t+4, hi)
+                    tile_np = out_t[:, t:end].float().permute(1, 2, 3, 0).cpu().numpy()
+                    tile_np += 1
+                    tile_np *= 0.5
+                    tile_np.clip(0, 1, out=tile_np)
+                    canvas[t-lo:end-lo, y0:y1, x0:x1, :] += tile_np * m
                 wsum[y0:y1, x0:x1, :] += m
-                del tile_np
+                del tile_np, out_t
 
-        del seq_u8
         outs = []
-        for i in range(N):
+        for i in range(hi - lo):
             full4 = (canvas[i, 48:1872, 64:2496, :] / np.maximum(wsum[48:1872, 64:2496, :], 1e-5)) * 255.0
             bgr4 = cv2.cvtColor(full4.astype(np.float32), cv2.COLOR_RGB2BGR)
             bgr_1280 = cv2.resize(bgr4, (1280, 960), interpolation=cv2.INTER_AREA)
-            ref_up = cv2.resize(frames_608[i], (1280, 960), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
-            outs.append(wavelet_color_lock_np(bgr_1280, ref_up, sigma=22.0).round().astype(np.uint8))
+            ref_up = cv2.resize(frames_608[lo + i], (1280, 960), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+            outs.append(wavelet_color_lock_np(bgr_1280, ref_up, sigma=36.0 if self.v89 else 22.0).round().astype(np.uint8))
         del canvas, wsum
         gc.collect()
         return outs
 
-    def process_sequence(self, frames_608: list[np.ndarray], lead_warmup: int = 0) -> list[np.ndarray]:
+    def process_sequence(self, frames_608: list[np.ndarray], lead_warmup: int = 0, tail=0) -> list[np.ndarray]:
         total = len(frames_608)
-        payload = total - lead_warmup
+        payload = total - lead_warmup - tail
+        if self.v89:
+            modes = [(80, 2), (40, 2), (29, 2), (29, 3)]
+            for self.win_payload, self.layout in modes[modes.index((self.win_payload, self.layout)):]:
+                print(f"[V8.9 FlashVSR] {self.layout}x2 | payload={self.win_payload} | tail={tail}", flush=True)
+                try:
+                    return rt89.streaming_windows(frames_608, lead_warmup, payload, self.win_payload, self._run_window)
+                except torch.cuda.OutOfMemoryError:
+                    if self.layout == 3:
+                        raise
+                    print("[V8.9] Retrying this chunk with a smaller FlashVSR window", flush=True)
+                finally:
+                    self.offload()
+                # Clear streaming state before repeating the entire chunk.
+                self.pipe = None
+                gc.collect()
+                torch.cuda.empty_cache()
         results: list[np.ndarray] = []
         pos = lead_warmup
         while pos < total:
@@ -617,6 +682,8 @@ class Hypir512TemporalEngine:
         self.vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
         self.face_bs = 16 if self.vram_gb >= 36.0 else (8 if self.vram_gb >= 20.0 else 2)
         self.full_resolution = False
+        self.v89 = self.fused_lora = False
+        self.face_prompt = FACE_PROMPT_1987
         self.hypir = None
         self.face_txt = None
         self.body_txt = None
@@ -641,10 +708,14 @@ class Hypir512TemporalEngine:
             lora_modules=LORA_MODS, lora_rank=256, model_t=200, coeff_t=176, device="cuda",
         )
         h.init_models()
+        if self.v89 and hasattr(h.G, "fuse_lora") and hasattr(h.G, "unload_lora"):
+            h.G.fuse_lora(safe_fusing=True)
+            h.G.unload_lora()
+            self.fused_lora = True
         h.G = h.G.to(memory_format=torch.channels_last)
         h.vae = h.vae.to(memory_format=torch.channels_last)
         h.vae.disable_tiling()
-        h.prepare_inputs(batch_size=1, prompt=FACE_PROMPT_1987)
+        h.prepare_inputs(batch_size=1, prompt=self.face_prompt)
         self.face_txt = h.inputs["c_txt"]["text_embed"].detach().clone()
         h.prepare_inputs(batch_size=1, prompt=BODY_PROMPT_1987)
         self.body_txt = h.inputs["c_txt"]["text_embed"].detach().clone()
@@ -671,6 +742,8 @@ class Hypir512TemporalEngine:
         if T <= 1:
             return z_seq
         grays = [cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) for im in imgs_bgr]
+        if self.v89:
+            grays = [cv2.resize(g, (256, 256), interpolation=cv2.INTER_AREA) for g in grays]
         gh, gw = grays[0].shape
         yy, xx = np.mgrid[:H, :W].astype(np.float32)
 
@@ -701,12 +774,12 @@ class Hypir512TemporalEngine:
 
     @torch.no_grad()
     def restore_track_512(self, track_bgr_512: list[np.ndarray], median_fw_608: float,
-                          ref_512: np.ndarray | None = None) -> list[np.ndarray]:
+                          ref_512: np.ndarray | None = None, *, widths=None) -> list[np.ndarray]:
         self._ensure_loaded()
         self.to("cuda")
         while True:
             try:
-                return self._restore_hypir(track_bgr_512, median_fw_608)
+                return self._restore_hypir(track_bgr_512, median_fw_608, widths)
             except torch.cuda.OutOfMemoryError:
                 if self.face_bs <= 1:
                     raise
@@ -714,7 +787,7 @@ class Hypir512TemporalEngine:
                 print(f"[HYPIR] Retrying track at batch={self.face_bs}", flush=True)
             torch.cuda.empty_cache()
 
-    def _restore_hypir(self, track_bgr_512, median_fw_608):
+    def _restore_hypir(self, track_bgr_512, median_fw_608, widths=None):
         T = len(track_bgr_512)
         if T == 0:
             return []
@@ -726,14 +799,23 @@ class Hypir512TemporalEngine:
         # Crisp 35mm film skin/hair restoration (172..180)
         ct = int(np.clip(180.0 - 6.0 * ((median_fw_608 - 28.0) / 80.0), 172.0, 180.0))
         ab = self.alphas_cp[ct]
+        if self.v89:
+            widths = torch.as_tensor(widths, device="cuda", dtype=torch.float32)
+            coeffs = (194 - 16 * ((widths - 32) / 55)).round().clamp(178, 194).long()
+            ab = self.alphas_cp[coeffs][:, None, None, None]
         dt = self.hypir.weight_dtype
         sf = self.hypir.vae.config.scaling_factor
 
         z_outs = []
         # Retain the original pixels as uint8 for color matching. No GPU->CPU->GPU round trip.
         refs = torch.from_numpy(np.stack(work_bgr)).cuda().flip(-1).permute(0, 3, 1, 2)
+        inputs = refs
+        if self.v89:
+            conditioned = [v89_quality.preprocess_face(im, fw) for im, fw in zip(work_bgr, widths.tolist())]
+            inputs = torch.from_numpy(np.stack(conditioned)).cuda().flip(-1).permute(0, 3, 1, 2)
+            del conditioned
         for s in range(0, T, self.face_bs):
-            ref_b = refs[s:s + self.face_bs].float().div_(255)
+            ref_b = inputs[s:s + self.face_bs].float().div_(255)
             B = len(ref_b)
             lq_b = (ref_b * 2.0 - 1.0).to(dtype=dt, memory_format=torch.channels_last)
             z_in = self.hypir.vae.encode(lq_b).latent_dist.mode() * sf
@@ -741,7 +823,8 @@ class Hypir512TemporalEngine:
                 z_in, torch.full((B,), 200, dtype=torch.long, device="cuda"),
                 encoder_hidden_states=self.face_txt.expand(B, -1, -1),
             ).sample
-            z0 = (z_in.float() - torch.sqrt(1.0 - ab) * eps.float()) / torch.sqrt(ab)
+            alpha = ab[s:s+B] if self.v89 else ab
+            z0 = (z_in.float() - torch.sqrt(1.0 - alpha) * eps.float()) / torch.sqrt(alpha)
             z_outs.append((z0 / sf).to(dtype=dt))
             del lq_b, z_in, eps, z0, ref_b
 
@@ -755,7 +838,11 @@ class Hypir512TemporalEngine:
             zb = z_smooth[s:s + self.face_bs]
             rb = refs[s:s + self.face_bs].float().div_(255)
             xb = ((self.hypir.vae.decode(zb).sample.float() + 1.0) * 0.5).clamp(0.0, 1.0)
-            xb = self.wavelet_reconstruction(xb, rb).clamp(0.0, 1.0)
+            if self.v89:
+                from HYPIR.utils.common import wavelet_blur
+                xb = rt89.wavelet_lock(xb, rb, widths[s:s+len(rb)], wavelet_blur).clamp(0, 1)
+            else:
+                xb = self.wavelet_reconstruction(xb, rb).clamp(0.0, 1.0)
             if proc_sz != 512:
                 xb = F.interpolate(xb, size=(512, 512), mode="bicubic", align_corners=False, antialias=True).clamp(0.0, 1.0)
             arr = (xb.permute(0, 2, 3, 1).cpu().numpy() * 255.0).round().astype(np.uint8)
@@ -1012,9 +1099,10 @@ def v8_structure_safe_face_fuse(rest_512: np.ndarray, anc_512: np.ndarray, fw_60
     return fused, blur_corr
 
 
-def _soften_eyeglasses_glare_512(bgr_512: np.ndarray, parser: UnifiedFaceParser) -> np.ndarray:
+def _soften_eyeglasses_glare_512(bgr_512: np.ndarray, parser: UnifiedFaceParser, seg=None) -> np.ndarray:
     """Protect eyeglass lenses (ParseNet class 3) from harsh VHS white glare turning into crystalline noise at 512x512!"""
-    seg, _, _, _ = parser._parse_seg_512(bgr_512)
+    if seg is None:
+        seg, _, _, _ = parser._parse_seg_512(bgr_512)
     if seg is None:
         return bgr_512
     g_cls = 3 if parser.kind == "parsenet" else 6
@@ -1059,7 +1147,7 @@ def laplacian_seamless_blend_adaptive(canvas_f32: np.ndarray, face_f32: np.ndarr
     return np.clip((low_c * (1.0 - a_lo) + low_f * a_lo) + ((canvas_f32 - low_c) * (1.0 - a_hi) + (face_f32 - low_f) * a_hi), 0.0, 255.0)
 
 
-def add_ear_gated_natural_eyes(bgr: np.ndarray, eye_entries: list[tuple]) -> np.ndarray:
+def add_ear_gated_natural_eyes(bgr: np.ndarray, eye_entries: list[tuple], threshold=0.24) -> np.ndarray:
     """
     Ultra-subtle iris clarity strictly gated by 68-pt Eye Aspect Ratio (EAR > 0.24) & close-up width (>=145px@1280).
     NEVER stamps white dots onto squinting/blinking eyelids (fixes Li Zhongshan f23395)!
@@ -1069,9 +1157,9 @@ def add_ear_gated_natural_eyes(bgr: np.ndarray, eye_entries: list[tuple]) -> np.
     out = bgr.astype(np.float32)
     h, w = out.shape[:2]
     for fw1280, ex, ey, ear_val in eye_entries:
-        if fw1280 < 145.0 or ear_val < 0.24:
+        if fw1280 < 145.0 or ear_val < threshold:
             continue
-        open_scale = float(np.clip((ear_val - 0.24) / 0.08, 0.0, 1.0))
+        open_scale = float(np.clip((ear_val - threshold) / 0.08, 0.0, 1.0))
         eye_r = max(2.6, min(4.8, fw1280 * 0.044))
         ix, iy = int(round(ex)), int(round(ey))
         pad = int(eye_r * 2.3) + 2
@@ -1126,6 +1214,7 @@ class V80MegaCookPipeline:
         keep_repo: Path | None = None,
         parsenet_weight: Path | None = None,
         bisenet_onnx: Path | None = None,
+        v89: bool = False,
     ):
         if str(ref_dir) not in sys.path:
             sys.path.insert(0, str(ref_dir))
@@ -1133,7 +1222,22 @@ class V80MegaCookPipeline:
 
         self.body_engine_name = body_engine
         self.face_engine_name = face_engine
-        self.fe = FaceEngine(use_cuda=False)
+        use_gpu = False
+        if v89:
+            import onnxruntime as ort
+            if hasattr(ort, "preload_dlls"):
+                try:
+                    ort.preload_dlls()
+                except (OSError, RuntimeError) as exc:
+                    print("[V8.9] ORT preloading:", exc, flush=True)
+            use_gpu = "CUDAExecutionProvider" in ort.get_available_providers()
+        try:
+            self.fe = FaceEngine(use_cuda=use_gpu)
+        except Exception as exc:
+            if not use_gpu:
+                raise
+            print("[V8.9] ORT GPU unavailable, retrying on CPU:", exc, flush=True)
+            self.fe = FaceEngine(use_cuda=False)
         self.has_rec = self.fe.rec_sess is not None
         self.has_lmk68 = self.fe.lmk68_sess is not None
 
@@ -1178,6 +1282,22 @@ class V80MegaCookPipeline:
             else None
         )
         self.bidir = face_engine == "svfr_bidir"
+        self.v89 = v89
+        if self.v89:
+            if face_engine != "hypir512" or self.hypir is None or self.fvsr4x is None:
+                raise ValueError("V8.9 requires FlashVSR 4x and HYPIR 512 (A)")
+            self.hypir.full_resolution = True
+            self.hypir.face_prompt = v89_quality.FACE_PROMPT
+            if self.dat.model is None or self.parser.kind == "ellipse" or not self.has_rec or not self.has_lmk68:
+                raise RuntimeError("V8.9 requires DAT, a semantic parser, ArcFace and 68 landmarks. Recheck Cell 3.")
+            self.ort_providers = {k: getattr(self.fe, k).get_providers()
+                                  for k in ("det_sess", "rec_sess", "lmk68_sess")}
+            print(f"[V8.9] ONNX providers {self.ort_providers}", flush=True)
+            self.dat.v89 = self.hypir.v89 = self.fvsr4x.v89 = True
+            if 20 <= self.hypir.vram_gb < 36:
+                self.hypir.face_bs = 12
+            self.fvsr4x.win_payload, self.fvsr4x.layout = (80, 2) if self.fvsr4x.vram_gb >= 20 else (29, 3)
+            print("[V8.9 A] 512px medium and close faces, motion-aware tracks, source contours", flush=True)
         if self.bidir and (self.svfr is None or self.hypir is None):
             raise ValueError("D requires both SVFR and HYPIR model paths")
         if self.bidir:
@@ -1204,17 +1324,20 @@ class V80MegaCookPipeline:
         started = time.time()
         N = end_f - start_f + 1
         lead = 8 if start_f >= 8 else start_f
-        raw_ext = reader.read(start_f - lead - 2, N + lead + 4)
+        lookahead = min(8, TOTAL_FRAMES - 1 - end_f) if self.v89 else 0
+        raw_ext = reader.read(start_f - lead - 2, N + lead + 4 + lookahead)
 
         # Stage 1: 5-frame strict FB photon fusion + VHS impulse despeckle + filmic highlight roll-off
         print(f"  [V8 Chunk {start_f}..{end_f} ({N}f)] Stage 1/4: 5f-FB denoise + VHS despeckle + highlight roll-off...", flush=True)
         fused_all, pre_all = [], []
-        for i in range(N + lead):
-            fused = fuse_5f_strict_fb(self.dis, self.xx6, self.yy6, raw_ext[i:i + 5])
+        flow_cache = {} if self.v89 else None
+        for i in range(N + lead + lookahead):
+            fused = fuse_5f_strict_fb(self.dis, self.xx6, self.yy6, raw_ext[i:i + 5], flow_cache=flow_cache)
             fused_all.append(fused)
-            pre_all.append(vhs_despeckle_and_filmic_recovery(fused, is_wide=False))
-        fused_pay = fused_all[lead:]
-        pre_pay = pre_all[lead:]
+            pre_all.append(vhs_despeckle_and_filmic_recovery(fused, is_wide=False, v89=self.v89))
+        del flow_cache
+        fused_pay = fused_all[lead:lead + N]
+        pre_pay = pre_all[lead:lead + N]
         raw_pay = raw_ext[lead + 2:lead + 2 + N]
 
         # Stage 2: Full-Frame 3D Video Diffusion Body (with optional showdown memory+disk cache!)
@@ -1248,7 +1371,7 @@ class V80MegaCookPipeline:
             if self.body_engine_name == "dove5b" and self.dove is not None:
                 body_1280 = self.dove.process_sequence(pre_all, lead_warmup=lead)
             elif self.body_engine_name == "flashvsr4x" and self.fvsr4x is not None:
-                body_1280 = self.fvsr4x.process_sequence(pre_all, lead_warmup=lead)
+                body_1280 = self.fvsr4x.process_sequence(pre_all, lead_warmup=lead, tail=lookahead)
             elif self.hypir is not None:
                 body_1280 = self.hypir.process_body_sequence(pre_all, lead_warmup=lead)
             else:
@@ -1264,10 +1387,22 @@ class V80MegaCookPipeline:
 
         # Stage 3a: Clean Zero-Ringing 1280x960 source for aligned faces + 4xNomos8kDAT ONLY on wide shots!
         track_start = time.time()
+        before = min(8, lead) if self.v89 else 0
+        context = fused_all[lead - before:]
         tracks, is_wide_flags, dets_per_frame = build_continuous_face_tracks(
-            self.fe, fused_pay, min_fw_608=26.0, track_score_thresh=0.40
+            self.fe, context, min_fw_608=22.0 if self.v89 else 26.0, track_score_thresh=0.40, v89=self.v89
         )
-        clean_1280 = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4) for im in pre_pay]
+        clean_ctx = [cv2.resize(im, (1280, 960), interpolation=cv2.INTER_LANCZOS4)
+                     for im in pre_all[lead - before:]]
+        clean_1280 = clean_ctx[before:before + N]
+        if self.v89:
+            tracks = rt89.validate_tracks(tracks, clean_ctx, self.parser, self.fe, S608, _estimate_affine_512, FFHQ_DST_512)
+            dets_per_frame = rt89.accepted_detections(dets_per_frame, tracks)
+            wide_weights = v89_quality.shot_weights(dets_per_frame)[before:before + N]
+            dets_per_frame = dets_per_frame[before:before + N]
+            dat_weights = v89_quality.dat_gain(wide_weights)
+            is_wide_flags = dat_weights > 0.01
+            tracks = [t for t in tracks if t["end"] >= before and t["start"] < before + N]
 
         # Keep full DAT inference on every wide frame, including the skin/hand guard.
         ts2 = time.time()
@@ -1301,21 +1436,39 @@ class V80MegaCookPipeline:
         for tr in tracks:
             t0, t1 = tr["start"], tr["end"]
             L = t1 - t0 + 1
-            print(f"    Track {tr['id']} | f{start_f + t0}..{start_f + t1} | {L} frames", flush=True)
+            print(f"    Track {tr['id']} | f{start_f + t0 - before}..{start_f + t1 - before} | {L} frames", flush=True)
             crops_clean, affines = [], []
             for j in range(L):
                 fi = t0 + j
                 kps_1280 = tr["kps_608"][j] * S608
                 M = _estimate_affine_512(kps_1280)
+                if M is None or not np.isfinite(M).all():
+                    affines.append((None, None))
+                    crops_clean.append(None)
+                    continue
                 inv_M = cv2.invertAffineTransform(M)
                 # CLEAN ZERO-RINGING Lanczos4 face input + eyeglasses specular glare guard!
-                anc_512 = cv2.warpAffine(clean_1280[fi], M, (512, 512), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
-                if tr["median_fw_608"] >= 65.0:
+                anc_512 = (rt89.safe_warp(clean_ctx[fi], M) if self.v89 else
+                           cv2.warpAffine(clean_ctx[fi], M, (512, 512), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101))
+                if not self.v89 and tr["median_fw_608"] >= 65.0:
                     anc_512 = _soften_eyeglasses_glare_512(anc_512, self.parser)
                 crops_clean.append(anc_512)
                 affines.append((M, inv_M))
 
-            if self.bidir:
+            valid = [j for j, crop in enumerate(crops_clean) if crop is not None]
+            if not valid:
+                continue
+            for j in range(L):
+                if crops_clean[j] is None:
+                    crops_clean[j] = crops_clean[min(valid, key=lambda k: abs(k - j))]
+            if self.v89:
+                raw_segments = rt89.parse_batch(self.parser, crops_clean)
+                for j in range(L):
+                    if tr["fw_608"][j] >= 40:
+                        crops_clean[j] = _soften_eyeglasses_glare_512(crops_clean[j], self.parser, raw_segments[j])
+                restored_seq = self.hypir.restore_track_512(crops_clean, tr["median_fw_608"], widths=tr["fw_608"])
+                face_segments = rt89.parse_batch(self.parser, restored_seq)
+            elif self.bidir:
                 restored_seq = restore_bidirectional(crops_clean, tr["median_fw_608"], self.hypir, self.svfr)
             elif self.face_engine_name == "svfr" and self.svfr is not None:
                 restored_seq = self.svfr.restore_track_512(crops_clean, tr["median_fw_608"])
@@ -1337,7 +1490,9 @@ class V80MegaCookPipeline:
                 restored_seq = [im.copy() for im in crops_clean]
 
             for j in range(L):
-                fi = t0 + j
+                fi = t0 + j - before
+                if not 0 <= fi < N or affines[j][0] is None:
+                    continue
                 fn = start_f + fi
                 fw608 = float(tr["fw_608"][j])
                 fw1280 = fw608 * S608
@@ -1347,20 +1502,32 @@ class V80MegaCookPipeline:
                 is_sp = (fn in snow_set) or (Z5_START <= fn <= Z5_END)
 
                 mar_d, ear_d = 0.0, 0.0
-                ear_l, ear_r = 0.28, 0.28
+                ear_l = ear_r = 0.0 if self.v89 else 0.28
                 p_a = None
                 if self.has_lmk68:
                     try:
                         p_a = self.fe.get_landmarks_68_on_512(anc_512)
                         p_r = self.fe.get_landmarks_68_on_512(rest_512)
-                        mar_d, ear_d = _landmark_expression_metrics(p_a, p_r)
-                        ear_l, ear_r = _compute_eye_ear_from_68(p_a)
+                        if self.v89:
+                            mar_d, ear_d, ear_l, ear_r = v89_quality.expression_metrics(p_a, p_r, FFHQ_DST_512, fw608)
+                        else:
+                            mar_d, ear_d = _landmark_expression_metrics(p_a, p_r)
+                            ear_l, ear_r = _compute_eye_ear_from_68(p_a)
                     except Exception:
+                        if self.v89:
+                            raise
                         pass
 
                 if self.bidir and p_a is not None:
                     rest_512 = protect_expression(rest_512, anc_512, p_a, mar_d, ear_d)
-                fused_512, blur_corr = v8_structure_safe_face_fuse(rest_512, anc_512, fw608, mar_d, ear_d, is_sp)
+                if self.v89:
+                    if rt89.hidden_behind(tr["bboxes"][j], [d["bbox"] for d in dets_per_frame[fi]],
+                                          v89_quality.alignment_error(p_a, FFHQ_DST_512)):
+                        continue
+                    fused_512, blur_corr = v89_quality.fuse_face(
+                        rest_512, anc_512, fw608, mar_d, ear_d, p_a if ear_l > 0 else None, use_cuda=True)
+                else:
+                    fused_512, blur_corr = v8_structure_safe_face_fuse(rest_512, anc_512, fw608, mar_d, ear_d, is_sp)
 
                 # Sharp-vs-Sharp 1987 12-Performer Bank ArcFace audit (NEVER erases crisp medium faces!)
                 cos_raw, best_pid, best_1987 = None, "", None
@@ -1375,23 +1542,34 @@ class V80MegaCookPipeline:
                                 key=lambda x: x[1],
                             )
                         # Only intervene on extreme catastrophic drift (blur_corr < 0.72 AND cos_raw < 0.25)
-                        if blur_corr < 0.72 and cos_raw < 0.25:
+                        if self.v89:
+                            if fw608 >= 45 and cos_raw < 0.25 and (best_1987 is None or best_1987 < 0.30):
+                                fused_512 = cv2.addWeighted(fused_512, 0.65, anc_512, 0.35, 0)
+                        elif blur_corr < 0.72 and cos_raw < 0.25:
                             fused_512 = np.clip(0.5 * fused_512.astype(np.float32) + 0.5 * anc_512.astype(np.float32), 0, 255).round().astype(np.uint8)
                     except Exception:
+                        if self.v89:
+                            raise
                         pass
 
-                occ_512 = _compute_occlusion_guard(anc_512, fused_512, thresh=30.0, scale=14.0)
-                # Only subtract raw cloth on genuine heavy sleeve occlusion (never on bright cheek highlights!)
-                need_raw_cloth = float(occ_512.min()) < 0.72
-                fpx = 3.5 if fw608 >= 75.0 else 4.5
-                hmask_512 = self.parser.head_mask_512(
-                    fused_512, anchor_512=(anc_512 if need_raw_cloth else None), feather_px=fpx
-                )
+                if self.v89:
+                    occ_512 = v89_quality.occlusion_mask(anc_512, fused_512, use_cuda=True)
+                    hmask_512 = rt89.semantic_head(face_segments[j], raw_segments[j], anc_512, self.parser.kind)
+                    hmask_512 *= rt89.valid_pixels(affines[j][0])
+                else:
+                    occ_512 = _compute_occlusion_guard(anc_512, fused_512, thresh=30.0, scale=14.0)
+                    hmask_512 = self.parser.head_mask_512(
+                        fused_512, anchor_512=anc_512 if occ_512.min() < 0.72 else None,
+                        feather_px=3.5 if fw608 >= 75.0 else 4.5)
                 mask_512 = hmask_512 * occ_512 * 0.98
                 if self.bidir:
                     # Keep the paste boundary inside the silhouette, away from curtain pixels.
                     mask_512 = cv2.GaussianBlur(cv2.erode(mask_512, np.ones((9, 9), np.uint8)), (0, 0), 3.0)
-                per_frame_faces[fi].append((fw1280, inv_M, fused_512, mask_512))
+                if self.v89:
+                    t = v89_quality.transition(fn)
+                    mask_512 *= 1 - t + t * float(v89_quality.face_gain(fw608))
+                depth_y = float(tr["bboxes"][j][3]) if self.v89 else 0
+                per_frame_faces[fi].append((fw1280, inv_M, fused_512, mask_512, depth_y))
 
                 # Record EAR-gated close-up eye coordinates
                 kps_1280 = tr["kps_608"][j] * S608
@@ -1423,32 +1601,53 @@ class V80MegaCookPipeline:
             dets = dets_per_frame[fi]
             is_wide = is_wide_flags[fi]
 
-            face_union = face_mask(self.xx1280, self.yy1280, dets, S608)
+            dat_w = float(dat_weights[fi]) if self.v89 else 1.0
+            seam = v89_quality.transition(fn) if self.v89 else 1.0
+            if self.v89:
+                protect = np.zeros((960, 1280), dtype=np.float32)
+            if dat_w > 0.01:
+                face_union = face_mask(self.xx1280, self.yy1280, dets, S608)
+                skin_608 = compute_skin_guard_mask_608(fused_pay[fi], hands_only=self.v89)
+                skin = cv2.resize(skin_608, (1280, 960), interpolation=cv2.INTER_LINEAR)
+                hand_mask = np.clip(skin * (1 - face_union), 0, 1)[..., None] * (0.28 * dat_w)
+                comp = comp * (1 - hand_mask) + dat_im * hand_mask
 
-            # Non-Face Hands & Fingers Structure Guard (prevents extra/melted fingers!)
-            skin_608 = compute_skin_guard_mask_608(fused_pay[fi])
-            skin_1280 = cv2.resize(skin_608, (1280, 960), interpolation=cv2.INTER_LINEAR)
-            hand_mask = np.clip(skin_1280 * (1.0 - face_union), 0.0, 1.0)[..., None] * 0.28
-            comp = comp * (1.0 - hand_mask) + dat_im * hand_mask
-
-            if is_wide:
+            if is_wide and not self.v89:
                 # WIDE SHOT USER RULE: Faces strictly untouched 4xNomos8kDAT real pixels; robes/edges = 5B DOVE / 4x FlashVSR!
                 comp = comp * (1.0 - face_union[..., None]) + dat_im * face_union[..., None]
             else:
-                tiny_mask = face_mask(self.xx1280, self.yy1280, dets, S608, tiny=True)
-                if float(tiny_mask.max()) > 0.01:
-                    comp = comp * (1.0 - tiny_mask[..., None]) + dat_im * tiny_mask[..., None]
+                if dat_w > 0.01:
+                    tiny_mask = face_mask(self.xx1280, self.yy1280, dets, S608, tiny=True,
+                                          face_gain=v89_quality.face_gain if self.v89 else None)
+                    tiny_mask *= dat_w * seam
+                    if float(tiny_mask.max()) > 0.01:
+                        comp = comp * (1.0 - tiny_mask[..., None]) + dat_im * tiny_mask[..., None]
 
-                items = sorted(per_frame_faces[fi], key=lambda x: x[0])
+                items = sorted(per_frame_faces[fi], key=lambda x: (x[0], x[4]))
                 wmasks = [cv2.warpAffine(m512, inv_M, (1280, 960), flags=cv2.INTER_LINEAR, borderValue=0.0)
-                          for (_, inv_M, _, m512) in items]
-                for idx, (fw1280, inv_M, fused_512, _) in enumerate(items):
+                          for (_, inv_M, _, m512, _) in items]
+                for idx, (fw1280, inv_M, fused_512, _, _) in enumerate(items):
                     interp = cv2.INTER_AREA if fw1280 < 160.0 else cv2.INTER_CUBIC
                     wface = cv2.warpAffine(fused_512, inv_M, (1280, 960), flags=interp, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
                     mf = wmasks[idx].copy()
                     for fg_i in range(idx + 1, len(items)):
-                        if items[fg_i][0] > fw1280 * 1.15:
+                        if self.v89:
+                            mf *= 1 - wmasks[fg_i]
+                        elif items[fg_i][0] > fw1280 * 1.15:
                             mf *= (1.0 - np.clip(wmasks[fg_i] * 1.6, 0.0, 1.0))
+                    if self.v89:
+                        legacy = laplacian_seamless_blend_adaptive(comp, wface, mf, fw1280) if seam < 1 else None
+                        ys, xs = np.where(mf > 0.2)
+                        if len(xs) > 20:
+                            bbox = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
+                            if legacy is not None:
+                                _despill_curtain_halo_collar(legacy, mf, fw1280, bbox)
+                            v89_quality.despill(comp, mf, fw1280, bbox)
+                        comp += (wface - comp) * mf[..., None]
+                        if legacy is not None:
+                            comp = cv2.addWeighted(legacy, 1 - seam, comp, seam, 0)
+                        np.maximum(protect, mf, out=protect)
+                        continue
                     if self.bidir:
                         # Use one continuous alpha at the boundary to avoid a second hairline.
                         comp += (wface - comp) * mf[..., None]
@@ -1459,6 +1658,12 @@ class V80MegaCookPipeline:
                         _despill_curtain_halo_collar(comp, mf, fw1280, (int(xs_m.min()), int(ys_m.min()), int(xs_m.max()), int(ys_m.max())))
 
             bgr = np.clip(comp, 0.0, 255.0).round().astype(np.uint8)
+            if self.v89:
+                bgr = add_ear_gated_natural_eyes(bgr, per_frame_eyes[fi], threshold=0.26)
+                outs.append(rt89.finish_frame(bgr, pre_pay[fi], float(wide_weights[fi]), protect, fn, self.lut_5d))
+                if return_raw:
+                    raws_1280.append(cv2.resize(raw_pay[fi], (1280, 960), interpolation=cv2.INTER_LANCZOS4))
+                continue
             if not self.bidir:
                 bgr = add_ear_gated_natural_eyes(bgr, per_frame_eyes[fi])
                 bgr = _cinema_micro_clarity_1280(bgr)
@@ -1477,25 +1682,34 @@ class V80MegaCookPipeline:
         torch.cuda.empty_cache()
         self.last_profile = {
             "wide_frames": n_wide, "dat_masks": mask_stats,
+            "tracks": len(tracks),
+            "single_frame_tracks": sum(t["start"] == t["end"] for t in tracks),
+            "force_512": bool(self.hypir and self.hypir.full_resolution),
+            "face_batch": self.hypir.face_bs if self.hypir else None,
             "stage_seconds": {
                 "read_and_denoise": round(ts1 - started, 2), "body": round(track_start - ts1, 2),
                 "tracking_and_resize": round(ts2 - track_start, 2), "dat": round(ts3 - ts2, 2),
                 "faces": round(ts4 - ts3, 2), "composite": round(time.time() - ts4, 2),
             },
         }
+        if self.v89:
+            self.last_profile.update(ort_providers=self.ort_providers,
+                                     flash_layout=f"{self.fvsr4x.layout}x2",
+                                     flash_window=self.fvsr4x.win_payload,
+                                     lora_fused=self.hypir.fused_lora)
         return outs, raws_1280
 
 
 # ==============================================================================
 # 8. SHOWDOWN, 14-CLIP FULL-CAST PILOT & RESUMABLE 25,701-FRAME FULL MASTER
 # ==============================================================================
-def _write_id_csv_v8(path: Path, rows: list[tuple], tag: str):
+def _write_id_csv_v8(path: Path, rows: list[tuple], tag: str, merge_existing=True):
     tmp = path.with_suffix(".partial.csv")
     with tmp.open("w", newline="", encoding="utf-8") as h:
         wr = csv.writer(h)
         wr.writerow(["tag", "frame", "track_id", "fw_608", "arcface_cos_raw", "best_1987_ref",
                      "arcface_cos_1987", "mar_diff", "ear_diff", "blur_struct_corr"])
-        if path.exists():
+        if merge_existing and path.exists():
             with path.open(newline="", encoding="utf-8-sig") as old:
                 wr.writerows(r for r in csv.reader(old) if r and r[0] not in ("tag", tag))
         for r in rows:
@@ -1568,7 +1782,7 @@ def run_pilot_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: se
 def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set[int],
                 chunks_dir: Path, out_master: Path, stage_dir: Path,
                 chunk_size: int = 250, start_chunk: int = 0, end_chunk: int | None = None,
-                protect_first: int = 0):
+                protect_first: int = 0, preview_chunks: list[int] | None = None):
     set_windows_wake_lock(True)
     try:
         chunks_dir.mkdir(parents=True, exist_ok=True)
@@ -1580,18 +1794,38 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
             raise ValueError(f"protect_first must be between 0 and {n_chunks}")
         hi = n_chunks if end_chunk is None else min(n_chunks, end_chunk)
         gpu = torch.cuda.get_device_name(0)
-        print(f"[V8.5 FULL] {gpu} | {pipe.body_engine_name}+{pipe.face_engine_name} | "
+        version = "V8.9" if getattr(pipe, "v89", False) else "V8.5"
+        print(f"[{version} FULL] {gpu} | {pipe.body_engine_name}+{pipe.face_engine_name} | "
               f"{n_chunks} chunks | {chunks_dir}", flush=True)
         t_all = time.time()
         pending = []
-        for ci in range(start_chunk, hi):
+        manifest = {}
+        manifest_path = chunks_dir / ".prefix_manifest.json"
+        if version == "V8.9" and preview_chunks is None:
+            if start_chunk != 0:
+                raise ValueError("V8.9 requires full prefix verification")
+            if manifest_path.is_file():
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        latest_video = 0
+        requested = range(start_chunk, hi) if preview_chunks is None else sorted(set(preview_chunks))
+        if preview_chunks is not None and any(i < protect_first or i >= hi for i in requested):
+            raise ValueError("Preview chunk outside the unprotected range")
+        for ci in requested:
             c0 = ci * chunk_size
             c1 = min(TOTAL_FRAMES - 1, c0 + chunk_size - 1)
             clen = c1 - c0 + 1
             final = chunks_dir / f"chunk_{ci:03d}.mp4"
             id_csv = chunks_dir / "id_logs" / f"chunk_{ci:03d}.csv"
-            if id_csv.exists() and _count_frames(final) == clen:
-                continue
+            if id_csv.is_file() and final.is_file():
+                latest_video = max(latest_video, final.stat().st_mtime_ns)
+                if version == "V8.9" and ci < protect_first and all(
+                    f.stat().st_size == manifest.get(f.relative_to(chunks_dir).as_posix(), {}).get("size")
+                    for f in (final, id_csv)
+                ):
+                    continue
+                log_ok = version != "V8.9" or rt89.valid_log(id_csv, ci, c0, c1)
+                if log_ok and _count_frames(final) == clen:
+                    continue
             if ci < protect_first:
                 raise RuntimeError(
                     f"受保护的第 {ci + 1} 段未通过检查，已停止，未重算。"
@@ -1601,9 +1835,9 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
 
         # Exclude already-verified chunks and previous GPUs from this session's speed.
         rem = sum(end - start + 1 for _, start, end, _, _ in pending)
-        print(f"[V8.5] Verified and skipped {hi - start_chunk - len(pending)} chunks | "
+        print(f"[{version}] Verified and skipped {len(requested) - len(pending)} chunks | "
               f"protected prefix={protect_first} | DAT mask reuse enabled", flush=True)
-        print(f"[V8.5] {len(pending)} chunks remaining in requested range ({rem} frames)", flush=True)
+        print(f"[{version}] {len(pending)} chunks remaining in requested range ({rem} frames)", flush=True)
         rendered, elapsed = 0, 0.0
         for ci, c0, c1, final, id_csv in pending:
             clen = c1 - c0 + 1
@@ -1617,15 +1851,18 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
                 enc.stdin.write(im.tobytes())
             enc.stdin.close()
             rc = enc.wait()
-            assert rc == 0 and _count_frames(tmp) == clen, f"chunk {ci:03d} failed (rc={rc})"
+            if rc != 0 or _count_frames(tmp) != clen:
+                raise RuntimeError(f"chunk {ci:03d} failed (rc={rc})")
             if stage_dir.resolve() != chunks_dir.resolve():
                 cp = chunks_dir / f"chunk_{ci:03d}.copying.mp4"
                 shutil.copy2(tmp, cp)
+                if cp.stat().st_size != tmp.stat().st_size:
+                    raise IOError(f"Incomplete Drive copy: {cp}")
                 cp.replace(final)
                 tmp.unlink(missing_ok=True)
             else:
                 tmp.replace(final)
-            _write_id_csv_v8(id_csv, pipe.id_rows, f"chunk{ci:03d}")
+            _write_id_csv_v8(id_csv, pipe.id_rows, f"chunk{ci:03d}", merge_existing=False)
             del outs
             seconds = time.time() - t0
             rendered += clen
@@ -1634,6 +1871,7 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
             spf = elapsed / rendered
             eta_hours = rem * spf / 3600
             progress = {
+                "version": version,
                 "gpu": gpu, "body": pipe.body_engine_name, "face": pipe.face_engine_name,
                 "last_chunk": ci, "rendered_this_run": rendered, "remaining_in_range": rem,
                 "sec_per_frame": round(spf, 4), "eta_hours": round(eta_hours, 2),
@@ -1645,15 +1883,23 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
             report.write_text(json.dumps(progress, indent=2), encoding="utf-8")
             report.replace(chunks_dir / "progress.json")
             print(
-                f"[V8.5 CHUNK {ci + 1:03d}/{n_chunks}] {gpu} | {c0}..{c1} | "
+                f"[{version} CHUNK {ci + 1:03d}/{n_chunks}] {final.name} | {gpu} | {c0}..{c1} | "
                 f"chunk={seconds/clen:.3f}s/f | avg={spf:.3f}s/f | "
                 f"peakVRAM={progress['peak_vram_gb']:.1f}GB | ETA={eta_hours:.2f}h",
                 flush=True,
             )
 
-        if all((chunks_dir / "id_logs" / f"chunk_{i:03d}.csv").exists()
-               and _count_frames(chunks_dir / f"chunk_{i:03d}.mp4") == min(chunk_size, TOTAL_FRAMES - i * chunk_size)
-               for i in range(n_chunks)):
+        if preview_chunks is not None:
+            return
+        if (not pending and start_chunk == 0 and hi == n_chunks and out_master.is_file()
+                and out_master.stat().st_mtime_ns >= latest_video and _count_frames(out_master) == TOTAL_FRAMES):
+            print(f"[{version}] Existing master verified", flush=True)
+            return
+        # Every requested pair was validated or just encoded and checked above.
+        if all((chunks_dir / "id_logs" / f"chunk_{i:03d}.csv").is_file()
+               and (chunks_dir / f"chunk_{i:03d}.mp4").is_file()
+               and (start_chunk <= i < hi or _count_frames(chunks_dir / f"chunk_{i:03d}.mp4")
+                    == min(chunk_size, TOTAL_FRAMES - i * chunk_size)) for i in range(n_chunks)):
             lst = stage_dir / "chunks.txt"
             lst.write_text("\n".join(f"file '{(chunks_dir / f'chunk_{i:03d}.mp4').as_posix()}'" for i in range(n_chunks)), encoding="utf-8")
             loc = stage_dir / "master_v8.tmp.mp4"
@@ -1662,15 +1908,18 @@ def run_full_v8(pipe: V80MegaCookPipeline, reader: SourceReaderV8, snow_set: set
                 "-f", "concat", "-safe", "0", "-i", str(lst),
                 "-c:v", "copy", "-an", "-sn", "-movflags", "+faststart", str(loc),
             ], check=True)
-            assert _count_frames(loc) == TOTAL_FRAMES, "Master frame count mismatch!"
+            if _count_frames(loc) != TOTAL_FRAMES:
+                raise RuntimeError("Master frame count mismatch")
             if stage_dir.resolve() != out_master.parent.resolve():
                 cp = out_master.parent / (out_master.name + ".copying")
                 shutil.copy2(loc, cp)
+                if cp.stat().st_size != loc.stat().st_size:
+                    raise IOError(f"Incomplete Drive copy: {cp}")
                 cp.replace(out_master)
                 loc.unlink(missing_ok=True)
             else:
                 loc.replace(out_master)
-            print(f"[V8.5 FULL {TOTAL_FRAMES:,}-FRAME MASTER COMPLETE] {out_master} | {(time.time() - t_all)/3600:.2f}h", flush=True)
+            print(f"[{version} FULL {TOTAL_FRAMES:,}-FRAME MASTER COMPLETE] {out_master} | {(time.time() - t_all)/3600:.2f}h", flush=True)
         elif start_chunk == 0 and hi == n_chunks:
             raise RuntimeError("A Drive chunk failed final validation. Resume with the same group to repair it.")
     finally:
@@ -1715,11 +1964,19 @@ def main():
     ap.add_argument("--end-chunk", type=int, default=None)
     ap.add_argument("--protect-first", type=int, default=0,
                     help="Stop before rendering if any of the first N requested film chunks fail validation.")
+    ap.add_argument("--v89", action="store_true", help="A at 512 with source-guided detail from chunk_083")
+    ap.add_argument("--preview-chunks", nargs="+", type=int, help="Render only these chunks and skip assembly")
     args = ap.parse_args()
+    if args.v89 and (args.mode != "full" or args.chunk_size != 80 or args.protect_first != 83
+                     or args.start_chunk != 0 or args.end_chunk is not None
+                     or "runs_v89" not in Path(args.chunks_dir).resolve().parts
+                     or Path(args.out_master).resolve().parent != Path(args.chunks_dir).resolve().parent):
+        ap.error("Use colab/render_v89.py with a separate V8.9 output and protected chunks 000–082")
 
     patches = load_yuv_patches(Path(args.patch_dir))
     mflags = load_magenta_flags(Path(args.magenta_csv))
-    reader = SourceReaderV8(args.p15, patches, mflags, Path(args.rife_dir) if args.rife_dir else None)
+    reader = SourceReaderV8(args.p15, patches, mflags, Path(args.rife_dir) if args.rife_dir else None,
+                            Path(args.chunks_dir) / "z5_cache.npy" if args.v89 else None)
     snow_set = set(patches.keys())
 
     def make_pipe(b_eng: str, f_eng: str) -> V80MegaCookPipeline:
@@ -1744,6 +2001,7 @@ def main():
             keep_repo=Path(args.keep_repo) if args.keep_repo else None,
             parsenet_weight=Path(args.parsenet_weight) if args.parsenet_weight else None,
             bisenet_onnx=Path(args.bisenet_onnx) if args.bisenet_onnx else None,
+            v89=args.v89,
         )
 
     if args.mode == "showdown":
@@ -1804,6 +2062,7 @@ def main():
             pipe, reader, snow_set, Path(args.chunks_dir), Path(args.out_master),
             Path(args.stage_dir or args.chunks_dir), chunk_size=args.chunk_size,
             start_chunk=args.start_chunk, end_chunk=args.end_chunk, protect_first=args.protect_first,
+            preview_chunks=args.preview_chunks,
         )
 
 

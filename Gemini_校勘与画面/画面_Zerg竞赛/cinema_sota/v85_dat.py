@@ -1,5 +1,6 @@
 """Reuse the geometry-only shifted-window masks in Spandrel's DAT inference."""
 
+from collections import OrderedDict
 from contextlib import contextmanager, ExitStack
 from functools import partial
 from inspect import signature
@@ -7,7 +8,7 @@ from inspect import signature
 
 @contextmanager
 def dat_mask_cache(descriptor):
-    """Share one pair across layers, tiles and frames of this DAT pass only.
+    """Share up to four recently used mask pairs during this DAT pass only.
 
     Spandrel DAT builds two constant masks on CPU for each shifted window
     block whenever the input differs from the training resolution. Its
@@ -16,23 +17,21 @@ def dat_mask_cache(descriptor):
     No image data, predictions, model weights or attention scores are cached.
     """
     stats = {"builds": 0, "hits": 0}
-    key = pair = None
+    masks = OrderedDict()
 
     def cached(block, original, H, W, dtype=None):
-        nonlocal key, pair
         device = block.attn_mask_0.device
         geometry = (type(block), tuple(block.split_size), tuple(block.shift_size),
                     H, W, dtype, device)
-        if key == geometry:
+        if geometry in masks:
+            masks.move_to_end(geometry)
             stats["hits"] += 1
         else:
-            # Release before allocating for a new shape. One pair is at most
-            # 288 MiB for the 384x384 FP32 tiles in the A100 preset.
-            key = pair = None
-            pair = tuple(m.to(device) for m in original(H, W, dtype=dtype))
-            key = geometry
+            if len(masks) == 4:
+                masks.popitem(last=False)
+            masks[geometry] = tuple(m.to(device) for m in original(H, W, dtype=dtype))
             stats["builds"] += 1
-        return pair
+        return masks[geometry]
 
     # Limit the override to this model instance, not the imported class.
     # Different Spandrel layouts and non-DAT models keep their normal path.
@@ -54,4 +53,4 @@ def dat_mask_cache(descriptor):
         try:
             yield stats
         finally:
-            pair = None
+            masks.clear()

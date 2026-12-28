@@ -122,11 +122,13 @@ def load_magenta_flags(csv_path: Path) -> dict[int, tuple[int, int]]:
     return flags
 
 
-def fix_magenta_bar_yuv(y: np.ndarray, bank: dict[int, np.ndarray], k: int, flags: dict) -> np.ndarray:
+def fix_magenta_bar_yuv(y: np.ndarray, bank: dict[int, np.ndarray], k: int, flags: dict, patches=()) -> np.ndarray:
     if k not in flags:
         return y
     p, n = flags[k]
-    other = [v for v in (p, n) if v in bank]
+    other = [v for v in (p, n) if v in bank and v not in patches]
+    if not other:
+        other = [v for v in (p, n) if v in bank]
     if not other:
         return y
     out = y.copy()
@@ -167,7 +169,7 @@ def read_clean_p15_range_608(p15_src: str, start_f: int, count: int,
     raw_in_chunks, non_patch_pos = [], []
     for pos, fn in enumerate(target_indices):
         if fn not in patches:
-            raw_in_chunks.append(fix_magenta_bar_yuv(bank[fn], bank, fn, magenta_flags).tobytes())
+            raw_in_chunks.append(fix_magenta_bar_yuv(bank[fn], bank, fn, magenta_flags, patches).tobytes())
             non_patch_pos.append(pos)
 
     cropped_non_patch = {}
@@ -234,7 +236,7 @@ def universal_filmic_highlight_recovery(bgr: np.ndarray, is_wide: bool = False) 
     return cv2.cvtColor(lab.round().astype(np.uint8), cv2.COLOR_LAB2BGR)
 
 
-def compute_skin_guard_mask_608(bgr_608: np.ndarray) -> np.ndarray:
+def compute_skin_guard_mask_608(bgr_608: np.ndarray, hands_only=False) -> np.ndarray:
     f = bgr_608.astype(np.float32)
     g_ex = f[..., 1] - np.maximum(f[..., 2], f[..., 0] * 0.92)
     not_curt = 1.0 - np.clip((g_ex - 10.0) / 22.0, 0.0, 1.0)
@@ -247,6 +249,11 @@ def compute_skin_guard_mask_608(bgr_608: np.ndarray) -> np.ndarray:
     red_cloth = np.clip((f[..., 2] - np.maximum(f[..., 1], f[..., 0]) - 68.0) / 25.0, 0.0, 1.0)
     raw_skin = raw_skin * (1.0 - red_cloth)
     closed = cv2.morphologyEx(raw_skin, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    if hands_only:
+        _, labels, stats, _ = cv2.connectedComponentsWithStats((closed > 0.15).astype(np.uint8))
+        keep = stats[:, cv2.CC_STAT_AREA] <= 0.035 * closed.size
+        keep[0] = False
+        closed *= keep[labels]
     dilated = cv2.dilate(closed, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
     return cv2.GaussianBlur(np.clip(dilated, 0.0, 1.0), (0, 0), 4.0)
 

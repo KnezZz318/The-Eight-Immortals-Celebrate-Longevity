@@ -34,7 +34,7 @@ def load_render_loop():
                set_windows_wake_lock=lambda enabled: None, print=lambda *a, **kw: None,
                _count_frames=lambda p: p.stat().st_size if p.exists() else 0,
                _ffmpeg_writer=lambda p, *a, **kw: SimpleNamespace(stdin=p.open("wb"), wait=lambda: 0),
-               _write_id_csv_v8=lambda p, rows, tag: p.touch())
+               _write_id_csv_v8=lambda p, rows, tag, **kw: p.touch())
     exec(compile(ast.Module([loop], []), str(ENGINE), "exec"), env)
     return env["run_full_v8"]
 
@@ -63,6 +63,14 @@ class ResumeTest(unittest.TestCase):
         load_render_loop()(pipe, None, set(), self.chunks, self.master, self.stage,
                            chunk_size=80, **options)
         return calls
+
+    def test_preview_chunks_render_once_and_never_assemble(self):
+        request = dict(preview_chunks=[100, 94, 83], protect_first=83)
+        self.assertEqual(self.render(**request), [(6640, 6719), (7520, 7599), (8000, 8079)])
+        self.assertEqual(self.render(**request), [])
+        self.assertFalse(self.master.exists())
+        with self.assertRaises(ValueError):
+            self.render(preview_chunks=[82], protect_first=83)
 
     def test_colab_entry_point_keeps_a_output_and_protection(self):
         runner = runpy.run_path(str(Path(__file__).resolve().parents[1] / "render_v85.py"))

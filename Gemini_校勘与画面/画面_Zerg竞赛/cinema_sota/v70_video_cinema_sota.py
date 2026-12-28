@@ -76,20 +76,33 @@ from v44_master_engine import (  # noqa: E402
 )
 
 
-def fuse_5f_strict_fb(dis, xx, yy, f5: list[np.ndarray]) -> np.ndarray:
+def fuse_5f_strict_fb(dis, xx, yy, f5: list[np.ndarray], flow_cache=None) -> np.ndarray:
     """5-frame occlusion-safe forward-backward gated temporal photon fusion (t-2..t+2) — zero ghosting!"""
     ref = f5[2].astype(np.float32)
     ref_g = cv2.cvtColor(f5[2], cv2.COLOR_BGR2GRAY)
     ws = (0.10, 0.20, 0.40, 0.20, 0.10)
     acc = ref * ws[2]
     wsum = np.full((456, 608, 1), ws[2], dtype=np.float32)
+    if flow_cache is not None:
+        # Adjacent five-frame windows share both directions of a pair. The input
+        # arrays belong to this chunk, so their IDs stay valid inside the window.
+        live = {id(im) for im in f5}
+        for key in list(flow_cache):
+            if key[0] not in live or key[1] not in live:
+                del flow_cache[key]
     for idx in (0, 1, 3, 4):
         fr = f5[idx]
         fg = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
-        if float(np.abs(fg.astype(np.float32) - ref_g.astype(np.float32)).mean()) > 18.0:
+        if float(np.abs(fg.astype(np.float32) - ref_g.astype(np.float32)).mean()) > (36.0 if flow_cache is not None else 18.0):
             continue
-        f_fwd = dis.calc(ref_g, fg, None)
-        f_bwd = dis.calc(fg, ref_g, None)
+        key = (id(f5[2]), id(fr))
+        if flow_cache is not None and key in flow_cache:
+            f_fwd, f_bwd = flow_cache[key], flow_cache[key[::-1]]
+        else:
+            f_fwd = dis.calc(ref_g, fg, None)
+            f_bwd = dis.calc(fg, ref_g, None)
+            if flow_cache is not None:
+                flow_cache[key], flow_cache[key[::-1]] = f_fwd, f_bwd
         mx = np.clip(xx + f_fwd[..., 0], 0, 607)
         my = np.clip(yy + f_fwd[..., 1], 0, 455)
         bwd_w = cv2.remap(f_bwd, mx, my, cv2.INTER_LINEAR)
@@ -624,10 +637,55 @@ class DeterministicDATEngine:
             return np.clip(up + 0.25 * np.clip(up - cv2.GaussianBlur(up, (0, 0), 1.3), -14, 14), 0, 255).round().astype(np.uint8)
         rgb = cv2.cvtColor(bgr_608, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
         t = torch.from_numpy(rgb).permute(2, 0, 1).unsqueeze(0).cuda()
-        _, c, h, w = t.shape
+        _, _, h, w = t.shape
         ph, pw = (32 - h % 32) % 32, (32 - w % 32) % 32
         t_pad = F.pad(t, (0, pw, 0, ph), mode="reflect")
-        _, _, hp, wp = t_pad.shape
+        if getattr(self, "v89", False):
+            sr4 = self._tiles_v89(t_pad)
+        else:
+            sr4 = self._tiles_legacy(t_pad)
+        sr4 = sr4[:, :, :h * 4, :w * 4]
+        sr1280 = F.interpolate(sr4, size=(960, 1280), mode="bicubic", align_corners=False, antialias=True).clamp(0.0, 1.0)
+        return cv2.cvtColor((sr1280[0].permute(1, 2, 0).cpu().numpy() * 255.0).round().astype(np.uint8), cv2.COLOR_RGB2BGR)
+
+    def _tiles_v89(self, t_pad):
+        """Use identical tile boundaries on L4 and A100. Reduce only batch size on OOM."""
+        if t_pad.shape != (1, 3, 480, 608):
+            raise ValueError(f"Expected reflected 608×480 RGB input, got {tuple(t_pad.shape)}")
+        th, tw, overlap = 256, 320, 32
+        origins = [(0, 0), (288, 0), (0, 224), (288, 224)]
+        if self.feather is None or self.feather.shape[-2:] != (th * 4, tw * 4):
+            self.feather = _make_cosine_feather_2d(th * 4, tw * 4, overlap * 4).to(t_pad.device)
+        out = t_pad.new_zeros((1, 3, 480 * 4, 608 * 4), dtype=torch.float32)
+        wsum = torch.zeros_like(out[:, :1])
+        tiles = torch.cat([t_pad[:, :, y:y + th, x:x + tw] for x, y in origins])
+        i = 0
+        batch = getattr(self, "_dat_batch", 4)
+        while i < len(origins):
+            try:
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=t_pad.is_cuda):
+                    # Spandrel can return an inference tensor, so clamp out of place.
+                    pred = self.model(tiles[i:i + batch]).float().clamp(0, 1)
+            except torch.cuda.OutOfMemoryError:
+                if batch == 1:
+                    raise
+                batch //= 2
+                self._dat_batch = batch
+                print(f"[V8.9 DAT] Retrying the same tiles at batch size {batch}", flush=True)
+            else:
+                for j, (x, y) in enumerate(origins[i:i + batch]):
+                    sy, sx = slice(4 * y, 4 * (y + th)), slice(4 * x, 4 * (x + tw))
+                    out[:, :, sy, sx].addcmul_(pred[j:j + 1], self.feather)
+                    wsum[:, :, sy, sx] += self.feather
+                del pred
+                i += batch
+                continue
+            # Release the failed forward pass after leaving the exception handler.
+            torch.cuda.empty_cache()
+        return out.div_(wsum.clamp_min_(1e-5))
+
+    def _tiles_legacy(self, t_pad):
+        _, c, hp, wp = t_pad.shape
         tile, step = self.tile, self.tile - self.ov
         ys = sorted(set(list(range(0, max(1, hp - tile + 1), step)) + [max(0, hp - tile)]))
         xs = sorted(set(list(range(0, max(1, wp - tile + 1), step)) + [max(0, wp - tile)]))
@@ -641,9 +699,7 @@ class DeterministicDATEngine:
                     fe = self.feather[..., :th * 4, :tw * 4]
                     out[:, :, y0 * 4:(y0 + th) * 4, x0 * 4:(x0 + tw) * 4] += po * fe
                     wsum[:, :, y0 * 4:(y0 + th) * 4, x0 * 4:(x0 + tw) * 4] += fe
-        sr4 = (out / wsum.clamp(min=1e-5))[:, :, :h * 4, :w * 4]
-        sr1280 = F.interpolate(sr4, size=(960, 1280), mode="bicubic", align_corners=False, antialias=True).clamp(0.0, 1.0)
-        return cv2.cvtColor((sr1280[0].permute(1, 2, 0).cpu().numpy() * 255.0).round().astype(np.uint8), cv2.COLOR_RGB2BGR)
+        return out / wsum.clamp(min=1e-5)
 
 
 # ==============================================================================
@@ -1019,11 +1075,99 @@ def _despill_curtain_halo_collar(comp: np.ndarray, head_alpha: np.ndarray, face_
     patch[:] = patch * (1.0 - alpha) + cref * alpha
 
 
+def _v89_phase(prev: np.ndarray, gray: np.ndarray):
+    h, w = gray.shape
+    size = (w // 2, h // 2)
+    a, b = (cv2.resize(g, size, interpolation=cv2.INTER_AREA).astype(np.float32)
+            for g in (prev, gray))
+    (x, y), response = cv2.phaseCorrelate(a, b, cv2.createHanningWindow(size, cv2.CV_32F))
+    return 2.0 * x, 2.0 * y, response
+
+
+def _v89_pan_shift(prev: np.ndarray, gray: np.ndarray, mad: float, phase=None) -> tuple[float, float] | None:
+    """Accept camera motion only if aligning the actual overlap explains the change."""
+    if mad <= 2.5:
+        return None
+    h, w = gray.shape
+    dx, dy, response = phase or _v89_phase(prev, gray)
+    if not (response >= 0.42 and 0.25 <= np.hypot(dx, dy) <= 48.0):
+        return None
+    # Compare only the shared field of view. A single moving actor or curtain
+    # must not explain a large change on just one side of the image.
+    x0, x1 = max(0, int(np.ceil(dx))), min(w, w + int(np.floor(dx)))
+    y0, y1 = max(0, int(np.ceil(dy))), min(h, h + int(np.floor(dy)))
+    if (x1 - x0) * (y1 - y0) < 0.5 * w * h:
+        return None
+    aligned = cv2.warpAffine(prev, np.float32([[1, 0, dx], [0, 1, dy]]), (w, h))
+    target = gray[y0:y1, x0:x1]
+    err = cv2.absdiff(aligned[y0:y1, x0:x1], target)
+    if cv2.mean(err)[0] >= min(14.5 if response >= 0.78 else 12.0, 0.62 * mad):
+        return None
+    if mad > 12.0:
+        baseline = cv2.absdiff(prev[y0:y1, x0:x1], target)
+        mid = target.shape[1] // 2
+        for side in (slice(None, mid), slice(mid, None)):
+            if cv2.mean(err[:, side])[0] >= 0.8 * cv2.mean(baseline[:, side])[0]:
+                return None
+    return dx, dy
+
+
+def _v89_same_shot(prev, current, phase):
+    """A moving actor can invalidate a global shift without causing a scene change."""
+    dx, dy, response = phase
+    if not (response >= 0.55 and 0.25 <= np.hypot(dx, dy) <= 48.0):
+        return False
+    # A coherent phase peak is insufficient on repeating curtains. Confirm that
+    # the broad layout and color distribution are both nearly unchanged.
+    a, b = (cv2.resize(im, (19, 14), interpolation=cv2.INTER_AREA) for im in (prev, current))
+    if np.mean(cv2.absdiff(a, b)) >= 12.0:
+        return False
+    h1, h2 = (cv2.calcHist([im], [0, 1, 2], None, [12] * 3, [0, 256] * 3)
+              for im in (prev, current))
+    return cv2.compareHist(h1, h2, cv2.HISTCMP_BHATTACHARYYA) < 0.14
+
+
+def _v89_skin(im, bbox):
+    h, w = im.shape[:2]
+    x1, y1, x2, y2 = map(round, bbox)
+    roi = im[max(0, y1):min(h, y2), max(0, x1):min(w, x2)]
+    if x2 <= 0 or y2 <= 0 or not roi.size:
+        return False
+    if np.percentile(cv2.cvtColor(roi, cv2.COLOR_BGR2YCrCb)[:, :, 1], 85) >= 134:
+        return True
+    _, a, b, _ = cv2.mean(cv2.cvtColor(roi, cv2.COLOR_BGR2Lab))
+    return a >= 123 and b >= 126
+
+
+def _v89_matches(active, dets, camera, t):
+    """One-to-one assignment over the tracks that existed before this frame."""
+    from scipy.optimize import linear_sum_assignment
+
+    if not active or not dets:
+        return {}
+    cost = np.full((len(dets), len(active)), 1e6)
+    for j, tr in enumerate(active):
+        left, top, right, bottom = tr["last_bbox"]
+        old_width = right - left
+        dx, dy = camera[t] - camera[tr["last_t"]]
+        cx, cy = (left + right) / 2 + dx, (top + bottom) / 2 + dy
+        for i, det in enumerate(dets):
+            x1, y1, x2, y2 = map(float, det["bbox"])
+            fw = x2 - x1
+            distance = np.hypot((x1 + x2) / 2 - cx, (y1 + y2) / 2 - cy)
+            if abs(fw - old_width) <= 0.45 * old_width and distance < max(36.0, 0.75 * fw):
+                cost[i, j] = distance
+    rows, cols = linear_sum_assignment(cost)
+    return {i: j for i, j in zip(rows, cols) if cost[i, j] < 1e6}
+
+
 def build_continuous_face_tracks(
     fe,
     frames_608: list[np.ndarray],
     min_fw_608: float = 26.0,
     track_score_thresh: float = 0.42,
+    *,
+    v89: bool = False,
 ) -> tuple[list[dict], list[bool], list[list[dict]]]:
     """
     Detect all faces across a chunk and link EVERY non-wide performer into smooth continuous tracks:
@@ -1031,8 +1175,9 @@ def build_continuous_face_tracks(
           * True wide shots (f1450, f15500): 9-15 faces with max_fw <= 20.5px @608 -> faces untouched DAT!
           * Medium-wide group (f1750 Wang Furen): max_fw=37.0px, others 27-30px -> ALL cleanly restored!
           * track_score_thresh=0.42 eliminates hand/fist/cuff false positives (e.g., f11250 fist scored 0.19-0.21)!
-      - Automatically splits tracks on hard scene cuts (mean_abs_diff > 20.0) or wide shots
-      - Bridges brief sleeve/hand occlusions (up to 6 frames) with linear landmark interpolation
+      - Splits on hard cuts (mean_abs_diff > 20.0) or wide shots.
+      - V8.9 verifies apparent cuts against measured pan and smooths in camera-relative coordinates.
+      - V8.9 interpolates at most three missing frames between detections.
       - Applies bidirectional Gaussian smoothing (sigma=1.5) to each track's 5-pt landmarks -> ZERO jitter!
     """
     N = len(frames_608)
@@ -1041,48 +1186,72 @@ def build_continuous_face_tracks(
     tracks: list[dict] = []
     active: list[dict] = []
     prev_gray = None
+    camera = np.zeros((N, 2), dtype=np.float32) if v89 else None
+    max_step = 4 if v89 else 6
 
     for t in range(N):
         im = frames_608[t]
         g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
-        is_cut = prev_gray is not None and float(np.abs(g.astype(np.float32) - prev_gray.astype(np.float32)).mean()) > 20.0
+        mad = (float(np.abs(g.astype(np.float32) - prev_gray.astype(np.float32)).mean())
+               if prev_gray is not None else 0.0)
+        is_cut = mad > 20.0
+        if v89 and t:
+            phase = _v89_phase(prev_gray, g) if mad > 2.5 else None
+            shift = _v89_pan_shift(prev_gray, g, mad, phase)
+            if is_cut:
+                is_cut = shift is None and not _v89_same_shot(frames_608[t - 1], im, phase)
+            camera[t] = camera[t - 1] + (shift or (0, 0))
         prev_gray = g
         if is_cut:
             active = []
 
         dets_all = fe.detect(im, score_thresh=0.22, multiscale=True)
-        dets_conf = [d for d in dets_all if float(d["score"]) >= 0.35]
+        if v89:
+            dets_all = [d for d in dets_all if float(d["score"]) >= 0.25 and _v89_skin(im, d["bbox"])]
+            dets_conf = [d for d in dets_all if float(d["score"]) >= 0.40]
+        else:
+            dets_conf = [d for d in dets_all if float(d["score"]) >= 0.35]
         dets_per_frame.append(dets_conf)
         widths = [float(d["bbox"][2] - d["bbox"][0]) for d in dets_conf]
         max_fw = max(widths) if widths else 0.0
         med_fw = float(np.median(widths)) if widths else 0.0
         # Calibrated: true wide shots have >=6 faces & max_fw < 25.5px; medium Wang Furen (f1750) has max_fw=37px!
         is_wide = (len(dets_conf) >= 6 and max_fw < 25.5) or (len(dets_conf) >= 8 and med_fw < 22.0)
+        if v89 and max_fw >= min_fw_608:
+            # A foreground soloist should not vanish when the eighth extra appears.
+            is_wide = False
         is_wide_flags.append(is_wide)
         if is_wide:
             active = []
             continue
 
-        valid_dets = [d for d in dets_all if float(d["score"]) >= track_score_thresh and (d["bbox"][2] - d["bbox"][0]) >= min_fw_608]
+        valid_dets = [d for d in dets_all if (v89 or float(d["score"]) >= track_score_thresh)
+                      and (d["bbox"][2] - d["bbox"][0]) >= min_fw_608]
+        if v89:
+            active = [tr for tr in active if t - tr["last_t"] <= max_step]
+            matches = _v89_matches(active, valid_dets, camera, t)
         used_tr = set()
-        for d in valid_dets:
+        for i, d in enumerate(valid_dets):
             bx = [float(v) for v in d["bbox"]]
-            fw = bx[2] - bx[0]
-            cx, cy = 0.5 * (bx[0] + bx[2]), 0.5 * (bx[1] + bx[3])
-            best_i, best_dist = -1, 1e9
-            for ai, tr in enumerate(active):
-                if ai in used_tr:
+            if v89:
+                best_i = matches.get(i, -1)
+                if best_i < 0 and float(d["score"]) < 0.40:
                     continue
-                if t - tr["last_t"] > 6:
-                    continue
-                lb = tr["last_bbox"]
-                lcx, lcy = 0.5 * (lb[0] + lb[2]), 0.5 * (lb[1] + lb[3])
-                lfw = lb[2] - lb[0]
-                if abs(fw - lfw) / max(lfw, 1.0) > 0.45:
-                    continue
-                dist = float(np.hypot(cx - lcx, cy - lcy))
-                if dist < max(36.0, fw * 0.75) and dist < best_dist:
-                    best_dist, best_i = dist, ai
+            else:
+                fw = bx[2] - bx[0]
+                cx, cy = 0.5 * (bx[0] + bx[2]), 0.5 * (bx[1] + bx[3])
+                best_i, best_dist = -1, 1e9
+                for ai, tr in enumerate(active):
+                    if ai in used_tr or t - tr["last_t"] > max_step:
+                        continue
+                    lb = tr["last_bbox"]
+                    lcx, lcy = 0.5 * (lb[0] + lb[2]), 0.5 * (lb[1] + lb[3])
+                    lfw = lb[2] - lb[0]
+                    if abs(fw - lfw) / max(lfw, 1.0) > 0.45:
+                        continue
+                    dist = float(np.hypot(cx - lcx, cy - lcy))
+                    if dist < max(36.0, fw * 0.75) and dist < best_dist:
+                        best_dist, best_i = dist, ai
             if best_i >= 0:
                 used_tr.add(best_i)
                 tr = active[best_i]
@@ -1094,18 +1263,25 @@ def build_continuous_face_tracks(
                       "last_t": t, "last_bbox": bx}
                 tracks.append(tr)
                 active.append(tr)
-        active = [tr for tr in active if t - tr["last_t"] <= 6]
+            if v89:
+                tr["max_score"] = max(tr.get("max_score", 0.0), float(d["score"]))
+        if not v89:
+            active = [tr for tr in active if t - tr["last_t"] <= max_step]
 
     # Interpolate brief gaps & Gaussian-smooth 5-point landmarks per track!
     final_tracks = []
     for tr in tracks:
         ts = sorted(tr["obs"].keys())
+        if v89 and len(ts) <= 1 and tr["max_score"] < 0.65:
+            continue
         t0, t1 = ts[0], ts[-1]
         L = t1 - t0 + 1
         kps_seq = np.zeros((L, 5, 2), dtype=np.float32)
         fw_seq = np.zeros((L,), dtype=np.float32)
         obs_arr = np.array(ts, dtype=np.float32) - t0
         obs_kps = np.stack([tr["obs"][t][1] for t in ts], axis=0)
+        if v89:
+            obs_kps -= camera[ts, None, :]
         obs_fw = np.array([tr["obs"][t][0][2] - tr["obs"][t][0][0] for t in ts], dtype=np.float32)
         grid = np.arange(L, dtype=np.float32)
         fw_seq = np.interp(grid, obs_arr, obs_fw).astype(np.float32)
@@ -1115,6 +1291,8 @@ def build_continuous_face_tracks(
         if L >= 5:
             kps_seq = gaussian_filter1d(kps_seq, sigma=1.5, axis=0, mode="nearest")
             fw_seq = gaussian_filter1d(fw_seq, sigma=1.5, axis=0, mode="nearest")
+        if v89:
+            kps_seq += camera[t0:t1 + 1, None, :]
         final_tracks.append({
             "id": tr["id"],
             "start": t0,
@@ -1123,6 +1301,12 @@ def build_continuous_face_tracks(
             "fw_608": fw_seq,
             "median_fw_608": float(np.median(fw_seq)),
         })
+        if v89:
+            boxes = np.asarray([tr["obs"][t][0] for t in ts], dtype=np.float32)
+            offsets = np.tile(camera[t0:t1 + 1], (1, 2))
+            boxes -= offsets[np.asarray(ts) - t0]
+            interp = np.column_stack([np.interp(grid, obs_arr, c) for c in boxes.T])
+            final_tracks[-1]["bboxes"] = interp.astype(np.float32) + offsets
     return final_tracks, is_wide_flags, dets_per_frame
 
 

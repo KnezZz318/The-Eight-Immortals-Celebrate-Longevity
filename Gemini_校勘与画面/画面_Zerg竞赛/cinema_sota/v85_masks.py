@@ -6,14 +6,20 @@ import cv2
 import numpy as np
 
 
-def face_mask(xx, yy, dets, scale, *, tiny=False):
+def face_mask(xx, yy, dets, scale, *, tiny=False, face_gain=None):
     """Feather each ellipse on its own patch, using original frame coordinates."""
     height, width = xx.shape
     mask = np.zeros((height, width), dtype=np.float32)
     for det in dets:
         box = det["bbox"]
-        if tiny and not (box[2] - box[0] < 26.0 or float(det["score"]) < 0.40):
-            continue
+        strength = 1.0
+        if tiny:
+            # V8.9 passes a continuous size curve. A low detector confidence
+            # must not replace a medium face with the tiny-face restoration.
+            width608 = float(box[2] - box[0])
+            strength = float(1 - face_gain(width608)) if face_gain is not None else float(width608 < 26)
+            if strength <= 0:
+                continue
         x1, y1, x2, y2 = [float(v) * scale for v in box]
         cx, cy = 0.5 * (x1 + x2), y1 + 0.45 * (y2 - y1)
         if tiny:
@@ -33,5 +39,7 @@ def face_mask(xx, yy, dets, scale, *, tiny=False):
         patch = np.s_[top:bottom, left:right]
         dist = np.hypot((xx[patch] - cx) / rx, (yy[patch] - cy) / ry)
         alpha = cv2.GaussianBlur(np.clip((1.22 - dist) / 0.32, 0.0, 1.0), (0, 0), 3.0)
+        if strength < 1:
+            alpha *= strength
         np.maximum(mask[patch], alpha, out=mask[patch])
     return mask
