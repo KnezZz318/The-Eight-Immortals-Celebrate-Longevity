@@ -1,12 +1,163 @@
-# 1987 年北京单弦群曲《八仙庆寿》数字修复
+# 1987 Beijing Danxian *The Eight Immortals Celebrate Longevity* — End-to-End AI Archival Restoration
+# 1987 年北京单弦群曲《八仙庆寿》全流程数字修复工程
 
-**The Eight Immortals Celebrate Longevity · Beijing Danxian**　[English](#english) · [演示与发布](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases) · [交接手册](docs/HANDOFF.md) · [AI Agent 入口](AGENTS.md)
+[English (Overview, Heritage Value & AI Architecture)](#english) | [简体中文（完整工程文档与五阶段目录地图）](#简体中文)
 
-这台演出的难处，在于全景要看清台上十多位演员的身段，近景又要看清领唱者的神情。镜头拉远后，原片有时只给一张脸留下二三十个像素的宽度。放大能让观众看见更多细节，也可能凭空多出一条眼线、几根白发，甚至改变演员唱词时的神情。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-Archival%20Pipeline-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
+[![V4.2 VRAM](https://img.shields.io/badge/V4.2%20RTX%204060-4.5GB%20VRAM-76B900?logo=nvidia&logoColor=white)](#v42)
+[![Colab V8.9](https://img.shields.io/badge/Google%20Colab-V8.9%20GPU-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb)
+[![Colab Demo](https://img.shields.io/badge/Google%20Colab-Demo%20CPU-386641?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb)
+[![AI for Good](https://img.shields.io/badge/AI%20for%20Good-Cultural%20Heritage-E63946)](#heritage)
+
+**V8.9 A** · L4 / A100 · 1280 × 960 · 25 fps · 25,701 frames · 17:08.04 · [Demo & releases / 演示与发布](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases)
+
+[Original English introduction](#introduction) · [当前进度](#status) · [画质实测](#review) · [工程目录](#project-map) · [交接手册](docs/HANDOFF.md) · [AI Agent 入口](AGENTS.md)
+
+![Overview of All 12 Masters — V4.2 Restoration / 12位先生近景中景全览图](Gemini_校勘与画面/画质修复_人话看图区/00_12位先生近景中景全览图.jpg)
+
+*V4.2 reference gallery · Eleven singers and one sanxian accompanist / V4.2 历史对照图，十一位演唱者与一位三弦伴奏。*
+
+---
+
+<a id="english"></a>
+
+## V8.9 · Restoration notes and handoff
+
+At 04:25.60 the camera is pulling back. Watch the lead singer’s eyes and the outline of the sleeve against the green curtain. A restoration can sharpen a single frame while making a performer’s expression change from one frame to the next. This is why we review the source, the previous render and the candidate at normal speed as well as frame by frame.
+
+| What the project preserves | Current working specification |
+|---|---|
+| Performance | Eleven singers and one sanxian accompanist. See the full credits below. |
+| Timeline | P15, 25,701 frames at 25 fps, 17:08.04, starting at frame 0 |
+| Picture | 1280 × 960, 4:3, square pixels, BT.709 limited range. The silent master keeps subtitles separate. |
+| Demo snapshot · 28 Dec 2026 | 000–082 from V8.5 A, 083–107 from standard V8.9 A. The 108 video files and their logs cover 00:00.00–05:45.60. [File inventory](docs/checkpoints/demo-107.csv) |
+| Next work | Verify the files, inspect the transition and resume at 108 if all pairs pass. The remaining 214 chunks contain 17,061 frames. |
+
+### How the picture and sound are restored
+
+The picture pipeline handles five damaged tape sections on the original timebase. It compares motion in both directions across five frames before reducing noise. FlashVSR processes the whole stage. DAT helps preserve the outlines of distant figures. The face pipeline tracks performers through movement, checks for occlusions and uses HYPIR on aligned crops. The compositor returns the restored faces to the source geometry and applies the color grade.
+
+Standard V8.9 uses 512-pixel face crops for medium shots and close-ups. The optional close-up profile returns to 448 for medium shots and blends toward 512 as each face grows from 68 to 82 pixels wide in the 608-pixel working image. This profile writes to a separate directory. In the inspected crops, framing and lip edges could look clearer while individual hairs, eyelid contours and eye reflections could look exaggerated. The face reference scores are diagnostic. They cannot validate invented detail.
+
+The CPU demo joins existing video streams and pairs them with the corresponding sound from P15. The [audio restoration work](colab/baxian_audio/README.md) tracks the edited R1 and experimental R2 versions separately. Review voice and sanxian at matched loudness, including the muffled passage near 12:45, before choosing a soundtrack.
+
+### Reproducing the demo or continuing the render
+
+- [Export a demo on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb) with `START=0` and `END=107` for the recorded snapshot. It requires the input recording and the completed chunks.
+- [Resume on a GPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb). In a fresh runtime, run cells 1 → 2 → 3 → 6. Leave all switches off for the documented run. Switching on `CLOSE_FIRST` starts a separate profile at 083 on first use.
+- [Prepare a handoff on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Handoff.ipynb). Review the index before sharing it. Keep the recording, identity logs and restricted files with authorized collaborators. See the [handoff guide](docs/HANDOFF.md) and [agent instructions](AGENTS.md).
+
+> **About the original project introduction below**
+> The V4.2 timings, RTX 4060 memory figure and local archive size describe the earlier experiments. V8.9 uses a different pipeline. The reported hardware results do not predict the time or memory needed for a new run. The historical quality claims reflect the original review. See the [current shot-by-shot findings](#review) for remaining artifacts.
+
+<a id="introduction"></a>
+
+## Executive Overview
+
+This open-source repository documents the full end-to-end engineering pipeline, restoration scripts, acoustic experiments, textual collation, and SOTA visual benchmarks dedicated to rescuing a rare 1987 live recording of ***The Eight Immortals Celebrate Longevity* (*Ba Xian Qing Shou*, 《八仙庆寿》)**—a landmark ensemble performance of Beijing **Danxian** (单弦) and **Chaqu** (岔曲) featuring twelve legendary masters.
+
+* **Archival Source**: 1987 Live Ensemble Danxian *The Eight Immortals Celebrate Longevity* (Performers: Wang Furen, Zhang Xuekai, Li Ji'an, He Jianfeng, Cheng Xuewen, Pang Guisheng, Gao Yin, Gao Jialan, Hu Yumin, Gu Linduo, Li Zhongshan; *Sanxian* accompaniment: Liu Baoguang).
+* **Unified Master Timeline**: Origin `0.000000 s`, total duration `17:08.04` (`1028.04 s`), frame rate `25 fps`, total `25,701` frames, `4:3` aspect ratio (`1280×960`, `SAR 1:1`, `BT.709 TV`).
+
+---
+
+<a id="heritage"></a>
+
+## 🎭 Why Danxian Matters to Humanity
+
+**Danxian** (单弦, *Paiziqu*) and its foundational vocal genre **Chaqu** (岔曲) represent a pinnacle of Northern Chinese narrative singing and a recognized National Intangible Cultural Heritage. Interweaving classical poetic meter, the intricate phonology of traditional Beijing dialect, and live *Sanxian* (three-stringed lute) and *Bajiaogu* (octagonal drum) accompaniment, Danxian captures centuries of urban history, literary allusion, and improvisational theater in a uniquely compact musical form.
+
+From a global perspective, Danxian is far more than a regional art—it is a **living fossil of human oral literature and acoustic diversity**. Across the world, irreplaceable analog recordings of endangered folk traditions are silently decaying on aging magnetic tapes while their master practitioners pass into history. This 1987 ensemble recording unites a constellation of master artists whose vocal nuance and stage craft can never be recreated. Restoring it is not merely an act of nostalgia; it is an urgent intervention to preserve an irreplaceable branch of humanity's shared cultural and linguistic genome.
+
+---
+
+<a id="v42"></a>
+
+## 🤖 Feasibility of AI-Assisted Cultural Heritage Restoration
+
+Historically, broadcast-grade restoration of degraded VHS/analog archival footage—covering video de-artifacting, super-resolution, acoustic dereverberation, 3D soundstage reconstruction, and dialect-accurate textual collation—required institutional budgets, proprietary studios, and specialized post-production teams. Niche folk art archives were routinely left behind.
+
+Initiated by a single enthusiast, this repository proves that **modern AI has fundamentally lowered the technical barrier to archival-grade restoration**. Rather than relying on a single black-box tool, this project orchestrates a **multi-AI engineering workflow** (combining **ChatGPT/Codex**, **Gemini**, and **Claude** for architecture reviews, code generation, QA auditing, and libretto collation) alongside **2025–2026 SOTA open-source restoration models** (`HYPIR-SD2`, `FlashVSR-v1.1`, `SeedVR2-3B/7B-SHARP`, `ReF-LDM`, and `4xNomos8kDAT`):
+
+* **Surgical Analog Artifact Repair**: Automated frame-level repair of `590` top-edge VHS magenta tape-bleed frames and motion-compensated RAW YUV lossless injection across `5` VHS snow-dropout zones (`36` frames total), combined with empirical chroma-shift alignment (`dx=1, dy=-4`).
+* **V4.2 Cinema-Grade Visual Pipeline**: Eliminates classic AI "plastic wax face" and ghosting artifacts by reading native `yuv420p` frames through strict forward-backward optical-flow gating (`FB < 0.65px`) and single-pass `1024×768` `HYPIR-SD2` continuous spatial diffusion step modulation (`face_t=196` for close-ups, `face_t=112` for medium shots, `face_t=88` for wide shots, `body_t=165` for garments), paired with a custom `65³` faithful LUT (`baxian_T4_bright_faithful.cube`) and 35mm film grain.
+* **Consumer-GPU Accessibility**: Runs at `~1.2 s/frame` using only `4.5 GB VRAM` on a consumer **RTX 4060**, enabling full 25,701-frame overnight rendering in `~8.5 hours`.
+* **Acoustic & Philological Precision**: Includes multi-round vocal/accompaniment balancing, inter-phrase noise suppression, interactive 3D auditorium seat-switching web prototypes (`hall.js` / `stage.js` / `play.js`), time-coded dynamic HF compensation markers (`12:45`), and rigorously collated dual-font ASS/SRT subtitles (`272` dialogue lines, `14` solo entrances).
+
+---
+
+## 📊 Engineering Scale & Why Open-Source Automation Matters
+
+This project is backed by intensive, iterative local experimentation rather than a lightweight demo. Since initiating the local restoration workspace on **December 16, 2026**, frame-level extraction, multi-model A/B benchmarking, audio stem iterations, and intermediate staging have accumulated:
+
+* **Local Working Dataset**: `83.1 GB` (`89,307,103,075 bytes`)
+* **Asset Granularity**: `52,137` files across `5,696` experiment and batch directories
+
+Following Git best practices, all raw media masters, lossless audio stems, model weights, and virtual environments remain in local storage via `.gitignore`, while this repository preserves **100% of the production scripts, benchmark logs, calibration LUTs, collated subtitles, review docs, and curated QA frames**.
+
+> **The Real Engineering Bottleneck**: Manually coordinating 52,000+ intermediate files across five evolutionary stages and multiple AI agents exposes the limits of ad-hoc scripting—fragile directory coupling, high disk I/O overhead, and manual cross-stage handoffs. This exact pain point drives our next goal: leveraging advanced AI coding agents (such as **OpenAI Codex**) to refactor these battle-tested scripts into a unified, checkpoint-resumable, low-redundancy open-source CLI toolkit.
+
+---
+
+## 🧭 Quick Navigation for English Reviewers
+
+*(Directory names preserve the original Chinese structure to maintain 100% path compatibility across local scripts and agent handoffs.)*
+
+| What to Inspect | Direct Repository Path |
+|---|---|
+| **Before / After Visual Gallery (All 12 Masters + 3-Way Comparisons)** | [`Gemini_校勘与画面/画质修复_人话看图区/`](Gemini_校勘与画面/画质修复_人话看图区/) |
+| **3-Way Side-by-Side Comparisons (Raw vs. Earlier vs. V4.2 Final)** | [`Gemini_校勘与画面/画质修复_人话看图区/02_三方同框对比图_原片vs旧版vs终极版/`](Gemini_校勘与画面/画质修复_人话看图区/02_三方同框对比图_原片vs旧版vs终极版/) |
+| **2025–2026 SOTA Model Benchmarks & V4.2 Scripts (`HYPIR-SD2`, `LUT`)** | [`Gemini_校勘与画面/画面_Zerg竞赛/`](Gemini_校勘与画面/画面_Zerg竞赛/) |
+| **VHS Snow Patching, Chroma Alignment & Chorus Scripts** | [`齐唱精修/`](齐唱精修/) |
+| **Magenta Bar Fix, Audio Pipeline & 3D Hall Interactive Source (`hall.js`)** | [`试制一版/`](试制一版/) |
+| **Collated Dual-Font ASS/SRT Subtitles & `12:45` Audio Event Table** | [`Gemini_校勘与画面/字幕/`](Gemini_校勘与画面/字幕/) |
+
+---
+
+## ☁️ Cloud Portability, Call for Contributors & Global Vision
+
+This 1987 recording of *The Eight Immortals Celebrate Longevity* is not merely a regional artifact of China—it is a **rare audiovisual treasure belonging to all of humanity**. Its artistic density, acoustic nuance, and historical irreplaceability deserve more than a single enthusiast's local machine; they deserve collective care, stronger compute, and open-source longevity.
+
+### 1. Google Colab rendering and recovery
+* [Run V8.9 on L4 or A100](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb). A new runtime needs cells 1, 2, 3 and 6. Keep all switches off to resume the original V8.9 A render. The optional close-up profile saves to its own directory and starts at chunk 083 on first use.
+* [Assemble a demo on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb). The notebook joins consecutive completed chunks and adds the corresponding audio from the supplied video. It does not publish the result.
+* **Modular CLI & Shardable Pipeline**: Refactoring the five-stage experimental directories into a unified, fault-tolerant CLI tool so the `25,701` frames can be cleanly split into independent time-coded shards, processed in parallel across multiple machines, and losslessly reassembled.
+
+### 2. Call for Contributors & High-Performance Compute
+We warmly welcome developers, restoration engineers, cultural researchers, and enthusiasts with **higher-performance GPUs (e.g., RTX 4090/5090, A100/H100, or cloud compute credits)** to join this open-source preservation effort:
+* **Distributed Compute & Benchmarking**: Contribute GPU cycles for parallel shard rendering or benchmark emerging video/audio restoration models on our standardized reference frames.
+* **Pipeline Engineering**: Help build one-click Google Colab notebooks, automated temp-frame garbage collection, and reproducible CI/validation scripts.
+* **Acoustic & Philological Refinement**: Assist with Beijing dialect collation, dynamic frequency restoration (`12:45` muffled segment), and 3D auditorium spatial audio modeling.
+
+### 3. Inspiration for Future Heritage Preservation
+Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, preserving authentic elderly facial textures without AI "plastic smoothing," and balancing solo vocals against traditional instruments—is language- and border-agnostic. By uniting **human cultural stewardship, multi-AI engineering, and community-powered cloud compute**, we hope this repository sparks a broader global movement to rescue the fading masterpieces of human civilization before time erases them.
+
+<details>
+<summary>Original Colab roadmap before the V8.9 notebooks shipped</summary>
+
+### 1. Roadmap Toward Google Colab & Distributed GPU Compute
+* **Google Colab GPU Accessibility**: To eliminate local hardware barriers and make the pipeline runnable by any archivist or developer worldwide, our next engineering milestone is packaging the restoration workflow into reproducible **Google Colab GPU notebooks** (supporting T4, L4, and A100 runtimes) with chunked video I/O and automatic checkpointing.
+* **Unlocking Heavier SOTA Models**: While the current V4.2 pipeline (`HYPIR-SD2`) runs efficiently on a consumer RTX 4060 (`4.5 GB VRAM`), migrating to cloud GPUs and high-VRAM workstations will allow full-length evaluation and rendering using heavier temporal diffusion and restoration models (such as `SeedVR2-7B-SHARP` and next-generation video foundation models) without VRAM bottlenecks.
+
+</details>
+
+---
+
+<a id="简体中文"></a>
+
+## 1987 年北京单弦群曲《八仙庆寿》全流程数字修复工程
+
+> **底本信息**：1987 年实况单弦群曲《八仙庆寿》（王辅仁、章学楷、李吉安、何剑峰、程学文、庞贵生、高吟、高家兰、胡玉民、谷麟铎、李仲山，三弦伴奏刘宝光）。
+>
+> **母版统一时间轴**：起点 `0.000000 s`，总时长 `17:08.04`（`1028.04 s`），帧率 `25 fps`，总计 `25,701` 帧，画面 `4:3`（`1280×960`，`SAR 1:1`，`BT.709 TV`）。
+
+修复这场演出时，全景要让观众看清台上十多位演员的身段，近景要保住领唱者的神情。镜头拉远后，原片有时只给一张脸留下二三十个像素的宽度。放大能让观众看见更多细节，也可能凭空多出一条眼线、几根白发，甚至改变演员唱词时的神情。
 
 这个项目以 P15 录像为时间基准，将画面修复、唱腔与三弦听校、唱词校勘、字幕制作分开保存。**先保住人的动作、表情和声音，再决定可以多清楚。** 近景看眼神、口型和年龄感，中景看自然程度，远景看服饰、身段、遮挡与幕布轮廓。
 
-**演唱**　王辅仁、章学楷、李吉安、何剑峰、程学文、庞贵生、高吟、高家兰、胡玉民、谷麟铎、李仲山。**三弦伴奏**　刘宝光。署名沿用本项目的底本记录。
+<a id="status"></a>
 
 ## 现在可以看到什么
 
@@ -88,6 +239,8 @@ flowchart LR
 
 按脸部遮挡顺序将修复结果反投影，保护衣领、眼镜和绿幕边缘，再应用 LUT 与颗粒。083 起的前 25 帧逐渐改变部分合成权重，避免直接叠化相邻时刻造成双影。完整任务合并后保存无声画面母版和原声观看版。Cell 7 检查规格、五处损伤、切换点和尾帧。
 
+<a id="review"></a>
+
 ## 实际效果与仍需解决的问题
 
 下表区分成片抽看与人脸模块对照。没有无损同机位真值，不能把生成纹理认作历史事实。
@@ -99,13 +252,6 @@ flowchart LR
 | 094，05:00.80 起 | 放大的人脸对照中，512 版眼睑与唇线更清楚，也出现原片难以证实的亮发丝和眼线 | 对比原片、原版和近景优先版，重点看眨眼、神情与发际线 |
 | 095、098 | 模块测试中，095 仍模糊，098 镜框和发丝较清楚。收敛中景增强也会损失部分镜框细节 | 每次改动同时看这两段，检查改善一段是否损伤另一段 |
 | 约 12:45、15:31 | 前者是音频偏闷听校点，后者是第五处画面损伤，均超出当前 Demo | 全片阶段分别听校和逐帧检查，不据当前 Demo 宣称已解决 |
-
-<details>
-<summary>历史对照图 · V4.2 基线，非 V8.9 成片</summary>
-
-![早期 12 位演职人员局部对照](Gemini_校勘与画面/画质修复_人话看图区/00_12位先生近景中景全览图.jpg)
-
-</details>
 
 ### 运行记录
 
@@ -133,16 +279,61 @@ flowchart LR
 | [交接工具](colab/handoff.py) · [回归测试](colab/tests/) | 分离索引和受限材料、核验哈希、检查续跑与边界 |
 | [交接任务包](Gemini_交接/) · [历史工程总入口](Gemini_校勘与画面/00_从这里看起_总入口.md) | 原有任务、校勘历史、旧版本和目录说明 |
 
-维护者先看 [AGENTS.md](AGENTS.md)、[机器可读快照](docs/checkpoints/demo-107.json) 和 [贡献流程](CONTRIBUTING.md)。历史五阶段目录地图与英文技术沿革可在[前一版 README](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/dfa91e452235cdea6274088ee2eea4ae2928100a/README.md) 查阅。未经核对不要重命名老工程目录。
+维护者先看 [AGENTS.md](AGENTS.md)、[机器可读快照](docs/checkpoints/demo-107.json) 和 [贡献流程](CONTRIBUTING.md)。[工程目录地图](#project-map)列出了历次交付。完整历史记录可在[前一版 README](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/dfa91e452235cdea6274088ee2eea4ae2928100a/README.md) 查阅。未经核对不要重命名老工程目录。
+
+<a id="project-map"></a>
+
+## 全项目目录地图
+
+**早期工程规模**　从 2026 年 12 月 16 日开始的本地实验，曾统计到 83.1 GB（89,307,103,075 字节），共 52,137 个文件、5,696 个目录。统计包含中间结果、模型缓存和各阶段试验，当前 Demo 的视频大小单独列在[交接快照](#status)中。
+
+旧工程沿用原目录名。[工程整理注意点](给GPT的工程整理必读注意点.md)说明哪些文件被脚本或交接记录引用。以下各阶段从最初的方案评审排到 V4.2，当前 V8.9 入口见[上方操作表](#status)。
+
+### 阶段 0：项目顶层设计方案与评审文档（根目录）
+- `八仙庆寿_修复与三维声场方案_v0.1_供Antigravity审查.md` / `v0.2.md` / `v0.3_Swarm共识_供Astra评审.md` / `v0.3.1_整合Astra评审与首轮实测.md`
+- `八仙庆寿_Claude审查原文_v0.1.md` / `八仙庆寿_v0.3_评审与高质版核验.md` / `八仙庆寿_v0.3.1_首轮实测复核与制作建议.md`
+- `八仙庆寿_P15_顶部品红条候选时码.csv` — 原始 P15 全片 590 帧顶部磁带品红条逐帧定位表
+- `给Gemini.md` — 早期任务说明
+- *(本地大文件，已忽略)* `八仙庆寿 高质版/176699367-1-160.mp4`（原始 P15 母源）、`中国曲艺音乐集成 北京卷（上册）.pdf`
+
+### 阶段 1：首轮 P15 听校与三维礼堂声场试制
+- [`试听与对比_Round1_P15/`](试听与对比_Round1_P15/) — P15 首轮音频听校对比说明与参数记录
+- [`试制一版/`](试制一版/) — 画面顶部品红条修复脚本 `工程/video.py`（产出 `picture.mp4`）、首轮音频修复 `工程/sound.py`、封装脚本 `工程/assemble.py` 及三维礼堂换座交互源码（`hall.js` / `stage.js` / `play.js`）
+
+### 阶段 2：多轮音频精修、间隙降噪、伴奏听校与响度定标
+- [`精修混音版/`](精修混音版/) — 分轨混音与声场精修脚本及测量 JSON
+- [`间隙降噪版/`](间隙降噪版/) — 唱腔间隙底噪抑制脚本与测量记录
+- [`听校修订/`](听校修订/) — 听校反馈驱动的参数修订脚本与记录
+- [`伴奏听校版/`](伴奏听校版/) — 三弦伴奏与人声平衡专项听校工程
+- [`响度修订版/`](响度修订版/) — 响度统一与动态控制修订脚本
+
+### 阶段 3：齐唱精修、五处雪花补帧、曲牌字幕与进场提示版
+- [`齐唱精修/`](齐唱精修/) — 核心传统画面与齐唱工程：
+  - `工程/grade.py` & `工程/edge.py`：色度偏移实测（`dx=1, dy=-4`）与裁边脚本
+  - `工程/补帧/repair.py` & `manifest.json`：**五处 VHS 雪花损伤区**（零基帧 `336–350`、`3118`、`19644`、`21866`、`23269–23286`）运动补偿补帧源码与清单
+  - `工程/entrances.py` / `chorus.py` / `重建/`：14 次领唱进场定位、齐唱修复与非线性重建代码
+- [`合成试看版/`](合成试看版/)、`行楷字幕版/`、`八仙庆寿成片/` — 各阶段合流封装与字体试看版
+- [`进场提示版/`](进场提示版/) — 早期音频与字幕的基准底版（含 `进场时刻.csv`、外挂双 ASS/SRT 底稿与无损音频对齐基线）
+
+### 阶段 4：Gemini 交接任务包
+- [`Gemini_交接/`](Gemini_交接/) — 完整任务书 [`00_给Gemini的任务.md`](Gemini_交接/00_给Gemini的任务.md)、[`01_文件路由.md`](Gemini_交接/01_文件路由.md)、[`routes.json`](Gemini_交接/routes.json)、底稿与 12:45 听校说明
+
+### 阶段 5：Gemini 校勘、字幕与 V4.2 画质修复
+- [`Gemini_校勘与画面/00_从这里看起_总入口.md`](Gemini_校勘与画面/00_从这里看起_总入口.md) — 交付区人话总入口
+- [`Gemini_校勘与画面/字幕/`](Gemini_校勘与画面/字幕/) — **已验收锁定**：
+  - `八仙庆寿 · 行楷.ass` / `八仙庆寿 · 汇文明朝.ass`（272 Dialogue，全角正体`（合）`，14 次进场，两处用户锁定词已改）
+  - `八仙庆寿 · 唱词.srt`、`统一时间表.csv`、`校勘表.csv`、`校勘说明.md`
+  - `12分45秒听记与事件标记.md`、`12分45秒事件表.csv`（供 Codex 做 12:45 原带偏闷段动态高频补偿）
+  - `渲染抽检/`（12 张无字底版实烧双字体 QA 截图）
+- [`Gemini_校勘与画面/画质修复_人话看图区/`](Gemini_校勘与画面/画质修复_人话看图区/) — **V4.2 历史画质审片画廊**：
+  - `00_看图指南与方案说明.md` — V4.2 技术升级人话说明
+  - `00_12位先生近景中景全览图.jpg` — 12 位表演者近景/中景一图总览
+  - `01_全部近景与中景_12位先生全览/` — 17 张 `1280×960` 无黑边完整单图（覆盖全部 12 位先生 + 李仲山双特写 + 全景衣服纹理版 + 2 处雪花区防回退）
+  - `02_三方同框对比图_原片vs旧版vs终极版/` — 6 张三联对照图 + 1:1 局部放大条
+  - `04_给GPT的画面核查Prompt.md` — 专给 GPT 核查画面的挑刺 Prompt
+- [`Gemini_校勘与画面/画面/`](Gemini_校勘与画面/画面/) — 第一轮保守传统 C2 绿幕修复报告、实测指标与可复现脚本
+- [`Gemini_校勘与画面/画面_Zerg竞赛/`](Gemini_校勘与画面/画面_Zerg竞赛/) — 2025–2026 SOTA 模型竞赛（HYPIR-SD2、FlashVSR-v1.1、SeedVR2-3B/7B-SHARP、ReF-LDM、4xNomos8kDAT）全部原创实验与生产脚本及 65³ 亮绿幕 LUT
 
 ## 公开资源与使用范围
 
 项目原创代码的许可见 [LICENSE](LICENSE)。演出、录音录像、人物资料、字体和第三方模型各有来源，请分别确认使用、复制和分发范围。发布 Demo 与公开可重建全片的全部分段是两件事。人脸特征、匹配日志和私有链接需要单独审查。请通过 [Issues](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/issues) 说明希望参与的工作，不要公开粘贴账号、密钥、私人联系方式或未授权素材。
-
-<a id="english"></a>
-
-## English
-
-This project restores a 1987 Beijing Danxian ensemble performance from a single archival recording. The reference timeline is 25,701 frames at 25 fps. The working demo covers chunks 000–107, ending at 05:45.60. Those files were inventoried, not accepted as a finished master. The public demo and any cleared material will be linked from [Releases](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases).
-
-Start with the [handoff guide](docs/HANDOFF.md). The GPU notebook needs the P15 input package and the V8.5 A prefix. Leave every switch off to resume the standard V8.9 render. The optional close-up profile starts a separate run at chunk 083. The CPU demo notebook joins existing chunks without re-encoding the picture and uses the original recording for audio. Please report artifacts with a version, chunk number, frame range and source comparison. Generated facial detail needs human review.
