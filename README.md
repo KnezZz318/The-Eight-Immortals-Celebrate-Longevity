@@ -13,7 +13,7 @@
 
 **V8.9 A** · L4 / A100 · 1280 × 960 · 25 fps · 25,701 frames · 17:08.04 · [Demo & releases / 演示与发布](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases)
 
-**Picture render complete / 全片画面已算完** · [音频修复与混流 / Restore audio](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) · [清点与发布 / Handoff and release](docs/HANDOFF.md)
+**V8.9 + R2** · [字幕与章节 / Subtitles and chapters](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_Subtitles.ipynb) · [音频修复与混流 / Restore audio](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) · [清点与发布 / Handoff and release](docs/HANDOFF.md)
 
 [Original English introduction](#introduction) · [当前进度](#status) · [画质实测](#review) · [工程目录](#project-map) · [交接手册](docs/HANDOFF.md) · [AI Agent 入口](AGENTS.md)
 
@@ -35,7 +35,7 @@ At 04:25.60 the camera is pulling back. Watch the lead singer’s eyes and the o
 | Timeline | P15, 25,701 frames at 25 fps, 17:08.04, starting at frame 0 |
 | Picture | 1280 × 960, 4:3, square pixels, BT.709 limited range. The silent master keeps subtitles separate. |
 | Full render · 29 Dec 2026 UTC | 000–082 from V8.5 A and 083–321 from standard V8.9 A. All 322 video files have matching CSV logs. The silent master and the P15 viewing copy are present. [Full inventory](docs/checkpoints/full-321.csv) |
-| Next work | Run Cell 7 on CPU to inspect both exports. [Restore the soundtrack on Colab](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) using P15 and the edited R1. Listen before selecting R2 for release. The inventory records file sizes. The handoff tool verifies hashes. |
+| Sound and captions | R2 consensus is available as a separate viewing copy. [Typeset captions on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_Subtitles.ipynb) using the reviewed lyrics and a private font bundle. The MP4 has fixed captions. The MKV retains the video bitstream, R2 FLAC and two selectable subtitle tracks. |
 
 ### How the picture and sound are restored
 
@@ -163,14 +163,15 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 
 ## 现在可以看到什么
 
-**V8.9 A 全片已完成画面计算。** 2026 年 12 月 29 日（UTC）最后一段和两份成片已写入 Drive。下一步是验片、修复音轨和听校。正式发布以 [Releases](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases) 为准。
+**V8.9 A 全片已完成画面计算。** 2026 年 12 月 29 日（UTC）最后一段和两份成片已写入 Drive。另已完成 R2 音轨及独立观看版，发布前还需复核字幕、声画和授权。正式发布以 [Releases](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases) 为准。
 
 | 项目 | 已核对的状态 |
 |---|---|
 | 完整时间轴 | 25 fps，25,701 帧，17:08.04，4∶3，目标输出 1280 × 960。编号从 0 开始 |
 | 已保存 | 000–321 共 322 段，视频合计 2,469,261,796 字节，另有 322 份同号 CSV。最后一段 21 帧 |
 | 版本来源 | 000–082 沿用 V8.5 A。083–321 来自 V8.9 A 原版全 512，本次未启用近景优先 |
-| 两份成片 | 无声画面母版 2,468,989,061 字节，原声观看版 2,486,360,956 字节。后者使用 P15 原声，尚未换成 R2 |
+| 两份成片 | 无声画面母版 2,468,989,061 字节，原声观看版 2,486,360,956 字节。原声版保留 P15 音轨作对照 |
+| R2 观看版 | 2,494,393,168 字节，音频为 R2 consensus 的 AAC 192 kb/s 版本。Drive 文件摘要与混流报告一致 |
 | 验证范围 | [清点表](docs/checkpoints/full-321.csv)与[运行快照](docs/checkpoints/full-321.json)核对了文件名、大小和进度。Cell 7 检查成片，交接工具检查分段并生成 SHA-256，仍需人工审听和审看 |
 
 | 要做的事 | 入口 | 是否需要 GPU |
@@ -182,6 +183,7 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 | 从零制作 V8.5 A 前缀 | [V8.5 笔记本](colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb) · [历史设计记录](colab/README_V8_MEGA_COOK_A100终极方案.md) | 是 |
 | 复核已有两份成片 | [V8.9 笔记本](colab/Baxian_Qingshou_V89_MegaCook.ipynb)单独运行 Cell 7 | 否 |
 | 处理 P15、R1 并配到 V8.9 母版 | [一键修复与混流](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) · [音频工程](colab/baxian_audio/README.md) | 初次训练用 GPU。已有 R2 可用 CPU 混流 |
+| 给 R2 成片加字幕 | [制作行楷发布版和双字幕收藏版](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_Subtitles.ipynb) · [字幕包说明](colab/README.md#subtitles) | CPU |
 | 听校、对词或审片 | [字幕与校勘](Gemini_校勘与画面/字幕/) · [历史画廊](Gemini_校勘与画面/画质修复_人话看图区/) · [贡献指南](CONTRIBUTING.md) | 否 |
 
 > 仅克隆 GitHub 不会取得完整源片、全部权重或 Drive 中的渲染结果。缺少材料时，请先读[接手所需文件](docs/HANDOFF.md)。没有原片也可以审查公开资料、运行无权重测试、提交文档或代码修正。
@@ -235,7 +237,7 @@ flowchart LR
 
 | 选项 | 人脸生成 | 适用场景 |
 |---|---|---|
-| 原版 V8.9 A | 中近景统一用 512。脸宽约 22–32 像素时逐渐增加人脸处理权重 | 保持已有前段与正在渲染的全片一致 |
+| 原版 V8.9 A | 中近景统一用 512。脸宽约 22–32 像素时逐渐增加人脸处理权重 | 保持已有前段与已完成的全片一致 |
 | 近景优先 | 中景恢复 V8.5 A 的 448 生成、提示词和较高的源片贡献。对每条轨迹平滑脸宽，在 68–82 像素之间过渡到 512。关闭最后的额外眼部增强 | 中景眼线、瞳光或发丝过强时，独立比较并审片 |
 
 这里的宽度都按 608 像素工作画面计算。ArcFace 将结果与源片及参考库比对，写入诊断日志。照片年代、灯光和姿态都会改变分数。**这些分数不能证明身份或细节真实。** 暗部、侧脸、闭眼、嘴形和眼镜要回到原片及相邻帧判断。
@@ -275,6 +277,8 @@ flowchart LR
 打开[完整音频笔记本](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb)，选 L4，保留 `AUTO / MEGA / consensus` 后全部运行。它复用音频断点，输出等响盲听、FLAC、报告及独立的 R2 候选观看版。混流直接复制视频流，逐一核对时间轴、压缩视频数据和输出文件摘要。原声观看版保留作对照。
 
 [字幕与唱词校勘](Gemini_校勘与画面/字幕/)保留双字体 ASS、SRT、统一时间表和校勘记录。修订唱词请写明时间码、所据音节和异文来源。导出前核对 14 次进场与全角正体“（合）”，保留无字幕母版以供重新排版。
+
+[字幕成片笔记本](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_Subtitles.ipynb)保留 167 条唱词、12 位演职人员报幕、14 次领唱提示和 41 条器乐标记。曲牌按时间表单列，片头与 12 段曲牌可按章节跳转。行楷版使用暖白领唱、淡金合唱，曲牌和“（合）”用汇文明朝正体。字幕生成与封装请见[版式脚本](colab/style_subtitles.py)和[封装脚本](colab/mux_subtitles.py)。
 
 ## 从哪里读代码
 

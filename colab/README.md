@@ -2,6 +2,35 @@
 
 [全片渲染与断线续跑 · GPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb)　｜　[合并已有片段 · CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb)
 
+<a id="subtitles"></a>
+
+## R2 字幕成片
+
+[打开 CPU 字幕笔记本](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_Subtitles.ipynb)，选择「全部运行」。这一步只读取已完成的 R2 观看版、校验单、字幕包和可选的 FLAC。在 `MyDrive/baxian_audio_r1/results/MEGA_<摘要>/` 下准备下列文件。
+
+```text
+Baxian_R2_consensus.flac                 制作 MKV 时需要
+v89/
+  V89_Baxian_R2_consensus.mp4
+  V89_Baxian_R2_consensus.json
+  V89_subtitles.zip
+```
+
+- 默认 `BOTH` 和行楷。MP4 烧入字幕，用 H.264 CRF 14 编码并复制 AAC。上传平台请选这一份。MKV 直接复制视频流，内封 R2 FLAC、可开关的两套 ASS 和相应字体子集。仅供调试的单独命令行接口也允许 MKV 配 AAC。
+- 两份均写入 `v89/字幕成片/行楷/` 或 `v89/字幕成片/汇文明朝/`。存在同名不同内容时会停止。要试新的样式，请使用另一个输出目录。建议临时盘留 9 GB，Drive 留 10 GB。只需要投稿文件时选 MP4。
+- 片头与报幕为第一章，后接 12 段曲牌。打开 MP4 检查片头、00:41 司鼓、02:13 合唱、07:09 领唱及 16:54 的尾段，检查姓名、全角正体“（合）”和人物遮挡。字幕改变时也需要核对领唱接合唱的三个连接处。
+
+### 为自己的项目重建字幕包
+
+私有包使用本地安装并且获准嵌入的两套字体。公开仓库仅提供样式脚本和校勘文本。使用 Python 3.11 或更新版本，在仓库根目录运行，替换两个实际字体路径。
+
+```bash
+python -m pip install fonttools
+python colab/style_subtitles.py ../subtitle-release --fonts /path/to/STXINGKA.TTF /path/to/Huiwen-minchonew.otf
+```
+
+用生成的 `V89_subtitles.zip` 配合笔记本。也可以省略 `--fonts` 只导出两份 ASS、普通 SRT 和章节。保留校勘目录中的原稿。不要把含字体子集的私有包直接放到公开数据集。
+
 ## 全片已经算完
 
 - 验片时打开上方 V8.9 笔记本，用 CPU **只运行 Cell 7**。默认检查 A 组原版的无声母版和原声观看版。它会生成审查图，保留原 MP4。挂载已就绪时也可运行 `python colab/render_v89.py --validate-only` 只检查规格。
