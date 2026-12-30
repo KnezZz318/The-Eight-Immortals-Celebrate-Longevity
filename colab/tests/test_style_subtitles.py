@@ -30,6 +30,10 @@ class TestSubtitleDesign(unittest.TestCase):
             old = [(r[1], r[2], style.plain(r[9])) for r in dialogues(src)
                    if r[0] == "2" and r[3] in ("Solo", "Reply", "Mark") and r"\an4" not in r[9]]
             out = list(dialogues(self.root / f"{key}.ass"))
+            opening = [r[9] for r in out if r[1] == "0:00:02.23"]
+            self.assertEqual([style.plain(t) for t in opening if r"\p1" not in t],
+                             ["八仙庆寿", "单弦群曲 · 腰截"])
+            self.assertFalse(any("23258D" in t for t in opening))
             body = [(r[1], r[2], style.plain(r[9])) for r in out
                     if r[3] in ("Solo", "Reply", "Mark") and not r[4]]
             self.assertEqual(old, body)

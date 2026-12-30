@@ -88,11 +88,6 @@ def style_ass(source, brush):
                 draw(1, x, 848, "m 0 1 l 56 0 137 1 56 2", GOLD, timing=timing)
             for x in (452, 816):
                 draw(1, x, 844, "m 6 0 l 12 5 6 10 0 5", GOLD, timing=timing)
-            # Four characters, read from top to bottom.
-            draw(1, 908, 687, panel(34, 113, 3), "23258D", "0D",
-                 r"\3c&H97CAE3&\bord1.2", timing)
-            for j, c in enumerate("一九八七"):
-                text(3, 925, 705+25*j, c, SERIF, 26, PAPER, 0, border=0, timing=timing)
         elif style == "Sub":
             text(3, 640, 849, value, SERIF, 42, PAPER, 5, border=1.6,
                  timing=r"\fad(550,370)", kind="Sub")
