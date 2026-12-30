@@ -115,11 +115,24 @@ def pack(root, dest, last, close=False):
         out.writerows(rows)
     profile = "close-first" if close else "standard"
     (public / "README.md").write_text(
+        "---\npretty_name: Baxian Qingshou restoration index\n"
+        "language:\n- zh\ntags:\n- video-restoration\n- cultural-heritage\n"
+        "configs:\n- config_name: default\n  data_files:\n  - split: train\n    path: chunks.csv\n---\n\n"
         f"# Baxian Qingshou · V8.9 · {profile}\n\n"
-        f"Index of chunks 000–{last:03d}, 25 fps, 1280 × 960. Frame ranges are inclusive. "
-        "Chunks 000–082 use V8.5 A. The checksum refers to each silent MP4. "
-        "This index contains no recordings, model weights or face logs. "
-        "[Project and access notes](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity).\n",
+        f"1987 年北京单弦群曲《八仙庆寿》修复分段索引。共 {last + 1} 行，"
+        f"覆盖帧 0–{rows[-1][2]}。用于核对文件、定位镜头和复核版本。"
+        "表中只有文件元数据，无法单独恢复渲染。train 是数据集读取器使用的表名。\n\n"
+        f"The P15 timeline uses 25 fps, 1280 × 960. This export covers 000–{last:03d}. "
+        "Chunks 000–082 use V8.5 A. Any later chunks use the V8.9 profile named above. "
+        "Restored textures may be inaccurate, especially on distant faces.\n\n"
+        "## Reading chunks.csv\n\n"
+        "- Write the zero-based chunk number with three digits to locate chunk_NNN.mp4.\n"
+        "- first_frame and last_frame are inclusive. Divide by 25 for seconds.\n"
+        "- bytes and sha256 refer to the silent MP4, before concatenation or audio muxing.\n\n"
+        "## Access and rights\n\n"
+        "This index includes no recordings, weights or face logs. No permission to redistribute "
+        "the underlying performance or third-party materials is implied by the code license. "
+        "[Project and access notes](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/docs/HANDOFF.md).\n",
         encoding="utf-8")
     print("Verified. Review index/ before sharing. Keep restricted/ private.", flush=True)
 

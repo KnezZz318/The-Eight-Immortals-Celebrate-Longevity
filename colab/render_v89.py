@@ -1,5 +1,6 @@
 """Continue A from chunk_083 in a separate V8.9 directory after Cells 1–3."""
 import argparse
+from collections import deque
 import csv
 import hashlib
 import importlib.util
@@ -279,10 +280,51 @@ def _preview_estimate(folder, pending):
     return p["gpu"], missing, missing * p["sec_per_frame"] / 3600
 
 
+def _check_render_gpu():
+    """Mirror Cell 1 for older notebooks. CPU validation does not import torch."""
+    import torch
+    if not torch.cuda.is_available():
+        raise RuntimeError("渲染需要 GPU，请选择 L4 或 A100。已有成片请直接运行 Cell 7 验片。")
+    gpu = torch.cuda.get_device_properties(0)
+    vram = gpu.total_memory / 1e9
+    print(f"[V8.9] {gpu.name} · 总显存 {vram:.1f} GB", flush=True)
+    # Conservative floor for this profile, not a guarantee of available memory.
+    if vram < 20:
+        raise RuntimeError(
+            f"{gpu.name} 总显存仅 {vram:.1f} GB，低于 V8.9 的 20 GB 预检线。"
+            "T4 容易显存不足，已停止，未改动分段。请选择 L4 或 A100 后运行 Cell 1 → 2 → 3 → 6。"
+            "已有成片请直接运行新版 Cell 7 验片。")
+
+
+def _run_engine(command):
+    """Relay child output through the notebook kernel and preserve a bounded error tail."""
+    env = dict(os.environ, FACE_MODEL_DIR="/content/weights/buffalo_l", PYTHONUNBUFFERED="1")
+    tail = deque(maxlen=60)
+    with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          encoding="utf-8", errors="replace", bufsize=1) as proc:
+        try:
+            for line in proc.stdout:
+                tail.append(line[-2048:])
+                print(line, end="", flush=True)
+            status = proc.wait()
+        except BaseException:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+            raise
+    if status:
+        detail = "".join(tail).strip() or "子进程没有输出，请检查运行时日志。"
+        raise RuntimeError(f"[V8.9] 渲染引擎退出（退出码 {status}）。末尾日志如下。\n{detail}")
+
+
 def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefix=False, *, close_first=False):
+    _check_render_gpu()
     if not v85.SOURCE.is_file() or not v85.OUT.is_dir():
         raise RuntimeError("未找到本地素材或 Drive 输出目录。新运行时请先运行 Cell 1–3。")
-    env = dict(os.environ, FACE_MODEL_DIR="/content/weights/buffalo_l", PYTHONUNBUFFERED="1")
     folder = run_dir(close_first) / CHUNKS
     preview = preview or hard_audit or overwrite_preview
     mode = "仅试片，完成后停止" if preview else "全片渲染 / 续跑"
@@ -292,7 +334,7 @@ def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefi
         indices = HARD_AUDIT if hard_audit else PREVIEWS
         pending = [i for i in indices if _preview_pending(i, overwrite_preview, close_first=close_first)]
         if pending:
-            subprocess.run(build_command(pending, close_first=close_first), env=env, check=True)
+            _run_engine(build_command(pending, close_first=close_first))
         for i in indices:
             video, log = _pair(folder, i)
             _drive(_validate_pair, video, log, i)
@@ -311,16 +353,28 @@ def run(preview=False, overwrite_preview=False, hard_audit=False, reverify_prefi
 
     _seed_prefix(reverify_prefix, close_first=close_first)
     print("[V8.9] 保留 000–082，从 083 起仅复用本版已完成的分段。", flush=True)
-    subprocess.run(build_command(close_first=close_first), env=env, check=True)
+    _run_engine(build_command(close_first=close_first))
     print("无声画面母版", master_path(close_first), flush=True)
     print("原声观看版", _add_original_audio(close_first), flush=True)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description="从 chunk_083 开始渲染或续跑 V8.9 全片。")
+    parser.add_argument("--validate-only", action="store_true", help="只验收已有两份成片，无需 GPU 或模型。")
     parser.add_argument("--close-first", action="store_true", help="近景优先，使用独立的 _close 目录。")
     parser.add_argument("--preview", action="store_true", help="仅渲染 083、089、094、098，全片复用试片。")
     parser.add_argument("--hard-audit", action="store_true", help="仅试跑 140、165、218、290、292。")
     parser.add_argument("--overwrite-preview", action="store_true", help="备份并重做本组 V8.9 试片。")
     parser.add_argument("--reverify-prefix", action="store_true", help="重新逐字节校验 V8.5 前 83 段。")
-    run(**vars(parser.parse_args()))
+    args = vars(parser.parse_args(argv))
+    if args.pop("validate_only"):
+        if any(args[k] for k in ("preview", "hard_audit", "overwrite_preview", "reverify_prefix")):
+            parser.error("--validate-only 只能与 --close-first 搭配。")
+        validate_outputs(args["close_first"])
+        print("V8.9 无声母版和原声观看版通过校验", run_dir(args["close_first"]))
+        return
+    run(**args)
+
+
+if __name__ == "__main__":
+    main()

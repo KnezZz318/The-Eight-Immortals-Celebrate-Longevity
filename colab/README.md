@@ -2,7 +2,15 @@
 
 [全片渲染与断线续跑 · GPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb)　｜　[合并已有片段 · CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb)
 
+## 全片已经算完
+
+- 验片时打开上方 V8.9 笔记本，用 CPU **只运行 Cell 7**。默认检查 A 组原版的无声母版和原声观看版。它会生成审查图，保留原 MP4。挂载已就绪时也可运行 `python colab/render_v89.py --validate-only` 只检查规格。
+- [音频修复与混流](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb)使用单独的两个单元。首次选 L4，保留 AUTO、MEGA 和 consensus。已生成并验证过 R2 时可以用 CPU 选 MUX_ONLY。
+- [交接笔记本](Baxian_Qingshou_Handoff.ipynb)选 `LAST=321`、`CLOSE_FIRST=False`。核对[全片清单](../docs/checkpoints/full-321.csv)和[发布说明](../docs/HANDOFF.md)。
+
 ## 断线续跑
+
+仅缺段或重建才需要 GPU。Cell 1 和新版渲染脚本会检查**总显存**，小于 20 GB 时保守停止。T4 不用于本版全片视频。L4 或 A100 仍需留出可用显存。若程序退出，Cell 6 会显示子进程末尾日志。
 
 1. 确认旧任务已停止，避免两个进程同时写入同一个目录。
 2. 原运行时仍在、Drive 已挂载且模型已就绪时，只运行 Cell 6。换运行时则依次运行 Cell 1 → 2 → 3 → 6，挂载原来的 Drive 账号。

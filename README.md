@@ -13,6 +13,8 @@
 
 **V8.9 A** · L4 / A100 · 1280 × 960 · 25 fps · 25,701 frames · 17:08.04 · [Demo & releases / 演示与发布](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases)
 
+**Picture render complete / 全片画面已算完** · [音频修复与混流 / Restore audio](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) · [清点与发布 / Handoff and release](docs/HANDOFF.md)
+
 [Original English introduction](#introduction) · [当前进度](#status) · [画质实测](#review) · [工程目录](#project-map) · [交接手册](docs/HANDOFF.md) · [AI Agent 入口](AGENTS.md)
 
 ![Overview of All 12 Masters — V4.2 Restoration / 12位先生近景中景全览图](Gemini_校勘与画面/画质修复_人话看图区/00_12位先生近景中景全览图.jpg)
@@ -32,8 +34,8 @@ At 04:25.60 the camera is pulling back. Watch the lead singer’s eyes and the o
 | Performance | Eleven singers and one sanxian accompanist. See the full credits below. |
 | Timeline | P15, 25,701 frames at 25 fps, 17:08.04, starting at frame 0 |
 | Picture | 1280 × 960, 4:3, square pixels, BT.709 limited range. The silent master keeps subtitles separate. |
-| Demo snapshot · 28 Dec 2026 | 000–082 from V8.5 A, 083–107 from standard V8.9 A. The 108 video files and their logs cover 00:00.00–05:45.60. [File inventory](docs/checkpoints/demo-107.csv) |
-| Next work | Verify the files, inspect the transition and resume at 108 if all pairs pass. The remaining 214 chunks contain 17,061 frames. |
+| Full render · 29 Dec 2026 UTC | 000–082 from V8.5 A and 083–321 from standard V8.9 A. All 322 video files have matching CSV logs. The silent master and the P15 viewing copy are present. [Full inventory](docs/checkpoints/full-321.csv) |
+| Next work | Run Cell 7 on CPU to inspect both exports. [Restore the soundtrack on Colab](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) using P15 and the edited R1. Listen before selecting R2 for release. The inventory records file sizes. The handoff tool verifies hashes. |
 
 ### How the picture and sound are restored
 
@@ -43,9 +45,9 @@ Standard V8.9 uses 512-pixel face crops for medium shots and close-ups. The opti
 
 The CPU demo joins existing video streams and pairs them with the corresponding sound from P15. The [audio restoration work](colab/baxian_audio/README.md) tracks the edited R1 and experimental R2 versions separately. Review voice and sanxian at matched loudness, including the muffled passage near 12:45, before choosing a soundtrack.
 
-### Reproducing the demo or continuing the render
+### Reviewing the finished picture and reproducing a render
 
-- [Export a demo on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb) with `START=0` and `END=107` for the recorded snapshot. It requires the input recording and the completed chunks.
+- [Export a demo on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb) with `START=0` and `END=107` for the [historical demo](docs/checkpoints/demo-107.csv). It requires the input recording and the completed chunks.
 - [Resume on a GPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb). In a fresh runtime, run cells 1 → 2 → 3 → 6. Leave all switches off for the documented run. Switching on `CLOSE_FIRST` starts a separate profile at 083 on first use.
 - [Prepare a handoff on CPU](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Handoff.ipynb). Review the index before sharing it. Keep the recording, identity logs and restricted files with authorized collaborators. See the [handoff guide](docs/HANDOFF.md) and [agent instructions](AGENTS.md).
 
@@ -138,7 +140,7 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 <summary>Original Colab roadmap before the V8.9 notebooks shipped</summary>
 
 ### 1. Roadmap Toward Google Colab & Distributed GPU Compute
-* **Google Colab GPU Accessibility**: To eliminate local hardware barriers and make the pipeline runnable by any archivist or developer worldwide, our next engineering milestone is packaging the restoration workflow into reproducible **Google Colab GPU notebooks** (supporting T4, L4, and A100 runtimes) with chunked video I/O and automatic checkpointing.
+* **Google Colab**. The full V8.9 A picture run is complete. The video runner checks for at least 20 GB of total GPU memory before rendering. Use an L4 or A100 for rendering. Cell 7 and the handoff notebook can run on CPU.
 * **Unlocking Heavier SOTA Models**: While the current V4.2 pipeline (`HYPIR-SD2`) runs efficiently on a consumer RTX 4060 (`4.5 GB VRAM`), migrating to cloud GPUs and high-VRAM workstations will allow full-length evaluation and rendering using heavier temporal diffusion and restoration models (such as `SeedVR2-7B-SHARP` and next-generation video foundation models) without VRAM bottlenecks.
 
 </details>
@@ -161,15 +163,15 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 
 ## 现在可以看到什么
 
-**Demo 准备中。** [公开发布页](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases)用于放置通过审查的演示与版本说明。下表是 2026-12-28 的交接快照。以后接手时应重新扫描文件，勿把这个数字当成实时进度。
+**V8.9 A 全片已完成画面计算。** 2026 年 12 月 29 日（UTC）最后一段和两份成片已写入 Drive。下一步是验片、修复音轨和听校。正式发布以 [Releases](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases) 为准。
 
 | 项目 | 已核对的状态 |
 |---|---|
 | 完整时间轴 | 25 fps，25,701 帧，17:08.04，4∶3，目标输出 1280 × 960。编号从 0 开始 |
-| 已保存 | 000–107 共 108 段，8,640 帧，00:00.00–05:45.60，约占全片 33.6%。视频共 835,307,392 字节，另有 108 份同名 CSV |
-| 版本来源 | 000–082 沿用 V8.5 A。083–107 来自 V8.9 A 原版。近景优先是后续可选方案，本批没有启用 |
-| 下一段 | 当上述文件均通过检查时，从 108 开始，帧 8640。余 214 段、17,061 帧 |
-| 验证范围 | [逐段目录清单](docs/checkpoints/demo-107.csv)来自 Drive 文件名及字节数。已抽查画面和接缝。仍需打包校验、逐段审看和全片验收 |
+| 已保存 | 000–321 共 322 段，视频合计 2,469,261,796 字节，另有 322 份同号 CSV。最后一段 21 帧 |
+| 版本来源 | 000–082 沿用 V8.5 A。083–321 来自 V8.9 A 原版全 512，本次未启用近景优先 |
+| 两份成片 | 无声画面母版 2,468,989,061 字节，原声观看版 2,486,360,956 字节。后者使用 P15 原声，尚未换成 R2 |
+| 验证范围 | [清点表](docs/checkpoints/full-321.csv)与[运行快照](docs/checkpoints/full-321.json)核对了文件名、大小和进度。Cell 7 检查成片，交接工具检查分段并生成 SHA-256，仍需人工审听和审看 |
 
 | 要做的事 | 入口 | 是否需要 GPU |
 |---|---|---|
@@ -178,21 +180,24 @@ Every technical hurdle tackled here—VHS tape bleed, dropout frame injection, p
 | 按文件编号交给下一位维护者 | [生成交接包](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Handoff.ipynb) · [校验脚本](colab/handoff.py) | 否 |
 | 继续修复画面 | [打开 V8.9](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb) · [操作说明](colab/README.md) | L4 或 A100 |
 | 从零制作 V8.5 A 前缀 | [V8.5 笔记本](colab/Baxian_Qingshou_V80_MegaCook_A100_Titan.ipynb) · [历史设计记录](colab/README_V8_MEGA_COOK_A100终极方案.md) | 是 |
-| 继续音频修复 | [音频工程](colab/baxian_audio/README.md) · [当前主分支笔记本](colab/baxian_audio/Baxian_Audio_MEGA_GPU.ipynb) | 训练需要 |
+| 复核已有两份成片 | [V8.9 笔记本](colab/Baxian_Qingshou_V89_MegaCook.ipynb)单独运行 Cell 7 | 否 |
+| 处理 P15、R1 并配到 V8.9 母版 | [一键修复与混流](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) · [音频工程](colab/baxian_audio/README.md) | 初次训练用 GPU。已有 R2 可用 CPU 混流 |
 | 听校、对词或审片 | [字幕与校勘](Gemini_校勘与画面/字幕/) · [历史画廊](Gemini_校勘与画面/画质修复_人话看图区/) · [贡献指南](CONTRIBUTING.md) | 否 |
 
 > 仅克隆 GitHub 不会取得完整源片、全部权重或 Drive 中的渲染结果。缺少材料时，请先读[接手所需文件](docs/HANDOFF.md)。没有原片也可以审查公开资料、运行无权重测试、提交文档或代码修正。
 
-## 从断连处接着做
+## 先验收，缺段时再续跑
+
+已有这两份成片时，用新版视频笔记本的 **Cell 7** 单独验片。音频修复也不需要运行视频 Cell 6。只有在重建工程或清点发现缺段时才需要以下步骤。
 
 1. **找到原来的 Drive。** 确认先前任务已停。新运行时按 Cell 1 → 2 → 3 → 6。若原环境仍在且输入、权重、挂载都就绪，只运行 Cell 6。
-2. **续接上述 Demo 时，Cell 6 所有选项关闭。** 日志应显示全片、原版全 512、`runs_v89/flashvsr4x_hypir512`。`PREVIEW_ONLY` 会在几段试片后退出。`CLOSE_FIRST` 会用独立目录，首次从 083 重做。
+2. **续接原版时，Cell 6 所有选项关闭。** 日志应显示全片、原版全 512、`runs_v89/flashvsr4x_hypir512`。`PREVIEW_ONLY` 会在几段试片后退出。`CLOSE_FIRST` 会用独立目录，首次从 083 重做。
 3. **让程序找第一处缺口。** 前 83 段在 V8.5 A 中核对，复制后记录摘要。后续分段按视频帧数和日志验证。输出先在本地编码，再复制到 Drive。只存了一半的文件不作完成依据。
-4. **读对进度。** `107` 是文件编号，显示进度时它是第 108 段。`progress.json` 记录最近一次任务，试片 ETA 只算试片，换卡后用本轮平均速度重新估算。断线会失去临时环境，已同步的 Drive 文件可继续使用。
+4. **读对进度。** `321` 是最后的文件编号，显示进度时它是第 322 段。`progress.json` 记录最近一次任务，试片 ETA 只算试片，换卡后用本轮平均速度重新估算。断线会失去临时环境，已同步的 Drive 文件可继续使用。
 
 ### 用已完成的画面导出 Demo
 
-CPU 笔记本默认从 000 连续读取到第一处缺段。固定 `START=0`、`END=107` 可输出这次的 5 分 45.60 秒。只看换版后的部分用 `83–107`，正好 80 秒。程序直接复制视频流，按帧号在原片上定位音频并编码为 AAC，校验帧数和时长后另存到 `demos/`。**观看版配的是原片声音。** 精修音轨与字幕需要单独混流和验收。
+CPU 笔记本默认从 000 连续读取到第一处缺段。固定 `START=0`、`END=107` 可复现早期 Demo 的 5 分 45.60 秒。只看换版后的部分用 `83–107`，正好 80 秒。程序直接复制视频流，按帧号在原片上定位音频并编码为 AAC，校验帧数和时长后另存到 `demos/`。**观看版配的是原片声音。** R2 候选观看版由音频笔记本另存，字幕单独交付。
 
 ## 画面怎样修复
 
@@ -251,7 +256,7 @@ flowchart LR
 | 089，04:44.80 起 | 舞台大全景中，有脸部泛白、衣纹被抹平和边缘拖影风险 | 用原片同帧确认人物外形，避免以小脸锐度作为通过条件 |
 | 094，05:00.80 起 | 放大的人脸对照中，512 版眼睑与唇线更清楚，也出现原片难以证实的亮发丝和眼线 | 对比原片、原版和近景优先版，重点看眨眼、神情与发际线 |
 | 095、098 | 模块测试中，095 仍模糊，098 镜框和发丝较清楚。收敛中景增强也会损失部分镜框细节 | 每次改动同时看这两段，检查改善一段是否损伤另一段 |
-| 约 12:45、15:31 | 前者是音频偏闷听校点，后者是第五处画面损伤，均超出当前 Demo | 全片阶段分别听校和逐帧检查，不据当前 Demo 宣称已解决 |
+| 约 12:45、15:31 | 前者是音频偏闷听校点，后者是第五处画面损伤 | 在全片对照 P15、R1 与 R2 听校，逐帧检查雪花区，保留时间点和原片对照 |
 
 ### 运行记录
 
@@ -259,12 +264,15 @@ flowchart LR
 |---|---|---|
 | A100 80GB，V8.9 原版试片 083 | 80 帧用时 301.76 秒，峰值显存日志 39.6 GB，66 帧被判为远景 | 含首段开销 |
 | L4，原版全片任务截至 107 | 本次新渲染 1,760 帧，平均 5.8621 秒/帧。107 单段用时 578.61 秒，其中 DAT 用时 353.76 秒 | 该段 80 帧均为远景，DAT 约占 61% |
+| L4，最后一次续跑 307–321 | 1,141 帧，平均 6.0681 秒/帧。`last_chunk=321`，`remaining_in_range=0` | 此次只计最后 15 段，不含最后封装 |
 
-两组记录的镜头与工作量不同，不能据此计算两张卡的速度比，也不能由卡型推断身份还原质量。出现显存不足时程序会尝试减少批量、缩短时序窗口或改用更小的块，复现实验请保留实际窗口和布局。
+各组记录的镜头与工作量不同，不能据此计算两张卡的速度比，也不能由卡型推断身份还原质量。视频入口按总显存 20 GB 做保守预检，T4 会在加载权重前停止。达到预检线仍可能因可用显存不足失败。推理期间程序会尝试减少批量、缩短时序窗口或改用更小的块，复现实验请保留实际窗口和布局。
 
 ## 声音与唱词
 
 [音频路线](colab/baxian_audio/README.md)保留 P15、R1 和 R2 候选的区别。先听开头的低频轰鸣、唱腔起音与三弦拨弦，再在相同响度下比较去削波和高频修复，尤其检查 12:45 段落。R2 为候选母带，44.1 kHz、24 位、双声道，每声道 45,336,564 个采样。模拟损伤验证分数不能替代实际听感。
+
+打开[完整音频笔记本](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb)，选 L4，保留 `AUTO / MEGA / consensus` 后全部运行。它复用音频断点，输出等响盲听、FLAC、报告及独立的 R2 候选观看版。混流直接复制视频流，逐一核对时间轴、压缩视频数据和输出文件摘要。原声观看版保留作对照。
 
 [字幕与唱词校勘](Gemini_校勘与画面/字幕/)保留双字体 ASS、SRT、统一时间表和校勘记录。修订唱词请写明时间码、所据音节和异文来源。导出前核对 14 次进场与全角正体“（合）”，保留无字幕母版以供重新排版。
 
@@ -279,13 +287,13 @@ flowchart LR
 | [交接工具](colab/handoff.py) · [回归测试](colab/tests/) | 分离索引和受限材料、核验哈希、检查续跑与边界 |
 | [交接任务包](Gemini_交接/) · [历史工程总入口](Gemini_校勘与画面/00_从这里看起_总入口.md) | 原有任务、校勘历史、旧版本和目录说明 |
 
-维护者先看 [AGENTS.md](AGENTS.md)、[机器可读快照](docs/checkpoints/demo-107.json) 和 [贡献流程](CONTRIBUTING.md)。[工程目录地图](#project-map)列出了历次交付。完整历史记录可在[前一版 README](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/dfa91e452235cdea6274088ee2eea4ae2928100a/README.md) 查阅。未经核对不要重命名老工程目录。
+维护者先看 [AGENTS.md](AGENTS.md)、[机器可读快照](docs/checkpoints/full-321.json) 和 [贡献流程](CONTRIBUTING.md)。[工程目录地图](#project-map)列出了历次交付。完整历史记录可在[前一版 README](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/dfa91e452235cdea6274088ee2eea4ae2928100a/README.md) 查阅。未经核对不要重命名老工程目录。
 
 <a id="project-map"></a>
 
 ## 全项目目录地图
 
-**早期工程规模**　从 2026 年 12 月 16 日开始的本地实验，曾统计到 83.1 GB（89,307,103,075 字节），共 52,137 个文件、5,696 个目录。统计包含中间结果、模型缓存和各阶段试验，当前 Demo 的视频大小单独列在[交接快照](#status)中。
+**早期工程规模**　从 2026 年 12 月 16 日开始的本地实验，曾统计到 83.1 GB（89,307,103,075 字节），共 52,137 个文件、5,696 个目录。统计包含中间结果、模型缓存和各阶段试验，本次全片与分段的大小单独列在[交接快照](#status)中。
 
 旧工程沿用原目录名。[工程整理注意点](给GPT的工程整理必读注意点.md)说明哪些文件被脚本或交接记录引用。以下各阶段从最初的方案评审排到 V4.2，当前 V8.9 入口见[上方操作表](#status)。
 

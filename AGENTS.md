@@ -2,15 +2,17 @@
 
 ## 先分清当前任务
 
-阅读 [README](README.md)、[交接手册](docs/HANDOFF.md) 和 [Demo 快照](docs/checkpoints/demo-107.json)。然后核对实际代码提交、Drive 目录和日志。快照只说明登记时的情况。开始工作前检查 `git status --short`，避免覆盖并行的音频、字幕或其他未提交工作。
+阅读 [README](README.md)、[交接手册](docs/HANDOFF.md) 和 [全片快照](docs/checkpoints/full-321.json)。然后核对实际代码提交、Drive 目录和日志。快照只说明登记时的情况。开始工作前检查 `git status --short`，避免覆盖并行的音频、字幕或其他未提交工作。
 
 | 需要完成 | 第一入口 |
 |---|---|
+| 已完成画面验片 | 新版视频笔记本的 Cell 7 可直接在 CPU 运行，原版 000–321 已有记录，请先核对现有两份成片 |
 | 原版全片断线续跑 | [V8.9 操作说明](colab/README.md) 与 [运行器](colab/render_v89.py)。原版所有开关关闭，近景优先使用独立的以 `_close` 结尾的目录 |
 | 做 Demo | [CPU 合并](colab/Baxian_Qingshou_Demo.ipynb)。使用连续完成的视频与日志，原声由 P15 截取 |
 | 清点资源或迁移 | [CPU 交接](colab/Baxian_Qingshou_Handoff.ipynb) 与 [handoff.py](colab/handoff.py)。不自动上传或公开 |
 | 调整画面 | [主引擎](Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/v80_megacook_a100_titan.py)、[景别和人脸](Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/v89_quality.py)、[合成](Gemini_校勘与画面/画面_Zerg竞赛/cinema_sota/v89_runtime.py) |
-| 处理音频或校勘 | [音频模块](colab/baxian_audio/README.md)、[校勘与字幕](Gemini_校勘与画面/字幕/) |
+| 继续音频修复 | [V8.9 全片音轨](colab/baxian_audio/Baxian_Audio_V89.ipynb) 与 [命令行入口](colab/baxian_audio/finish_v89.py)。保留原声观看版和 R1，R2 需先听校 |
+| 处理校勘 | [音频模块](colab/baxian_audio/README.md)、[校勘与字幕](Gemini_校勘与画面/字幕/) |
 
 ## 保护已有工作
 

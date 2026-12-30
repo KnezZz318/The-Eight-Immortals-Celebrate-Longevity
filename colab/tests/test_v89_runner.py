@@ -1,5 +1,7 @@
 """V8.9 version isolation and restart tests, without a GPU or Google Drive."""
+from contextlib import redirect_stdout
 import hashlib
+import io
 import json
 import os
 import sys
@@ -36,8 +38,67 @@ class RunnerTest(unittest.TestCase):
         source = root / "source.mp4"
         source.touch()
         self.enterContext(patch.multiple(runner.v85, OUT=root, SOURCE=source, _streams=streams))
+        self.cuda = Mock()
+        self.cuda.is_available.return_value = True
+        self.cuda.get_device_properties.return_value = Mock(total_memory=24_000_000_000)
+        self.cuda.get_device_properties.return_value.name = "NVIDIA L4"
+        self.enterContext(patch.dict(sys.modules, {"torch": Mock(cuda=self.cuda)}))
         self.old = runner.v85.run_dir("A") / runner.CHUNKS
         self.new = runner.run_dir() / runner.CHUNKS
+
+    def test_low_memory_gpu_stops_before_drive_writes(self):
+        video, _ = make_chunk(self.new, 83, b"B")
+        gpu = self.cuda.get_device_properties.return_value
+        gpu.name, gpu.total_memory = "Tesla T4", 16_000_000_000
+        with patch.object(runner, "_run_engine") as engine, patch.object(runner, "_seed_prefix") as seed:
+            for kwargs in ({}, {"preview": True, "overwrite_preview": True}):
+                with self.assertRaisesRegex(RuntimeError, "Tesla T4.*L4.*A100"):
+                    runner.run(**kwargs)
+            self.cuda.is_available.return_value = False
+            with self.assertRaisesRegex(RuntimeError, "Cell 7"):
+                runner.run()
+            engine.assert_not_called()
+            seed.assert_not_called()
+        self.assertEqual(video.read_bytes(), b"B" * 80)
+        gpu.name, gpu.total_memory = "NVIDIA A100", 40_000_000_000
+        self.cuda.is_available.return_value = True
+        runner._check_render_gpu()
+
+    def test_validate_only_does_not_require_cuda_source_or_weights(self):
+        runner.v85.SOURCE.unlink()
+        self.cuda.is_available.return_value = False
+        with patch.object(runner, "validate_outputs") as check, patch.object(runner, "run") as render:
+            runner.main(["--validate-only"])
+            check.assert_called_once_with(False)
+            runner.main(["--validate-only", "--close-first"])
+            check.assert_called_with(True)
+            render.assert_not_called()
+            self.cuda.is_available.assert_not_called()
+
+    def test_real_child_failure_relay_includes_stderr_in_bounded_tail(self):
+        script = ("print('old progress')\nprint('line\\n' * 70)\n"
+                  "raise RuntimeError('CUDA out of memory')")
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(RuntimeError) as exc:
+            runner._run_engine([sys.executable, "-u", "-c", script])
+        self.assertIn("old progress", out.getvalue())
+        self.assertIn("RuntimeError: CUDA out of memory", out.getvalue())
+        self.assertIn("Traceback", str(exc.exception))
+        self.assertIn("RuntimeError: CUDA out of memory", str(exc.exception))
+        self.assertIn("退出码 1", str(exc.exception))
+        self.assertNotIn("old progress", str(exc.exception))
+
+    def test_interrupt_terminates_and_reaps_hung_engine(self):
+        with patch.object(runner.subprocess, "Popen") as launch:
+            process = launch.return_value.__enter__.return_value
+            process.stdout.__iter__.side_effect = KeyboardInterrupt()
+            process.poll.return_value = None
+            process.wait.side_effect = [runner.subprocess.TimeoutExpired("engine", 5), -9]
+            with self.assertRaises(KeyboardInterrupt):
+                runner._run_engine(["engine"])
+            process.terminate.assert_called_once()
+            process.kill.assert_called_once()
+            self.assertEqual(process.wait.call_count, 2)
 
     def test_isolated_prefix_and_full_resume(self):
         for i in range(84):
@@ -46,7 +107,7 @@ class RunnerTest(unittest.TestCase):
         src, _ = runner._pair(self.old, 82)
         dest, _ = runner._pair(self.new, 82)
         dest.with_suffix(".mp4.partial").write_bytes(b"incomplete")
-        with patch.object(runner.subprocess, "run") as call, patch.object(runner, "_add_original_audio"):
+        with patch.object(runner, "_run_engine") as call, patch.object(runner, "_add_original_audio"):
             runner.run()
         command = call.call_args.args[0]
         self.assertIn("--v89", command)
@@ -79,7 +140,7 @@ class RunnerTest(unittest.TestCase):
         for i in runner.PREVIEWS:
             make_chunk(self.new, i, b"B")
         make_chunk(close, 89, b"C")
-        with patch.object(runner.subprocess, "run") as call, patch.object(runner, "_add_original_audio") as mux:
+        with patch.object(runner, "_run_engine") as call, patch.object(runner, "_add_original_audio") as mux:
             runner.run(close_first=True)
         cmd = call.call_args.args[0]
         self.assertEqual(cmd[cmd.index("--v89") + 1], "--close-first")
@@ -99,7 +160,7 @@ class RunnerTest(unittest.TestCase):
             for i in (83, 94, 98):
                 make_chunk(close, i, b"C")
 
-        with patch.object(runner.subprocess, "run", side_effect=render) as call:
+        with patch.object(runner, "_run_engine", side_effect=render) as call:
             runner.run(preview=True, close_first=True)
             runner.run(preview=True, close_first=True)
             self.assertEqual(call.call_count, 1)
@@ -112,7 +173,7 @@ class RunnerTest(unittest.TestCase):
 
     def test_missing_or_corrupt_source_stops_before_render(self):
         video, csv = make_chunk(self.old, 0)
-        with patch.object(runner.subprocess, "run") as call:
+        with patch.object(runner, "_run_engine") as call:
             video.write_bytes(b"short")
             with self.assertRaisesRegex(RuntimeError, "帧数"):
                 runner.run()
@@ -152,7 +213,7 @@ class RunnerTest(unittest.TestCase):
             for i in indices:
                 make_chunk(Path(command[command.index("--chunks-dir") + 1]), i, version=b"B")
 
-        with patch.object(runner.subprocess, "run", side_effect=render):
+        with patch.object(runner, "_run_engine", side_effect=render):
             runner.run(preview=True)
             runner.run(preview=True)
         self.assertEqual(seen, [[83, 89, 98]])
@@ -192,7 +253,7 @@ class RunnerTest(unittest.TestCase):
                 self.assertFalse(any(p.exists() for p in runner._pair(self.new, i)))
                 make_chunk(self.new, i, b"C")
 
-        with patch.object(runner.subprocess, "run", side_effect=render):
+        with patch.object(runner, "_run_engine", side_effect=render):
             runner.run(preview=True)
             self.assertEqual(seen, [[83, 89, 94]])
             self.assertEqual(runner._pair(self.new, 98)[0].read_bytes(), b"B" * 80)
@@ -295,6 +356,13 @@ class RunnerTest(unittest.TestCase):
             compile(source, "cell", "exec")
             for nested in source.split('"""')[1::2]:
                 compile(nested, "probe", "exec")
+        gpu = self.cuda.get_device_properties.return_value
+        gpu.name, gpu.total_memory = "Tesla T4", 16_000_000_000
+        with patch.object(runner.subprocess, "run") as launch:
+            with self.assertRaisesRegex(RuntimeError, "Tesla T4.*L4.*A100"):
+                exec(code[0], {})
+            launch.assert_not_called()
+        self.assertIn("'/content/stage_v89'", code[0])
         api = dict(vars(runner), run=Mock(), STAGE=runner.STAGE)
         make_chunk(self.old, 82)
         display = Mock()
@@ -323,6 +391,30 @@ class RunnerTest(unittest.TestCase):
             self.assertEqual(display.Video.call_count, 9)
         for frame in (341, 3118, 19644, 21866, 23279, 23280, 6639, 6640, 7160, 7545, 7865, 25700):
             self.assertIn(f", {frame})", code[4])
+
+    def test_standalone_cell_7_calls_cpu_validator_without_model_setup(self):
+        notebook = Path(runner.__file__).with_name("Baxian_Qingshou_V89_MegaCook.ipynb")
+        seven = "".join(json.loads(notebook.read_text(encoding="utf-8"))["cells"][-1]["source"])
+        seven = seven.replace("/content", runner.v85.OUT.as_posix())
+        entry = runner.v85.OUT / "baxian/colab/render_v89.py"
+        runner.run_dir().mkdir(parents=True)
+        runner.master_path().touch()
+        runner.audio_path().touch()
+        api = dict(vars(runner), run=Mock(), validate_outputs=Mock(side_effect=RuntimeError("validator reached")))
+        def clone(cmd, **kwargs):
+            self.assertEqual(cmd[:2], ["git", "clone"])
+            self.assertEqual(Path(cmd[-1]), entry.parents[1])
+            entry.parent.mkdir(parents=True)
+            entry.touch()
+        modules = {name: Mock() for name in ("google.colab", "IPython.display", "cv2", "numpy")}
+        with patch("runpy.run_path", return_value=api), patch.dict(sys.modules, modules), \
+                patch.object(runner.subprocess, "run", side_effect=clone):
+            with self.assertRaisesRegex(RuntimeError, "validator reached"):
+                exec(seven, {})
+        modules["google.colab"].drive.mount.assert_called_once()
+        api["validate_outputs"].assert_called_once_with(False)
+        api["run"].assert_not_called()
+        self.cuda.is_available.assert_not_called()
 
 
 if __name__ == "__main__":

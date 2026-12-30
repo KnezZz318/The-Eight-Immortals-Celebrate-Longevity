@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "as_of_utc": "2026-12-30T00:59:16Z",
+  "status": "full_render_present_review_pending",
+  "public_demo_url": null,
+  "public_dataset_url": null,
+  "render_git_commit": null,
+  "scope": "Drive file names, sizes and final progress only. Use handoff.py for checksums and Cell 7 for viewing checks.",
+  "inventory": "full-321.csv",
+  "timeline": {
+    "frame_origin": 0,
+    "fps": 25,
+    "width": 1280,
+    "height": 960,
+    "total_frames": 25701,
+    "chunk_frames": 80,
+    "chunk_count": 322,
+    "final_chunk_frames": 21
+  },
+  "profile": "v89-standard",
+  "switches": {
+    "CLOSE_FIRST": false,
+    "PREVIEW_ONLY": false,
+    "HARD_AUDIT": false,
+    "OVERWRITE_PREVIEW": false,
+    "REVERIFY_PREFIX": false
+  },
+  "prefix": {
+    "source": "v85-A",
+    "first": 0,
+    "last": 82
+  },
+  "tail": {
+    "source": "v89-A",
+    "first": 83,
+    "last": 321
+  },
+  "counts": {
+    "mp4": 322,
+    "csv": 322,
+    "video_bytes": 2469261796,
+    "log_bytes": 3991265
+  },
+  "outputs": [
+    {
+      "name": "八仙庆寿 · 原声观看版_V89.mp4",
+      "bytes": 2486360956
+    },
+    {
+      "name": "八仙庆寿 · 无字画面母版_V89.mp4",
+      "bytes": 2468989061
+    }
+  ],
+  "last_run": {
+    "gpu": "NVIDIA L4",
+    "rendered_this_run": 1141,
+    "sec_per_frame": 6.0681,
+    "last_chunk": 321,
+    "remaining_in_range": 0,
+    "close_first": false,
+    "force_512": true
+  }
+}

@@ -40,6 +40,11 @@ class HandoffTest(unittest.TestCase):
         self.assertFalse(list(self.out.rglob("unrelated.txt")))
         self.assertEqual({p.name for p in (self.out / "index").iterdir()}, {"README.md", "chunks.csv"})
         self.assertEqual(len((self.out / "index/chunks.csv").read_text().splitlines()), 85)
+        card = (self.out / "index/README.md").read_text(encoding="utf-8")
+        self.assertIn("path: chunks.csv", card)
+        self.assertIn("0–6719", card)
+        self.assertNotIn("id_logs", card)
+        self.assertNotIn(str(self.out), card)
         with self.assertRaises(FileExistsError):
             h.pack(self.base, self.out, 83)
         (private / "MyDrive" / h.pair(83)[0]).write_bytes(b"x"*80)
