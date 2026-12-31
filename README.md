@@ -10,12 +10,50 @@
 [![Colab V8.9](https://img.shields.io/badge/Google%20Colab-V8.9%20GPU-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_MegaCook.ipynb)
 [![Colab Demo](https://img.shields.io/badge/Google%20Colab-Demo%20CPU-386641?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_Demo.ipynb)
 [![AI for Good](https://img.shields.io/badge/AI%20for%20Good-Cultural%20Heritage-E63946)](#heritage)
+[![Hugging Face Dataset](https://img.shields.io/badge/🤗_Hugging_Face-Open_Dataset-FFD21E?style=flat)](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration)
 
 **V8.9 A** · L4 / A100 · 1280 × 960 · 25 fps · 25,701 frames · 17:08.04 · [Demo & releases / 演示与发布](https://github.com/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/releases)
 
 **V8.9 + R2** · [字幕与章节 / Subtitles and chapters](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/Baxian_Qingshou_V89_Subtitles.ipynb) · [音频修复与混流 / Restore audio](https://colab.research.google.com/github/KnezZz318/The-Eight-Immortals-Celebrate-Longevity/blob/main/colab/baxian_audio/Baxian_Audio_V89.ipynb) · [清点与发布 / Handoff and release](docs/HANDOFF.md)
 
 [Original English introduction](#introduction) · [当前进度](#status) · [画质实测](#review) · [工程目录](#project-map) · [交接手册](docs/HANDOFF.md) · [AI Agent 入口](AGENTS.md)
+
+## 🤗 Open Dataset & Downloads · 开放数据集与资源下载
+
+The complete restoration assets are publicly available on Hugging Face.
+No registration, access request or personal Google Drive permission is required.
+
+本项目的公开修复资源现已托管于 Hugging Face，无需登录、申请访问权限或联系作者获取 Google Drive 授权。
+
+**[🤗 Explore the Dataset · 浏览完整数据集](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration)**
+
+| Resource · 资源 | Description · 说明 | Download · 下载 |
+|---|---|---|
+| 🎬 Restored Film | V8.9 + R2 行楷字幕完整版 | [MP4](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/resolve/main/watch/V89_R2_xingkai.mp4?download=true) |
+| 🎞️ Silent Master | 无字幕、无声画面母版 | [MP4](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/resolve/main/masters/master-silent.mp4?download=true) |
+| 🎵 Restored Audio | R2 无损修复音轨 | [FLAC](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/resolve/main/audio/Baxian_R2_consensus.flac?download=true) |
+| 📝 Subtitles | ASS、SRT 字幕及章节 | [Browse](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/tree/main/subtitles) |
+| 🎥 Video Chunks | 全部 322 个修复视频分段 | [Browse](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/tree/main/chunks) |
+| 📦 Source Materials | 原始视频、LUT、补丁及时间码 | [Browse](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/tree/main/baxian_colab_input) |
+| 🎧 Audio Sources | 原始音轨及 R1 修复音轨 | [Browse](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/tree/main/baxian_audio_r1) |
+| 🔍 Checksums | SHA-256 文件完整性校验 | [Download](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/resolve/main/SHA256SUMS?download=true) |
+
+### Download All Resources · 一键下载全部公开资源
+
+~~~bash
+pip install -U huggingface_hub
+hf download KnezZz/baxian-qingshou-restoration --repo-type dataset --local-dir ./Baxian_Resources
+~~~
+
+**Dataset revision / 数据集版本**
+
+[`b006ba1d`](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration/tree/b006ba1d868933a4cfddb9eae913d5cd61844299)
+
+Please refer to the dataset card for attribution and licensing information.
+
+各项资源的使用范围及署名要求详见[数据集许可说明](https://huggingface.co/datasets/KnezZz/baxian-qingshou-restoration)。
+
+---
 
 ![Overview of All 12 Masters — V4.2 Restoration / 12位先生近景中景全览图](Gemini_校勘与画面/画质修复_人话看图区/00_12位先生近景中景全览图.jpg)
 
